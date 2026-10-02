@@ -1,30 +1,21 @@
 "use client";
 
-import { AnimatePresence } from "framer-motion";
 import { Project } from "@/lib/data";
-import { ProjectCard } from "@/components/ui/ProjectCard";
-import { ProjectCanvas } from "@/components/ui/ProjectCanvas";
-import { useView } from "@/components/layout/ViewContext";
+import { ProjectGridCard } from "@/components/ui/ProjectGridCard";
 
+// The IBM case study leads the grid; every other project keeps the order it's listed in below.
 export function ProjectList({ projects }: { projects: Project[] }) {
-  const { view } = useView();
-
-  // The canvas is full-bleed; the list sits in the padded content area.
-  if (view === "Canvas") return <ProjectCanvas projects={projects} />;
-
-  // The IBM case study leads the list view specifically; the canvas above keeps the original order, since its
-  // scatter layout is tied to each project's index in it.
   const ordered = [...projects].sort((a, b) => (a.slug === "ibm" ? -1 : b.slug === "ibm" ? 1 : 0));
 
   return (
-    <div className="pb-16 pt-4">
-      <div className="flex flex-col">
-        <AnimatePresence>
-          {ordered.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
-          ))}
-        </AnimatePresence>
-      </div>
+    // Columns, not a grid: each card keeps its own height instead of every row matching its tallest card, so
+    // the two columns cascade independently, like a masonry wall.
+    <div className="columns-1 gap-x-8 px-6 py-8 sm:columns-2 lg:px-12">
+      {ordered.map((project, i) => (
+        <div key={project.id} className="mb-12 break-inside-avoid">
+          <ProjectGridCard project={project} index={i} />
+        </div>
+      ))}
     </div>
   );
 }

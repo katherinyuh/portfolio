@@ -126,7 +126,7 @@ function FollowCaption({ text, children, side = "right" }: { text: string; child
 
   return (
     <div
-      className="absolute inset-0 cursor-none"
+      className="absolute inset-0"
       onPointerEnter={(e) => {
         if (e.pointerType !== "mouse") return;
         // Start at the mouse instead of sliding in from wherever the caption last was.

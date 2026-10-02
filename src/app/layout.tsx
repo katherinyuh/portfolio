@@ -4,11 +4,8 @@ import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { TopBar } from "@/components/layout/TopBar";
 import { Footer } from "@/components/layout/Footer";
-import { ViewProvider } from "@/components/layout/ViewContext";
 import { IntroScreen } from "@/components/ui/IntroScreen";
-import { CursorCircle } from "@/components/ui/CursorCircle";
 import { siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -37,19 +34,15 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans`}>
         <IntroScreen />
-        <CursorCircle />
-        <ViewProvider>
-            {/* The page sits over the footer and has a screen's height of room under it; `clip-path` also trims the fixed
-              sidebar to the page, so the footer is uncovered on the left too as the page slides up. */}
-            <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
-            <Sidebar />
-            <div className="lg:ml-80">
-              <TopBar />
-              <main className="min-h-[calc(100vh-3rem)]">{children}</main>
-            </div>
+        {/* The page sits over the footer and has a screen's height of room under it; `clip-path` also trims the fixed
+          sidebar to the page, so the footer is uncovered on the left too as the page slides up. */}
+        <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
+          <Sidebar />
+          <div className="lg:ml-80">
+            <main className="min-h-screen">{children}</main>
           </div>
-          <Footer />
-        </ViewProvider>
+        </div>
+        <Footer />
         <Analytics />
       </body>
     </html>

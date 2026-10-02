@@ -39,7 +39,9 @@ export type CaseStudyBlock =
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }
   | { type: "video"; src: string; alt: string; ratio: number; width?: "prose"; tightY?: boolean }
-  | { type: "imageFrame"; src: string; alt: string; width: number; height: number }
+  /** `padding` overrides the frame's default even inset on every side - pass Tailwind padding classes, e.g.
+      "pt-6 pr-6" to drop the left/bottom inset and let the image sit flush against those two edges. */
+  | { type: "imageFrame"; src: string; alt: string; width: number; height: number; padding?: string }
   | { type: "cards"; items: CardRowItem[] }
   /** A closing line at the end of a case study, in the same type as the case study title. */
   | { type: "closing"; text: string }
@@ -118,6 +120,146 @@ export const socials = [
 ];
 
 export const projects: Project[] = [
+  {
+    id: "1",
+    title: "Industrial analytics dashboard redesign",
+    company: "Laminar",
+    year: "2025",
+    category: "Product",
+    tags: ["User Research", "Product Design", "Figma"],
+    description:
+      "Streamlining industrial analytics for Laminar's Insights platform to boost adoption and align with facility managers' workflows.",
+    thumbnail: "/images/laminar/insights.svg",
+    gallery: [
+      { src: "/images/laminar/insights.svg", ratio: 2000 / 1160 },
+      { src: "/images/laminar/summary-hover.svg", ratio: 2000 / 1160 },
+      { src: "/images/laminar/team.png", alt: "Laminar co-founders & interns", ratio: 2000 / 1160 },
+    ],
+    hero: "/images/laminar/insights.svg",
+    logo: { light: "/images/logos/laminar-light.svg", dark: "/images/logos/laminar-dark.svg" },
+    thumbnailRatio: 1280 / 832,
+    heroRatio: 1280 / 832,
+    featured: true,
+    role: "Product Design Intern",
+    slug: "route-optimization",
+    caseStudy: [
+      {
+        type: "text",
+        content: [
+          "**As the team’s official designer, I led the effort by synthesizing user interviews and past customer feedback into a flexible navigation system that aligned with facility managers’ workflows and accommodated diverse user needs.** The project’s goal was to drive higher adoption and customer retention rates.",
+          "During this memorable summer, I was a product design intern at Laminar, a clean-tech startup that uses patented inline sensors and AI to modernize fluid systems in manufacturing. My favorite (hence the case study dedication 🌟) of the four projects I worked on was redesigning the summary page of Insights, a platform where customers view industrial process analytics.",
+        ],
+      },
+      {
+        type: "text",
+        label: "Problem",
+        heading: "Users struggle with Insights’ layout and overwhelming data",
+        content:
+          "Analytics showed that less than 28% of users regularly used Laminar’s Insights dashboard. Despite the platform’s potential, customers weren’t using it consistently. The Summary page in particular was overwhelming: it displayed too much data at once, making it difficult to understand and identify key performance metrics quickly. This discouraged repeat use and limited adoption.",
+      },
+      {
+        type: "text",
+        label: "Outcome",
+        content:
+          "Success will be measured over time by increased adoption, specifically, how often customers return to the Summary page. Because Laminar has a 1-man developer team, shipping new features takes longer, but I kept momentum by documenting through Jira tickets. These have already been triaged and added to the product roadmap, serving as a foundation for the engineering team to build on and ensure that future iterations stay aligned with user needs, making it easier for the team to continue improving the platform.",
+      },
+      {
+        type: "text",
+        label: "Decisions",
+        heading: "How might I design the Summary page so all users can quickly find key data, understand it, and act on it?",
+        content:
+          "I began by interviewing team members who had worked directly with clients to gather recurring feedback, and I reviewed past research to build context around known problems. To validate and deepen these insights, I interviewed with a customer about their current experience and pain points. From there, I began ideating features to improve the Summary page (after rebuilding the Summary page in Figma from scratch):",
+      },
+      {
+        type: "text",
+        heading: "Customizable metric prioritization",
+        content:
+          "Drag-and-drop rows to allow users to quickly customize the order of essential metrics, aligning with familiar spreadsheet mental models and offering a more flexible and personalized experience than alternatives like arrow controls or preset sorting.",
+      },
+      {
+        type: "imageFrame",
+        src: "/images/laminar/summary-hover.svg",
+        alt: "The Summary page with a hovered column header and a drag handle for reordering metrics",
+        width: 1280,
+        height: 832,
+      },
+      {
+        type: "text",
+        heading: "Actionable issue alerts",
+        content:
+          "Added coloured warning icons to flag issues directly in applicable rows with an expandable dropdown that provides context and (in the future) root cause recommendations, shifting Insights from passive reporting to actionable guidance.",
+      },
+      {
+        type: "beforeAfter",
+        beforeImage: "/images/laminar/alerts-original.svg",
+        afterVideo: "/videos/laminar-warning-dropdown.mp4",
+        beforeRatio: 1280 / 832,
+        afterRatio: 1920 / 1240,
+        beforeLabel: "Original version",
+        afterLabel: "Redesign version",
+      },
+      {
+        type: "text",
+        heading: "Making graph data understandable",
+        content:
+          "Currently, sensor data is displayed as a dense chart overlay, but the number of lines makes it overwhelming and difficult to interpret. To address this, I grouped traces by category and organized them into tabs, creating space for explanations of each trace and making the information more digestible",
+      },
+      {
+        type: "beforeAfter",
+        beforeImage: "/images/laminar/graph-original.avif",
+        afterImage: "/images/laminar/graph-redesign.svg",
+        beforeRatio: 1333 / 1476,
+        afterRatio: 850 / 762,
+        beforeLabel: "Original version",
+        afterLabel: "Redesign version",
+      },
+      {
+        type: "text",
+        label: "Takeaways",
+        heading: "Adapt research methods",
+        content:
+          "When I couldn’t connect directly with customers, I learned to pivot by being resourceful: interviewing team members, reviewing past feedback, and creating research questions that followed best practices for my two research groups.",
+      },
+      {
+        type: "text",
+        heading: "Work independently and proactively",
+        content:
+          "As the only design intern, I had to take initiative and communicate consistently. Regular check-ins, open documentation, and sharing my work transparently showed me how much impact clear communication can have.",
+      },
+      {
+        type: "text",
+        heading: "My internship wrapped:",
+      },
+      {
+        type: "cards",
+        items: [
+          {
+            title: "Longest time spent on Figma (my screen time was only on for the last few weeks)",
+            points: ["5 h 22 m on September 3rd"],
+          },
+          { title: "Jokes told", points: ["1 (found on my About page!)"] },
+          {
+            title: "Most used emote",
+            points: [],
+            image: { src: "/images/laminar/emote-thumbs-up.png", alt: "A smiling yellow blob giving a thumbs up", width: 36, height: 36 },
+          },
+        ],
+      },
+      {
+        type: "photoGallery",
+        items: [
+          {
+            src: "/images/laminar/team.png",
+            alt: "The Laminar co-founders and interns standing together beside the company door",
+            caption: "Laminar co-founders & interns",
+            ratio: 1280 / 832,
+            wide: true,
+          },
+        ],
+      },
+      { type: "closing", text: "Thank you for checking this out!" },
+    ],
+  },
   {
     id: "2",
     title: "University event discovery and management platform",
@@ -296,146 +438,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "1",
-    title: "Industrial analytics dashboard redesign",
-    company: "Laminar",
-    year: "2025",
-    category: "Product",
-    tags: ["User Research", "Product Design", "Figma"],
-    description:
-      "Streamlining industrial analytics for Laminar's Insights platform to boost adoption and align with facility managers' workflows.",
-    thumbnail: "/images/laminar/insights.svg",
-    gallery: [
-      { src: "/images/laminar/insights.svg", ratio: 2000 / 1160 },
-      { src: "/images/laminar/summary-hover.svg", ratio: 2000 / 1160 },
-      { src: "/images/laminar/team.png", alt: "Laminar co-founders & interns", ratio: 2000 / 1160 },
-    ],
-    hero: "/images/laminar/insights.svg",
-    logo: { light: "/images/logos/laminar-light.svg", dark: "/images/logos/laminar-dark.svg" },
-    thumbnailRatio: 1280 / 832,
-    heroRatio: 1280 / 832,
-    featured: true,
-    role: "Product Design Intern",
-    slug: "route-optimization",
-    caseStudy: [
-      {
-        type: "text",
-        content: [
-          "**As the team’s official designer, I led the effort by synthesizing user interviews and past customer feedback into a flexible navigation system that aligned with facility managers’ workflows and accommodated diverse user needs.** The project’s goal was to drive higher adoption and customer retention rates.",
-          "During this memorable summer, I was a product design intern at Laminar, a clean-tech startup that uses patented inline sensors and AI to modernize fluid systems in manufacturing. My favorite (hence the case study dedication 🌟) of the four projects I worked on was redesigning the summary page of Insights, a platform where customers view industrial process analytics.",
-        ],
-      },
-      {
-        type: "text",
-        label: "Problem",
-        heading: "Users struggle with Insights’ layout and overwhelming data",
-        content:
-          "Analytics showed that less than 28% of users regularly used Laminar’s Insights dashboard. Despite the platform’s potential, customers weren’t using it consistently. The Summary page in particular was overwhelming: it displayed too much data at once, making it difficult to understand and identify key performance metrics quickly. This discouraged repeat use and limited adoption.",
-      },
-      {
-        type: "text",
-        label: "Outcome",
-        content:
-          "Success will be measured over time by increased adoption, specifically, how often customers return to the Summary page. Because Laminar has a 1-man developer team, shipping new features takes longer, but I kept momentum by documenting through Jira tickets. These have already been triaged and added to the product roadmap, serving as a foundation for the engineering team to build on and ensure that future iterations stay aligned with user needs, making it easier for the team to continue improving the platform.",
-      },
-      {
-        type: "text",
-        label: "Decisions",
-        heading: "How might I design the Summary page so all users can quickly find key data, understand it, and act on it?",
-        content:
-          "I began by interviewing team members who had worked directly with clients to gather recurring feedback, and I reviewed past research to build context around known problems. To validate and deepen these insights, I interviewed with a customer about their current experience and pain points. From there, I began ideating features to improve the Summary page (after rebuilding the Summary page in Figma from scratch):",
-      },
-      {
-        type: "text",
-        heading: "Customizable metric prioritization",
-        content:
-          "Drag-and-drop rows to allow users to quickly customize the order of essential metrics, aligning with familiar spreadsheet mental models and offering a more flexible and personalized experience than alternatives like arrow controls or preset sorting.",
-      },
-      {
-        type: "imageFrame",
-        src: "/images/laminar/summary-hover.svg",
-        alt: "The Summary page with a hovered column header and a drag handle for reordering metrics",
-        width: 1280,
-        height: 832,
-      },
-      {
-        type: "text",
-        heading: "Actionable issue alerts",
-        content:
-          "Added coloured warning icons to flag issues directly in applicable rows with an expandable dropdown that provides context and (in the future) root cause recommendations, shifting Insights from passive reporting to actionable guidance.",
-      },
-      {
-        type: "beforeAfter",
-        beforeImage: "/images/laminar/alerts-original.svg",
-        afterVideo: "/videos/laminar-warning-dropdown.mp4",
-        beforeRatio: 1280 / 832,
-        afterRatio: 1920 / 1240,
-        beforeLabel: "Original version",
-        afterLabel: "Redesign version",
-      },
-      {
-        type: "text",
-        heading: "Making graph data understandable",
-        content:
-          "Currently, sensor data is displayed as a dense chart overlay, but the number of lines makes it overwhelming and difficult to interpret. To address this, I grouped traces by category and organized them into tabs, creating space for explanations of each trace and making the information more digestible",
-      },
-      {
-        type: "beforeAfter",
-        beforeImage: "/images/laminar/graph-original.avif",
-        afterImage: "/images/laminar/graph-redesign.svg",
-        beforeRatio: 1333 / 1476,
-        afterRatio: 850 / 762,
-        beforeLabel: "Original version",
-        afterLabel: "Redesign version",
-      },
-      {
-        type: "text",
-        label: "Takeaways",
-        heading: "Adapt research methods",
-        content:
-          "When I couldn’t connect directly with customers, I learned to pivot by being resourceful: interviewing team members, reviewing past feedback, and creating research questions that followed best practices for my two research groups.",
-      },
-      {
-        type: "text",
-        heading: "Work independently and proactively",
-        content:
-          "As the only design intern, I had to take initiative and communicate consistently. Regular check-ins, open documentation, and sharing my work transparently showed me how much impact clear communication can have.",
-      },
-      {
-        type: "text",
-        heading: "My internship wrapped:",
-      },
-      {
-        type: "cards",
-        items: [
-          {
-            title: "Longest time spent on Figma (my screen time was only on for the last few weeks)",
-            points: ["5 h 22 m on September 3rd"],
-          },
-          { title: "Jokes told", points: ["1 (found on my About page!)"] },
-          {
-            title: "Most used emote",
-            points: [],
-            image: { src: "/images/laminar/emote-thumbs-up.png", alt: "A smiling yellow blob giving a thumbs up", width: 36, height: 36 },
-          },
-        ],
-      },
-      {
-        type: "photoGallery",
-        items: [
-          {
-            src: "/images/laminar/team.png",
-            alt: "The Laminar co-founders and interns standing together beside the company door",
-            caption: "Laminar co-founders & interns",
-            ratio: 1280 / 832,
-            wide: true,
-          },
-        ],
-      },
-      { type: "closing", text: "Thank you for checking this out!" },
-    ],
-  },
-  {
     id: "3",
     title: "Modern VS Code tooling for IBM Z mainframe development",
     company: "IBM",
@@ -446,7 +448,10 @@ export const projects: Project[] = [
       "Shipped an unused-variable detection feature for IBM Z Open Editor, a VS Code extension with 200K+ installs",
     thumbnail: "/images/ibm-card-v2.png",
     gallery: [
-      { src: "/images/ibm-card-v2.png", ratio: 2000 / 1160 },
+      // `cover: true` so the card draws the image edge-to-edge with no padding of its own - the Figma
+      // export already has its cream margin baked in, so adding our usual contain-mode inset on top of
+      // that was doubling up the border (worse on the right/bottom, where the two insets didn't line up).
+      { src: "/images/ibm-card-figma.png", ratio: 1600 / 1197, cover: true },
       { src: "/images/ibm/intern-photo.webp", alt: "Katherine standing beside the IBM logo on the wall", ratio: 2000 / 1160 },
     ],
     hero: "/images/ibm.webp",
@@ -478,6 +483,14 @@ export const projects: Project[] = [
           "When developers refactor COBOL, variables from the old logic get left behind, and Z Open Editor never flags them. Newer developers don't know to look, so they find out in code review. Experienced developers switch to the older Eclipse IDE to run a manual check that goes stale as soon as they keep editing.",
           "**How might I surface unused variables so early tenure developers notice them and experienced developers can manage them without leaving VS Code?**",
         ],
+      },
+      {
+        type: "imageFrame",
+        src: "/images/ibm-card-v2.png",
+        alt: "A COBOL file in VS Code with four unused tax and deduction variables, none of them flagged in the Problems panel",
+        width: 1379,
+        height: 800,
+        padding: "pt-6 pr-6",
       },
       {
         type: "text",

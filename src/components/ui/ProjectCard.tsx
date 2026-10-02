@@ -15,7 +15,7 @@ type Props = {
 };
 
 // The pictures in a row, in order: the project's own list, or its thumbnail and hero.
-function galleryOf(project: Project): NonNullable<Project["gallery"]> {
+export function galleryOf(project: Project): NonNullable<Project["gallery"]> {
   if (project.gallery?.length) return project.gallery;
   const items = [{ src: project.thumbnail, ratio: project.thumbnailRatio ?? 4 / 3 }];
   if (project.hero && project.hero !== project.thumbnail) {

@@ -197,7 +197,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
             className={`mx-auto ${gap} w-full max-w-prose`}
           >
-            <ImageFrame src={block.src} alt={block.alt} width={block.width} height={block.height} />
+            <ImageFrame src={block.src} alt={block.alt} width={block.width} height={block.height} padding={block.padding} />
           </motion.div>
         ) : block.type === "cards" ? (
           // The cards animate themselves when scrolled into view, so this wrapper stays still.

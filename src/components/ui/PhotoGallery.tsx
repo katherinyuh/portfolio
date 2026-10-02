@@ -47,7 +47,7 @@ function GalleryTile({ item, tilt }: { item: PhotoGalleryItem; tilt: number }) {
         onFocus={() => setPinned(true)}
         onBlur={() => setPinned(false)}
         aria-label={item.caption}
-        className={`relative block w-full cursor-none text-left ${item.wide ? "sm:col-span-2" : ""} ${
+        className={`relative block w-full text-left ${item.wide ? "sm:col-span-2" : ""} ${
           hovered || pinned ? "z-10" : ""
         }`}
       >

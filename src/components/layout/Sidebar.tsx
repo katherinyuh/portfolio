@@ -35,7 +35,7 @@ export function Sidebar() {
   }, []);
 
   return (
-    <aside className="z-40 flex flex-col border-b border-slate-200 lg:fixed lg:inset-y-0 lg:left-0 lg:w-80 lg:border-b-0 lg:border-r">
+    <aside className="z-40 flex flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-80">
       {/* Header */}
       <div className="shrink-0 px-6 pt-8 lg:px-8">
         <Link href="/" className="text-base font-medium text-text-primary">
@@ -43,11 +43,21 @@ export function Sidebar() {
         </Link>
       </div>
 
-      <div className="flex flex-col gap-8 px-6 py-8 lg:px-8">
+      <div className="relative flex flex-col gap-8 overflow-hidden px-6 py-8 lg:px-8">
+        {/* The colour that blooms outward from the centre as the sidebar reveals, in the site's own red. */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          aria-hidden
+          initial={{ opacity: 0.35, scale: 0 }}
+          animate={{ opacity: 0, scale: 2.6 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 bg-red blur-3xl"
+          style={{ borderRadius: "50%" }}
+        />
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col gap-5 text-base text-text-secondary"
         >
           <p>{siteConfig.bio}</p>
@@ -64,9 +74,9 @@ export function Sidebar() {
             return (
               <motion.div
                 key={link.href}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: 0.1 + i * 0.06 }}
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, delay: 0.2 + i * 0.06 }}
               >
                 <Link
                   href={link.href}
@@ -75,6 +85,7 @@ export function Sidebar() {
                   className={cn("nav-link", isActive && "active")}
                 >
                   {link.label}
+                  <span aria-hidden className="nav-underline" />
                 </Link>
               </motion.div>
             );
