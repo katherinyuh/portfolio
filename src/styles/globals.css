@@ -16,6 +16,7 @@
     --spacing-64: 4rem; /* 64px */
 
     --sidebar-width: 20rem; /* 320px */
+    --topbar-height: 64px; /* kept as one source of truth so the full-height hero can subtract it exactly */
 
     /* ---- Theme colours (RGB channels). Light is the default; dark follows the system setting. ---- */
     color-scheme: light dark;
@@ -102,6 +103,13 @@
     box-sizing: border-box;
   }
 
+  /* The red footer sits fixed behind the whole page, so the browser's elastic overscroll bounce would
+     reveal it above the hero - turn the bounce off so the page stops hard at its top edge. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-slate-50 text-text-secondary antialiased;
   }
@@ -122,7 +130,7 @@
   }
 
   .nav-link.active {
-    @apply text-red-700;
+    @apply text-red-700 font-medium;
   }
 
   /* The underline: it sits centred under the label, scaled to nothing, and grows outward from that centre

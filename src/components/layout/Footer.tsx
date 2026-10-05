@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { navLinks, siteConfig, socials } from "@/lib/data";
 import { OrbDrop } from "@/components/ui/OrbDrop";
+import { RollText } from "@/components/RollText";
 
 // How much of the screen the footer takes up (the layout leaves the same amount of room under the page).
 const FOOTER_HEIGHT = 1;
@@ -84,7 +85,7 @@ export function Footer() {
                     rel={item.external ? "noopener noreferrer" : undefined}
                     className={`pointer-events-auto ${link}`}
                   >
-                    {item.label}
+                    <RollText text={item.label} />
                   </Link>
                 </li>
               ))}
@@ -92,9 +93,9 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className={`pointer-events-auto inline-flex items-center gap-1 ${link}`}
+                  className={`pointer-events-auto ${link}`}
                 >
-                  Back to top <span aria-hidden>↑</span>
+                  <RollText text="Back to top" icon="↑" />
                 </button>
               </li>
             </ul>

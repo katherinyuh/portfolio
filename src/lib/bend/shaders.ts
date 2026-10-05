@@ -32,6 +32,9 @@ export const bendVertex = /* glsl */ `
     float k = bendEase(uBendStart, 1.0, t);
     vK = k;
     worldPos.x = uCenterX + (worldPos.x - uCenterX) * (1.0 + uStrength * k);
+    // At max force the grid's own outer edges are tuned to land exactly on the window edges - this is just
+    // the safety clamp so no vertex can ever overshoot past them, regardless of tuning.
+    worldPos.x = clamp(worldPos.x, 0.0, uResolution.x);
 
     vec2 clip = (worldPos / uResolution) * 2.0 - 1.0;
     clip.y *= -1.0;

@@ -21,20 +21,35 @@ const loadImage = (src: string) =>
  * drop again every time `active` turns on (the footer being uncovered) and are cleared away when it turns off.
  * It fills its parent, so put it in a box that is the size of the screen.
  */
-export function OrbDrop({ active }: { active: boolean }) {
+export function OrbDrop({ active, density = 2.1 }: { active: boolean; density?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [resized, setResized] = useState(0); // changes when the window does, so the orbs are sized and dropped afresh
 
   useEffect(() => {
+    const cv = canvas.current;
+    if (!cv) return;
     let timer: ReturnType<typeof setTimeout>;
-    const onResize = () => {
+    let first = true; // ResizeObserver always fires once immediately on observe() - the drop effect below
+    // already measures the box fresh when it starts, so that first callback would just re-trigger it for no reason.
+    const bump = () => {
+      if (first) {
+        first = false;
+        return;
+      }
       clearTimeout(timer);
       timer = setTimeout(() => setResized((n) => n + 1), 300);
     };
-    window.addEventListener("resize", onResize);
+    // A plain window "resize" listener misses anything that changes the canvas's own box without the window
+    // itself changing size - a dynamic-viewport-height hero settling after load, a mobile browser's address
+    // bar hiding, fonts finishing. That mismatch between the canvas's pixel buffer and its actual CSS box is
+    // exactly what turns round orbs into ovals and lets the pile overshoot the visible edge.
+    const observer = new ResizeObserver(bump);
+    observer.observe(cv);
+    window.addEventListener("resize", bump);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      window.removeEventListener("resize", bump);
     };
   }, []);
 
@@ -62,7 +77,7 @@ export function OrbDrop({ active }: { active: boolean }) {
       const ctx = cv.getContext("2d")!;
 
       const R = Math.max(34, Math.min(90, W * 0.055));
-      const count = Math.round((W / (2 * R)) * 2.1);
+      const count = Math.round((W / (2 * R)) * density);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const engine = Engine.create({ gravity: { x: 0, y: 2.4, scale: 0.001 } });
@@ -197,7 +212,7 @@ export function OrbDrop({ active }: { active: boolean }) {
       if (spawner) clearInterval(spawner);
       teardown?.();
     };
-  }, [active, resized]);
+  }, [active, resized, density]);
 
   return <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

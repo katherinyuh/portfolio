@@ -4,7 +4,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Geometry, Mesh, Program, Renderer, Texture, Transform } from "ogl";
 import { createPlaneGeometry } from "@/lib/bend/geometry";
 import { bendFragmentImage, bendFragmentPanel, bendVertex } from "@/lib/bend/shaders";
-import { BEND_RADIUS, BEND_START, BEND_STRENGTH } from "@/lib/bend/constants";
+import {
+  BEND_ATTACK,
+  BEND_FORCE_CURVE_POWER,
+  BEND_MAX_VELOCITY,
+  BEND_RADIUS,
+  BEND_RELEASE,
+  BEND_START,
+  BEND_START_MAX_FORCE,
+  BEND_START_REST,
+  BEND_STRENGTH,
+} from "@/lib/bend/constants";
+import { ScrollVelocityTracker } from "@/lib/bend/velocity";
 
 interface Entry {
   el: HTMLElement;
@@ -91,13 +102,39 @@ export function BendProvider({ children }: { children: React.ReactNode }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    const velocityTracker = new ScrollVelocityTracker();
+    let bend = 0;
+    let lastFrameTime = performance.now();
+
     let raf = 0;
-    const loop = () => {
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       if (hidden) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
       const centerX = w / 2;
+      const dt = Math.min((now - lastFrameTime) / 1000, 1 / 15);
+      lastFrameTime = now;
+
+      // Speed -> 0-1 force (eased so medium scrolls already read as a noticeable bend) -> a smoothed `bend`
+      // that chases force with separate attack/release rates, so it builds up quickly but relaxes gently
+      // once scrolling stops, instead of snapping frame to frame on uneven wheel input.
+      const velocity = velocityTracker.sample(now);
+      const rawForce = Math.min(Math.abs(velocity) / BEND_MAX_VELOCITY, 1);
+      const force = 1 - Math.pow(1 - rawForce, BEND_FORCE_CURVE_POWER);
+      const rate = Math.min(1, (force > bend ? BEND_ATTACK : BEND_RELEASE) * dt * 60);
+      bend += (force - bend) * rate;
+      if (bend < 0.0005) bend = 0;
+
+      // The grid's own content width (not the page's outer padding) - at bend = 1 the grid's outer edges are
+      // tuned to land exactly on the window edges. Measured fresh every frame, which is also what keeps this
+      // correct across resizes without a dedicated listener.
+      const gridEl = document.querySelector<HTMLElement>("[data-bend-bounds]");
+      const gridWidth = gridEl?.getBoundingClientRect().width || w;
+      const uMaxStrength = gridWidth > 0 ? w / gridWidth - 1 : 0;
+
+      tuningRef.current.bendStart = BEND_START_REST + (BEND_START_MAX_FORCE - BEND_START_REST) * bend;
+      tuningRef.current.strength = uMaxStrength * bend;
 
       const { bendStart, strength } = tuningRef.current;
       entriesRef.current.forEach(({ el, mesh }) => {
@@ -226,6 +263,8 @@ export function BendProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // setTuning is a manual escape hatch - note it only sticks for a single frame, since the loop above
+  // recomputes bendStart/strength from scroll speed every frame regardless.
   const setTuning = useCallback((tuning: Partial<BendTuning>) => {
     Object.assign(tuningRef.current, tuning);
   }, []);

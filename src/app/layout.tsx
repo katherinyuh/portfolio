@@ -3,7 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { TopBar } from "@/components/layout/TopBar";
 import { Footer } from "@/components/layout/Footer";
 import { IntroScreen } from "@/components/ui/IntroScreen";
 import { siteConfig } from "@/lib/data";
@@ -34,13 +34,14 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans`}>
         <IntroScreen />
-        {/* The page sits over the footer and has a screen's height of room under it; `clip-path` also trims the fixed
-          sidebar to the page, so the footer is uncovered on the left too as the page slides up. */}
+        {/* The page sits over the footer and has a screen's height of room under it, so the footer is
+          uncovered rather than scrolled to. */}
         <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
-          <Sidebar />
-          <div className="lg:ml-80">
-            <main className="min-h-screen">{children}</main>
-          </div>
+          <TopBar />
+          {/* TopBar is fixed (not sticky) so it reserves no flow space - every page pads its own content down
+              by the same amount instead, except the hero, which deliberately bleeds up underneath it so a
+              transparent bar there shows the hero's own background instead of just the page's flat colour. */}
+          <main className="min-h-screen pt-[var(--topbar-height)]">{children}</main>
         </div>
         <Footer />
         <Analytics />
