@@ -72,10 +72,13 @@ function Pin({ label, x, y, w, h, rotate = 0, z = 1, children, cursor, onTap, on
   const layout = useContext(LayoutContext);
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
+  // Only pieces that do something when clicked change the mouse - the rest can still be dragged about, but
+  // keep the normal arrow so they don't look like they'd do something on a click.
+  const clickable = !!onTap;
 
   return (
     <motion.div
-      className={`absolute select-none ${mouse ? "cursor-grab touch-none" : ""} ${className}`}
+      className={`absolute select-none ${mouse ? "touch-none" : ""} ${clickable ? "cursor-pointer" : ""} ${className}`}
       style={{ left: cq(x), top: cq(y), width: cq(w), height: proportional ? "auto" : cq(h), aspectRatio: proportional ? `${w} / ${h}` : undefined, zIndex: z, rotate, x: dragX, y: dragY, filter: flat ? undefined : SHADOW, ...style }}
       drag={mouse}
       dragSnapToOrigin={!layout.active}
@@ -84,7 +87,7 @@ function Pin({ label, x, y, w, h, rotate = 0, z = 1, children, cursor, onTap, on
       dragTransition={{ bounceStiffness: 320, bounceDamping: 22 }}
       whileHover={layout.active ? undefined : hover ?? { scale: 1.03 }}
       transition={{ type: "spring", stiffness: 240, damping: 22 }}
-      whileDrag={{ scale: 1.07, zIndex: 60, cursor: "grabbing" }}
+      whileDrag={{ scale: 1.07, zIndex: 60 }}
       onTap={onTap}
       onHoverStart={onHoverStart}
       onHoverEnd={onHoverEnd}
