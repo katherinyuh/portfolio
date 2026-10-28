@@ -13,6 +13,8 @@ import { useDesign } from "../DesignContext";
 export function Header() {
   const pathname = usePathname();
   const { design } = useDesign();
+  // Resume is left out of Carousel's links for now.
+  const links = design === "carousel" ? navLinks.filter((link) => link.label !== "Resume") : navLinks;
 
   return (
     <header className={`${design === "carousel" ? "absolute" : "fixed"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] lg:px-12 lg:pb-4 lg:pt-8`}>
@@ -22,12 +24,13 @@ export function Header() {
         </Link>
       </div>
       <p className="hidden max-w-sm lg:block">{siteConfig.bio}</p>
+      {/* Spaced like the links on the right, so the rows line up across the bar. */}
       <div className="hidden flex-col gap-1 lg:flex">
-        <p>Prev. product design intern @ IBM</p>
-        <p>Fourth-year cognitive science @ UC Davis</p>
+        <p className="flex h-5 items-center">Prev. product design intern @ IBM</p>
+        <p className="flex h-5 items-center">Fourth-year cognitive science @ UC Davis</p>
       </div>
       <nav className="flex flex-col items-end gap-1">
-        {navLinks.map((link) => {
+        {links.map((link) => {
           const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
           return (
             <Link

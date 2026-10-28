@@ -42,12 +42,16 @@ export function Footer() {
 
   const link = "text-surface-50/80 underline-offset-4 transition-colors hover:text-surface-50 hover:underline";
   const label = "mb-3 text-sm text-surface-50/70";
-  // The design's two columns: how to reach me, and the pages.
-  const contact = socials.filter((s) => s.label === "LinkedIn" || s.label === "Email");
+  const { design } = useDesign();
+  const carousel = design === "carousel";
+  // The design's two columns: how to reach me, and the pages. Carousel lists Email first and leaves Resume out
+  // for now, like its top bar.
+  const contactOrder = carousel ? ["Email", "LinkedIn"] : ["LinkedIn", "Email"];
+  const contact = contactOrder.flatMap((name) => socials.filter((s) => s.label === name));
+  const pages = carousel ? navLinks.filter((item) => item.label !== "Resume") : navLinks;
 
   // Carousel lines its side margins up with its own top bar (48px on wide screens).
-  const { design } = useDesign();
-  const sidePadding = design === "carousel" ? "lg:px-12" : "lg:px-8";
+  const sidePadding = carousel ? "lg:px-12" : "lg:px-8";
 
   return (
     <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50">
@@ -82,7 +86,7 @@ export function Footer() {
           <div>
             <h3 className={label}>Sidebar 2.0</h3>
             <ul className="flex flex-col gap-2">
-              {navLinks.map((item) => (
+              {pages.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
