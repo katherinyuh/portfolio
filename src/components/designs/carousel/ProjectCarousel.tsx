@@ -337,7 +337,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       </div>
 
       {current && (
-        <div aria-live="polite" className="mx-auto mt-6 flex max-w-md flex-col items-center gap-2 px-6 text-center">
+        <div aria-live="polite" className="mx-auto mt-6 flex flex-col items-center gap-2 px-6 text-center">
           <div className="flex items-baseline gap-3 text-sm text-text-muted">
             <span className="font-mono tabular-nums">
               {String(projectNumber).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
@@ -347,7 +347,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
             <span className="font-mono">{current.year}</span>
           </div>
-          <p className="text-base font-medium text-text-primary">{current.title}</p>
+          <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{current.title}</p>
         </div>
       )}
     </section>
