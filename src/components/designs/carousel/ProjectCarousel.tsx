@@ -382,7 +382,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const projectNumber = current ? projects.indexOf(current) + 1 : 0;
 
   return (
-    <section className="flex h-[100svh] flex-col justify-center overflow-hidden">
+    // The strip sits dead centre on the screen; the caption hangs below it rather than pushing it up.
+    <section className="relative flex h-[100svh] flex-col justify-center overflow-hidden">
       <div
         ref={viewport}
         role="region"
@@ -431,7 +432,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       </div>
 
       {current && (
-        <div aria-live="polite" className="mx-auto mt-6 flex flex-col items-center gap-2 px-6 text-center">
+        <div
+          aria-live="polite"
+          className="absolute inset-x-0 flex flex-col items-center gap-2 px-6 text-center"
+          style={{ top: `calc(50% + ${CARD_HEIGHT} / 2 + 24px)` }}
+        >
           <div className="flex items-baseline gap-3 text-sm text-text-muted">
             <span className="font-mono tabular-nums">
               {String(projectNumber).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}

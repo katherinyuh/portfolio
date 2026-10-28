@@ -40,7 +40,7 @@ export function Header() {
               rel={link.external ? "noopener noreferrer" : undefined}
               className={cn("nav-link h-5 text-sm", isActive && "active")}
             >
-              <RollText text={link.label} />
+              <RollText text={link.label} rollOut={false} />
             </Link>
           );
         })}

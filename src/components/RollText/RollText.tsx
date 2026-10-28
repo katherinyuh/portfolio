@@ -15,6 +15,8 @@ type RollTextProps = {
   /** Seconds each character's own roll takes. */
   duration?: number;
   ease?: number[] | string;
+  /** Whether it rolls again when the hover (or focus) ends. On by default; off, it only rolls on the way in. */
+  rollOut?: boolean;
 };
 
 const DEFAULT_STAGGER = 0.028;
@@ -29,7 +31,16 @@ const DEFAULT_EASE: number[] = [0.65, 0, 0.35, 1];
  * closest link/button ancestor, so hovering anywhere it renders (padding included, not just directly over a
  * glyph) or keyboard-focusing it triggers the roll.
  */
-export function RollText({ text, icon, className, style, stagger = DEFAULT_STAGGER, duration = DEFAULT_DURATION, ease = DEFAULT_EASE }: RollTextProps) {
+export function RollText({
+  text,
+  icon,
+  className,
+  style,
+  stagger = DEFAULT_STAGGER,
+  duration = DEFAULT_DURATION,
+  ease = DEFAULT_EASE,
+  rollOut = true,
+}: RollTextProps) {
   const [cycle, setCycle] = useState(0);
   const [direction, setDirection] = useState<"enter" | "leave">("enter");
   const reduceMotion = useReducedMotion();
@@ -44,14 +55,16 @@ export function RollText({ text, icon, className, style, stagger = DEFAULT_STAGG
       setCycle((c) => c + 1);
     };
     const onEnter = () => trigger("enter");
-    const onLeave = () => trigger("leave");
+    const onLeave = () => {
+      if (rollOut) trigger("leave");
+    };
     // Keyboard focus only - a mouse click also focuses a button, and that shouldn't play a second roll on
     // top of the hover one.
     const onFocus = () => {
       if (target.matches(":focus-visible")) trigger("enter");
     };
     const onBlur = (e: FocusEvent) => {
-      if (!target.contains(e.relatedTarget as Node | null) && !target.matches(":hover")) trigger("leave");
+      if (!target.contains(e.relatedTarget as Node | null) && !target.matches(":hover")) onLeave();
     };
     target.addEventListener("pointerenter", onEnter);
     target.addEventListener("pointerleave", onLeave);
@@ -63,7 +76,7 @@ export function RollText({ text, icon, className, style, stagger = DEFAULT_STAGG
       target.removeEventListener("focus", onFocus);
       target.removeEventListener("blur", onBlur);
     };
-  }, []);
+  }, [rollOut]);
 
   const chars = Array.from(text).map((ch) => (ch === " " ? " " : ch));
   const total = chars.length + (icon ? 1 : 0);
