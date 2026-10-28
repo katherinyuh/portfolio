@@ -32,6 +32,13 @@ const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting 
 // Once a trackpad's momentum has slowed to this many px a scroll event, the strip takes over and glides onto a
 // card itself, rather than coasting to a stop between cards and having to start up again to reach one.
 const HANDOVER_PX = 15;
+// A slow scroll, an arrow key or letting go of a drag instead snaps the strip onto its card: quick, and
+// overshooting a little before it settles back, so it lands with a thunk.
+const SLOW_SPEED = 1000; // px a second: scrolling slower than this counts as a slow scroll
+const SNAP_MS = 480;
+const SNAP_EASE: [number, number, number, number] = [0.7, 0, 0.15, 1.4]; // a CSS cubic-bezier
+const WHEEL_THRESHOLD = 30; // px of slow scrolling before it snaps
+const WHEEL_REPEAT_MS = 900; // a slow scroll that never pauses keeps snapping, once every this often
 const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share of a card) drifts back to it
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
 const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
@@ -42,6 +49,22 @@ type Tile = { project: Project; src: string; alt: string; ratio: number; cover?:
 const wrap = (x: number, length: number) => ((((x + length / 2) % length) + length) % length) - length / 2;
 /** `n` wrapped into 0 … length - 1. */
 const mod = (n: number, length: number) => ((n % length) + length) % length;
+
+/** The easing curve of a CSS cubic-bezier(x1, y1, x2, y2), as a function of time from 0 to 1. */
+function cubicBezier([x1, y1, x2, y2]: [number, number, number, number]) {
+  const at = (a: number, b: number, t: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  return (x: number) => {
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < x) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
+const snapEase = cubicBezier(SNAP_EASE);
 
 /**
  * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
@@ -77,7 +100,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   // Shared between the animation loop and the input handlers, so moving the strip never re-renders React.
   // `target` is where the strip is headed and `offset` where it's drawn, in px, with `velocity` in px a second.
   // While `scrolling` (a scroll or drag that started on card `gestureStart`) it trails `target`; otherwise it
-  // glides onto card `goal`. `letGo` asks the loop to pick that card, since only it knows the cards' widths.
+  // glides onto card `goal` - or, with `snapStart` set, snaps there from `snapFrom`. `letGo` asks the loop to pick
+  // that card, since only it knows the cards' widths.
   const motion = useRef({
     target: 0,
     offset: 0,
@@ -87,6 +111,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     letGo: false,
     gestureStart: 0,
     goal: 0,
+    snapFrom: 0,
+    snapStart: null as number | null,
     bend: 0,
   });
   const indexRef = useRef(0); // the card nearest the middle
@@ -123,8 +149,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       });
       const centreOf = (i: number) => Math.floor(i / set.length) * setLength + (centres[mod(i, set.length)] ?? 0);
       const pitch = setLength / set.length || 1; // an average card plus its gap
-      // Where it would coast to on its own from here, so the card it settles on is one it reaches naturally.
-      const projected = m.letGo ? m.offset + m.velocity / GLIDE : m.offset;
+      // Where it would coast to on its own from here, so the card it settles on is one it reaches naturally. A drag
+      // snaps to the card it was dragged to instead, however fast it was let go.
+      const projected = m.letGo && !m.dragging ? m.offset + m.velocity / GLIDE : m.offset;
       const near = Math.floor(Math.min(m.offset, projected) / (setLength || 1)) * set.length;
       const candidates = Array.from({ length: 2 * set.length + 3 }, (_, k) => near - 1 + k);
       const nearest = candidates.reduce((a, b) =>
@@ -149,6 +176,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             : ahead === m.gestureStart
               ? m.gestureStart + Math.sign(moved)
               : ahead;
+        // A drag lets go with the same snap as a slow scroll; a scroll glides on.
+        if (m.dragging) {
+          m.snapFrom = m.offset;
+          m.snapStart = now;
+        }
         m.letGo = m.scrolling = m.dragging = false;
       }
 
@@ -161,6 +193,14 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         if (reduceMotion) {
           m.offset = m.target;
           m.velocity = 0;
+        } else if (m.snapStart !== null) {
+          const t = Math.min(1, (now - m.snapStart) / SNAP_MS);
+          m.offset = m.snapFrom + (m.target - m.snapFrom) * snapEase(t);
+          if (dt > 0) m.velocity = (m.offset - prev) / dt;
+          if (t === 1) {
+            m.snapStart = null;
+            m.velocity = 0;
+          }
         } else if (m.offset !== m.target) {
           // Carry on at the speed it was going and slow onto the card, without passing it.
           const gap = m.target - m.offset;
@@ -202,6 +242,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     let lastWheel = 0;
     let lastSize = 0;
     let handedOver = false;
+    let slow = false; // this scroll is a slow one, snapping a card at a time
+    let slowTotal = 0;
+    let speed = 0; // how fast it's being scrolled, px a second
+    let lastSnap = 0;
 
     // Trackpads scroll sideways, mouse wheels scroll down - either one moves the strip along.
     const onWheel = (e: WheelEvent) => {
@@ -210,11 +254,33 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       const now = performance.now();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const size = Math.abs(delta);
-      const fading = now - lastWheel < WHEEL_SETTLE_MS && size <= lastSize + 1; // the trackpad's momentum dying away
+      const newGesture = now - lastWheel >= WHEEL_SETTLE_MS;
+      const fading = !newGesture && size <= lastSize + 1; // the trackpad's momentum dying away
+      // Judged by speed, not by the size of each event: trackpads send smaller, more frequent events on faster screens.
+      const eventSpeed = (size / (newGesture ? 16 : Math.max(4, now - lastWheel))) * 1000;
+      speed = newGesture ? eventSpeed : (speed + eventSpeed) / 2;
       lastWheel = now;
       lastSize = size;
       if (handedOver && fading) return; // already gliding onto a card - let the rest of the momentum go
       handedOver = false;
+
+      // A scroll that starts slowly snaps a card at a time, until it speeds up into a flick.
+      if (newGesture) {
+        slow = true;
+        slowTotal = 0;
+        lastSnap = 0;
+      }
+      if (speed >= SLOW_SPEED) slow = false;
+      if (slow) {
+        slowTotal += delta;
+        if (Math.abs(slowTotal) >= WHEEL_THRESHOLD && now - lastSnap > WHEEL_REPEAT_MS) {
+          snap(Math.sign(slowTotal));
+          slowTotal = 0;
+          lastSnap = now;
+        }
+        return;
+      }
+
       startGesture();
       m.target += delta;
       window.clearTimeout(settleTimer);
@@ -225,8 +291,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "ArrowRight") snap(1);
+      if (e.key === "ArrowLeft") snap(-1);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
@@ -236,7 +302,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       el.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };
-    // go and startGesture only touch refs, so the first render's copies stay correct.
+    // go, snap and startGesture only touch refs, so the first render's copies stay correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tiles.length, set.length, copies, reduceMotion]);
 
@@ -245,7 +311,15 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     const m = motion.current;
     if (m.scrolling) m.goal = indexRef.current;
     m.scrolling = m.dragging = m.letGo = false;
+    m.snapStart = null;
     m.goal += steps;
+  };
+  /** Snaps `steps` cards along, quickly and with a little overshoot, for a slow scroll or an arrow key. */
+  const snap = (steps: number) => {
+    go(steps);
+    const m = motion.current;
+    m.snapFrom = m.offset;
+    m.snapStart = performance.now();
   };
   /** Starts a scroll or drag from the card the strip is resting on (or headed for). */
   const startGesture = () => {
@@ -253,6 +327,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     if (m.scrolling) return;
     m.scrolling = true;
     m.letGo = false;
+    m.snapStart = null;
     m.gestureStart = m.goal;
     m.target = m.offset;
   };

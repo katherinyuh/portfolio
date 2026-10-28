@@ -5,6 +5,7 @@ import Link from "next/link";
 import { navLinks, siteConfig, socials } from "@/lib/data";
 import { OrbDrop } from "@/components/ui/OrbDrop";
 import { RollText } from "@/components/RollText";
+import { useDesign } from "@/components/designs/DesignContext";
 
 // How much of the screen the footer takes up (the layout leaves the same amount of room under the page).
 const FOOTER_HEIGHT = 1;
@@ -44,12 +45,16 @@ export function Footer() {
   // The design's two columns: how to reach me, and the pages.
   const contact = socials.filter((s) => s.label === "LinkedIn" || s.label === "Email");
 
+  // Carousel lines its side margins up with its own top bar (48px on wide screens).
+  const { design } = useDesign();
+  const sidePadding = design === "carousel" ? "lg:px-12" : "lg:px-8";
+
   return (
     <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50">
       {/* The orbs fill the whole footer, with the words over them */}
       <OrbDrop active={showing} />
 
-      <div className="pointer-events-none relative flex flex-col gap-8 px-6 py-8 lg:flex-row lg:justify-between lg:px-8 lg:py-12">
+      <div className={`pointer-events-none relative flex flex-col gap-8 px-6 py-8 lg:flex-row lg:justify-between lg:py-12 ${sidePadding}`}>
         <div>
           <h2 className="text-3xl font-serif font-medium leading-snug">Thank you for being here!</h2>
           <p className="mt-3 text-base text-surface-50/80">Move your mouse through the orbs.</p>
