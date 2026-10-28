@@ -1,0 +1,362 @@
+"use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import type { Project } from "@/lib/data";
+import { coverOf } from "./cover";
+import { CompanyName } from "@/components/ui/CompanyName";
+
+// ---- Size ----
+// Cards share one height and take their width from their picture, so the strip reads as one even band.
+const CARD_HEIGHT = "clamp(220px, min(44vh, 68vw), 440px)";
+const GAP = 20; // px between cards
+
+// ---- The curve ----
+// Cards sit on the inside of a cylinder around the viewer: the ones out at the sides swing in to face the
+// middle and come a little closer. At rest the curve is gentle; moving the strip pulls it tighter, then it
+// relaxes back once the strip settles.
+const RADIUS_AT_REST = 1.1; // cylinder radius as a multiple of the window width - bigger is flatter
+const RADIUS_MOVING = 0.55; // the tightest it gets while the strip is moving fast
+const SPEED_FOR_FULL_BEND = 40; // px per frame of movement that bends it all the way
+const PERSPECTIVE = 1400; // px
+
+// ---- Movement ----
+// Scrolling and dragging move the strip continuously, like scrolling a page - a hard flick runs on through as many
+// cards as the trackpad's momentum carries it. Once you stop, it coasts on at the speed it was going and slows
+// onto the next card in the direction it was moving, so it never jolts, stops short or turns back.
+const FOLLOW_MS = 60; // how closely the strip trails scrolling (a time constant; smooths a mouse wheel's clicks)
+const GLIDE = 6; // how firmly it's drawn onto a card once you let go (a critically damped spring, per second)
+const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting go
+// Once a trackpad's momentum has slowed to this many px a scroll event, the strip takes over and glides onto a
+// card itself, rather than coasting to a stop between cards and having to start up again to reach one.
+const HANDOVER_PX = 15;
+const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share of a card) drifts back to it
+const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
+const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
+const MIN_COPIES = 2; // the set of cards repeats at least this often, so the loop never shows a seam
+
+type Tile = { project: Project; src: string; alt: string; ratio: number; cover?: boolean; position?: string };
+
+const wrap = (x: number, length: number) => ((((x + length / 2) % length) + length) % length) - length / 2;
+/** `n` wrapped into 0 … length - 1. */
+const mod = (n: number, length: number) => ((n % length) + length) % length;
+
+/**
+ * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
+ * direction) or drag to glide it along, or use the arrow keys to move a card at a time; it curves around you as it moves.
+ * The project of the card in the middle is named underneath. Clicking the middle card opens its case study;
+ * clicking another snaps it to the middle.
+ */
+export function ProjectCarousel({ projects }: { projects: Project[] }) {
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const viewport = useRef<HTMLDivElement>(null);
+  const cardEls = useRef<(HTMLDivElement | null)[]>([]);
+  const [copies, setCopies] = useState(MIN_COPIES);
+  // Which card is in the middle. It counts up or down without wrapping, so the strip always moves the short way.
+  const [index, setIndex] = useState(0);
+
+  const set = useMemo<Tile[]>(
+    () =>
+      projects.map((project) => {
+        const g = coverOf(project);
+        return {
+          project,
+          src: g.src,
+          alt: g.alt ?? project.title,
+          ratio: g.ratio,
+          cover: g.cover,
+          position: g.position,
+        };
+      }),
+    [projects]
+  );
+  const tiles = useMemo(() => Array.from({ length: copies }, () => set).flat(), [set, copies]);
+
+  // Shared between the animation loop and the input handlers, so moving the strip never re-renders React.
+  // `target` is where the strip is headed and `offset` where it's drawn, in px, with `velocity` in px a second.
+  // While `scrolling` (a scroll or drag that started on card `gestureStart`) it trails `target`; otherwise it
+  // glides onto card `goal`. `letGo` asks the loop to pick that card, since only it knows the cards' widths.
+  const motion = useRef({
+    target: 0,
+    offset: 0,
+    velocity: 0,
+    scrolling: false,
+    dragging: false,
+    letGo: false,
+    gestureStart: 0,
+    goal: 0,
+    bend: 0,
+  });
+  const indexRef = useRef(0); // the card nearest the middle
+  const xs = useRef<number[]>([]); // each card's current distance from the middle, for clicks
+  const drag = useRef({ down: false, startX: 0, startTarget: 0, moved: false });
+
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+
+    let frame = 0;
+    let last = performance.now();
+
+    const loop = (now: number) => {
+      const m = motion.current;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      const width = el.clientWidth;
+      const widths = cardEls.current.slice(0, tiles.length).map((c) => c?.offsetWidth ?? 0);
+      const setLength = widths.slice(0, set.length).reduce((sum, w) => sum + w + GAP, 0);
+      // Too few copies to fill the window (plus a card each side) and the wrap would show - add more.
+      if (setLength > 0 && setLength * copies < width + setLength * 0.5 + 2 * Math.max(...widths)) {
+        setCopies((c) => c + 1);
+      }
+      const length = setLength * copies;
+
+      // Where the strip has to be for each card to sit dead centre. Card `i` counts on past the end of the set
+      // without wrapping, so the strip always moves the short way.
+      const centres: number[] = [];
+      let left = 0;
+      widths.forEach((w) => {
+        centres.push(left + w / 2 - widths[0] / 2); // the first card starts in the middle
+        left += w + GAP;
+      });
+      const centreOf = (i: number) => Math.floor(i / set.length) * setLength + (centres[mod(i, set.length)] ?? 0);
+      const pitch = setLength / set.length || 1; // an average card plus its gap
+      // Where it would coast to on its own from here, so the card it settles on is one it reaches naturally.
+      const projected = m.letGo ? m.offset + m.velocity / GLIDE : m.offset;
+      const near = Math.floor(Math.min(m.offset, projected) / (setLength || 1)) * set.length;
+      const candidates = Array.from({ length: 2 * set.length + 3 }, (_, k) => near - 1 + k);
+      const nearest = candidates.reduce((a, b) =>
+        Math.abs(centreOf(b) - m.offset) < Math.abs(centreOf(a) - m.offset) ? b : a
+      );
+
+      // Letting go of a scroll or drag: on to the next card the way it was moving, and at least one card on from
+      // any real movement; a nudge too small to count drifts back.
+      if (m.letGo) {
+        const moved = m.target - centreOf(m.gestureStart);
+        const way = Math.sign(m.velocity) || Math.sign(moved);
+        // Still moving, it goes on to the first card past where it would coast to; at a standstill, just past a
+        // card drifts back to it.
+        const tolerance = Math.abs(m.velocity) < 50 ? BACK_TOLERANCE * pitch : 0;
+        const ahead =
+          way > 0
+            ? candidates.find((i) => centreOf(i) >= projected - tolerance) ?? nearest
+            : [...candidates].reverse().find((i) => centreOf(i) <= projected + tolerance) ?? nearest;
+        m.goal =
+          Math.abs(moved) < MIN_TURN * pitch
+            ? m.gestureStart
+            : ahead === m.gestureStart
+              ? m.gestureStart + Math.sign(moved)
+              : ahead;
+        m.letGo = m.scrolling = m.dragging = false;
+      }
+
+      const prev = m.offset;
+      if (m.scrolling) {
+        m.offset = m.dragging ? m.target : m.offset + (m.target - m.offset) * (1 - Math.exp((-dt * 1000) / FOLLOW_MS));
+        if (dt > 0) m.velocity += ((m.offset - prev) / dt - m.velocity) * 0.5;
+      } else {
+        m.target = centreOf(m.goal);
+        if (reduceMotion) {
+          m.offset = m.target;
+          m.velocity = 0;
+        } else if (m.offset !== m.target) {
+          // Carry on at the speed it was going and slow onto the card, without passing it.
+          const gap = m.target - m.offset;
+          m.velocity += (GLIDE * GLIDE * gap - 2 * GLIDE * m.velocity) * dt;
+          m.offset += m.velocity * dt;
+          if (Math.sign(m.target - m.offset) !== Math.sign(gap) || (Math.abs(gap) < 0.1 && Math.abs(m.velocity) < 1)) {
+            m.offset = m.target;
+            m.velocity = 0;
+          }
+        }
+      }
+      indexRef.current = nearest;
+      setIndex(nearest);
+
+      const speed = Math.abs(m.offset - prev);
+      m.bend += (Math.min(1, speed / SPEED_FOR_FULL_BEND) - m.bend) * 0.12;
+      const radius =
+        width * (reduceMotion ? Infinity : RADIUS_AT_REST + (RADIUS_MOVING - RADIUS_AT_REST) * m.bend);
+
+      widths.forEach((w, k) => {
+        const card = cardEls.current[k];
+        if (!card) return;
+        const x = wrap(centres[k] - m.offset, length);
+        xs.current[k] = x;
+        if (!isFinite(radius)) {
+          card.style.transform = `translate3d(${x - w / 2}px, -50%, 0)`;
+          return;
+        }
+        const angle = Math.max(-1.3, Math.min(1.3, x / radius));
+        const screenX = radius * Math.sin(angle);
+        const z = radius * (1 - Math.cos(angle));
+        card.style.transform = `translate3d(${screenX - w / 2}px, -50%, ${z}px) rotateY(${-angle}rad)`;
+      });
+
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+
+    let settleTimer = 0;
+    let lastWheel = 0;
+    let lastSize = 0;
+    let handedOver = false;
+
+    // Trackpads scroll sideways, mouse wheels scroll down - either one moves the strip along.
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const m = motion.current;
+      const now = performance.now();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const size = Math.abs(delta);
+      const fading = now - lastWheel < WHEEL_SETTLE_MS && size <= lastSize + 1; // the trackpad's momentum dying away
+      lastWheel = now;
+      lastSize = size;
+      if (handedOver && fading) return; // already gliding onto a card - let the rest of the momentum go
+      handedOver = false;
+      startGesture();
+      m.target += delta;
+      window.clearTimeout(settleTimer);
+      if (fading && size < HANDOVER_PX) {
+        m.letGo = handedOver = true;
+      } else {
+        settleTimer = window.setTimeout(() => (m.letGo = true), WHEEL_SETTLE_MS);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+    };
+    // go and startGesture only touch refs, so the first render's copies stay correct.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tiles.length, set.length, copies, reduceMotion]);
+
+  /** Moves `steps` whole cards along (negative is left) from the card it's on or headed for, gliding there. */
+  const go = (steps: number) => {
+    const m = motion.current;
+    if (m.scrolling) m.goal = indexRef.current;
+    m.scrolling = m.dragging = m.letGo = false;
+    m.goal += steps;
+  };
+  /** Starts a scroll or drag from the card the strip is resting on (or headed for). */
+  const startGesture = () => {
+    const m = motion.current;
+    if (m.scrolling) return;
+    m.scrolling = true;
+    m.letGo = false;
+    m.gestureStart = m.goal;
+    m.target = m.offset;
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    drag.current = { down: true, startX: e.clientX, startTarget: 0, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d.down) return;
+    if (!d.moved && Math.abs(e.clientX - d.startX) > DRAG_THRESHOLD) {
+      d.moved = true;
+      viewport.current?.setPointerCapture(e.pointerId);
+      startGesture();
+      motion.current.dragging = true;
+      d.startTarget = motion.current.target;
+    }
+    // The strip stays right under the pointer while dragging.
+    if (d.moved) motion.current.target = d.startTarget - (e.clientX - d.startX);
+  };
+  const onPointerUp = () => {
+    const d = drag.current;
+    if (d.down && d.moved) motion.current.letGo = true;
+    d.down = false;
+  };
+
+  const onCardClick = (k: number, project: Project) => {
+    if (drag.current.moved) return;
+    const x = xs.current[k] ?? 0;
+    let steps = mod(k - motion.current.goal, set.length);
+    if (x < 0 && steps > 0) steps -= set.length; // a card on the left is reached by going left
+    if (steps !== 0) go(steps);
+    else if (!project.comingSoon) router.push(`/work/${project.slug}`);
+  };
+
+  const current = set[mod(index, set.length)]?.project;
+  const projectNumber = current ? projects.indexOf(current) + 1 : 0;
+
+  return (
+    <section className="flex h-[100svh] flex-col justify-center overflow-hidden">
+      <div
+        ref={viewport}
+        role="region"
+        aria-label="Projects - scroll, drag, or use the arrow keys"
+        className="relative w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        style={{ height: `calc(${CARD_HEIGHT} * 1.5)`, perspective: `${PERSPECTIVE}px` }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
+          {tiles.map((tile, k) => {
+            const soon = !!tile.project.comingSoon;
+            return (
+              <div
+                key={k}
+                ref={(node) => {
+                  cardEls.current[k] = node;
+                }}
+                role="link"
+                aria-label={tile.project.title}
+                aria-disabled={soon}
+                tabIndex={k < set.length ? 0 : -1}
+                data-cursor-label={soon ? "Coming soon" : "View"}
+                onClick={() => onCardClick(k, tile.project)}
+                onKeyDown={(e) => e.key === "Enter" && onCardClick(k, tile.project)}
+                className={`absolute left-0 top-0 bg-slate-100 will-change-transform ${tile.cover ? "" : "p-3"}`}
+                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}` }}
+              >
+                <div className="relative h-full w-full">
+                  <Image
+                    src={tile.src}
+                    alt={tile.alt}
+                    fill
+                    sizes="720px"
+                    draggable={false}
+                    className={`pointer-events-none ${tile.cover ? "object-cover" : "object-contain"}`}
+                    style={tile.cover ? { objectPosition: tile.position } : undefined}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {current && (
+        <div aria-live="polite" className="mx-auto mt-6 flex max-w-md flex-col items-center gap-2 px-6 text-center">
+          <div className="flex items-baseline gap-3 text-sm text-text-muted">
+            <span className="font-mono tabular-nums">
+              {String(projectNumber).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+            </span>
+            <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
+            <CompanyName project={current} />
+            <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
+            <span className="font-mono">{current.year}</span>
+          </div>
+          <p className="text-base font-medium text-text-primary">{current.title}</p>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -99,7 +99,7 @@ export const siteConfig = {
   name: "Katherine Liu",
   role: "Product Designer",
   location: "San Francisco Bay Area",
-  bio: "Product designer with B2B experience, coding knowledge, and an endless love for 🍚.",
+  bio: "Product designer with B2B experience, technical knowledge, and an endless love for 🍚.",
   email: "katherinyuh@ucdavis.edu",
 };
 
@@ -439,7 +439,7 @@ export const projects: Project[] = [
   },
   {
     id: "3",
-    title: "Modern VS Code tooling for IBM Z mainframe development",
+    title: "VS Code tooling for IBM Z mainframe development",
     company: "IBM",
     year: "2026",
     category: "Product",

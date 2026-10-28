@@ -3,9 +3,11 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
-import { TopBar } from "@/components/layout/TopBar";
+import { DesignProvider } from "@/components/designs/DesignContext";
+import { DesignSwitcher } from "@/components/designs/DesignSwitcher";
+import { SiteShell } from "@/components/designs/SiteShell";
 import { Footer } from "@/components/layout/Footer";
-import { IntroScreen } from "@/components/ui/IntroScreen";
+// import { IntroScreen } from "@/components/ui/IntroScreen";
 import { siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F4F5" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
     { media: "(prefers-color-scheme: dark)", color: "#08090A" },
   ],
 };
@@ -33,17 +35,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans`}>
-        <IntroScreen />
-        {/* The page sits over the footer and has a screen's height of room under it, so the footer is
-          uncovered rather than scrolled to. */}
-        <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
-          <TopBar />
-          {/* TopBar is fixed (not sticky) so it reserves no flow space - every page pads its own content down
-              by the same amount instead, except the hero, which deliberately bleeds up underneath it so a
-              transparent bar there shows the hero's own background instead of just the page's flat colour. */}
-          <main className="min-h-screen pt-[var(--topbar-height)]">{children}</main>
-        </div>
-        <Footer />
+        <DesignProvider>
+          {/* Loading-screen grid switched off for now - uncomment to bring it back. */}
+          {/* <IntroScreen /> */}
+          {/* The page sits over the footer and has a screen's height of room under it, so the footer is
+            uncovered rather than scrolled to. */}
+          <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
+            <SiteShell>{children}</SiteShell>
+          </div>
+          <Footer />
+          <DesignSwitcher />
+        </DesignProvider>
         <Analytics />
       </body>
     </html>

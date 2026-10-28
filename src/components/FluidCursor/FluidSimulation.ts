@@ -44,8 +44,6 @@ export class FluidSimulation {
   private curl!: FBO;
   private pressure!: DoubleFBO;
 
-  opacity = FLUID_CONFIG.uOpacity;
-
   constructor(canvas: HTMLCanvasElement, dyeResolution: number) {
     this.canvas = canvas;
     this.dyeResolution = dyeResolution;
@@ -67,7 +65,9 @@ export class FluidSimulation {
     this.vorticityProgram = new Program(gl, vert, frag(vorticityShader));
     this.pressureProgram = new Program(gl, vert, frag(pressureShader));
     this.gradientSubtractProgram = new Program(gl, vert, frag(gradientSubtractShader));
-    this.displayProgram = new Program(gl, vert, frag(displayShader, FLUID_CONFIG.SHADING ? ["SHADING"] : undefined));
+    // As in the reference: shading needs linear filtering of the dye texture, so it's off where that's unsupported.
+    const shading = FLUID_CONFIG.SHADING && this.ext.supportLinearFiltering;
+    this.displayProgram = new Program(gl, vert, frag(displayShader, shading ? ["SHADING"] : undefined));
 
     this.initFramebuffers();
   }
@@ -94,7 +94,8 @@ export class FluidSimulation {
     gl.enableVertexAttribArray(0);
 
     const simRes = getResolution(gl, FLUID_CONFIG.SIM_RESOLUTION);
-    const dyeRes = getResolution(gl, this.dyeResolution);
+    // Without linear filtering the advection does its own (slower) bilinear filter, so the reference caps the dye at 256.
+    const dyeRes = getResolution(gl, this.ext.supportLinearFiltering ? this.dyeResolution : Math.min(this.dyeResolution, 256));
     const texType = this.ext.halfFloatTexType;
     const rgba = this.ext.formatRGBA!;
     const rg = this.ext.formatRG!;
@@ -120,7 +121,8 @@ export class FluidSimulation {
     return aspectRatio > 1 ? radius * aspectRatio : radius;
   }
 
-  splat(x: number, y: number, dx: number, dy: number, color: [number, number, number]) {
+  /** `radiusScale` shrinks or grows this one splat relative to SPLAT_RADIUS (1 = the normal cursor splat). */
+  splat(x: number, y: number, dx: number, dy: number, color: [number, number, number], radiusScale = 1) {
     const gl = this.gl;
     const aspectRatio = this.canvas.width / this.canvas.height;
 
@@ -129,7 +131,7 @@ export class FluidSimulation {
     gl.uniform1f(this.splatProgram.uniforms.aspectRatio, aspectRatio);
     gl.uniform2f(this.splatProgram.uniforms.point, x, y);
     gl.uniform3f(this.splatProgram.uniforms.color, dx, dy, 0);
-    gl.uniform1f(this.splatProgram.uniforms.radius, this.correctRadius(FLUID_CONFIG.SPLAT_RADIUS / 100));
+    gl.uniform1f(this.splatProgram.uniforms.radius, this.correctRadius((FLUID_CONFIG.SPLAT_RADIUS / 100) * radiusScale));
     this.blit(this.velocity.write);
     this.velocity.swap();
 
@@ -215,7 +217,6 @@ export class FluidSimulation {
     this.displayProgram.bind();
     gl.uniform2f(this.displayProgram.uniforms.texelSize, 1 / gl.drawingBufferWidth, 1 / gl.drawingBufferHeight);
     gl.uniform1i(this.displayProgram.uniforms.uTexture, this.dye.read.attach(0));
-    gl.uniform1f(this.displayProgram.uniforms.uOpacity, this.opacity);
     this.blit(null);
   }
 

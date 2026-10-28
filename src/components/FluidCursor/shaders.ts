@@ -2,8 +2,8 @@
  * GLSL ported from Pavel Dobryakov's WebGL Fluid Simulation (MIT License, Copyright (c) 2017 Pavel Dobryakov),
  * https://github.com/PavelDoGreat/WebGL-Fluid-Simulation - the physics shaders (advection, curl, vorticity
  * confinement, divergence, Jacobi pressure solve, gradient subtraction, splat injection) are kept faithful to
- * the original. Bloom, sunrays and dithering are dropped (not requested), and the display shader is rewritten
- * from scratch below to composite as ink-on-a-light-background instead of glow-on-black.
+ * the original. Bloom, sunrays and dithering are dropped (not requested), and the display shader follows the
+ * auracursor.framer.website variant (transparent canvas, alpha from the dye's strongest channel).
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
  * documentation files (the "Software"), to deal in the Software without restriction, including without
@@ -231,10 +231,10 @@ export const gradientSubtractShader = `
 `;
 
 /**
- * Not part of the original (which displays raw, possibly-over-1.0 dye brightness as opaque colour on a black
- * canvas). Here the canvas is transparent over a light page instead, so density becomes ALPHA rather than
- * brightness: a = how much dye is here, output = the dye colour premultiplied by that alpha. SHADING keeps the
- * original's cheap normal-from-neighbours sheen on the fluid's own edges.
+ * The display pass, exactly as in auracursor.framer.website: the dye is drawn as premultiplied colour with
+ * alpha = its strongest channel (blended with ONE, ONE_MINUS_SRC_ALPHA onto a transparent canvas), so it
+ * glows over whatever page shows through behind it. SHADING darkens the dye by a normal estimated from its
+ * neighbours before alpha is taken.
  */
 export const displayShader = `
   precision highp float;
@@ -246,7 +246,6 @@ export const displayShader = `
   varying vec2 vB;
   uniform sampler2D uTexture;
   uniform vec2 texelSize;
-  uniform float uOpacity;
 
   void main () {
     vec3 c = texture2D(uTexture, vUv).rgb;
@@ -267,7 +266,7 @@ export const displayShader = `
     c *= diffuse;
   #endif
 
-    float a = clamp(max(c.r, max(c.g, c.b)) * uOpacity, 0.0, 1.0);
-    gl_FragColor = vec4(c * a, a);
+    float a = max(c.r, max(c.g, c.b));
+    gl_FragColor = vec4(c, a);
   }
 `;

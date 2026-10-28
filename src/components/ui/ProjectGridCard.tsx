@@ -14,7 +14,16 @@ import { BendImage } from "@/components/bend/BendImage";
  * below all of it. Click anywhere on the card to open the case study; the picture plays the project's demo clip
  * while it's hovered.
  */
-export function ProjectGridCard({ project, index }: { project: Project; index: number }) {
+export function ProjectGridCard({
+  project,
+  index,
+  coverRatio,
+}: {
+  project: Project;
+  index: number;
+  /** Overrides the cover picture's own shape (width / height), e.g. to line its height up with another card's. */
+  coverRatio?: number;
+}) {
   const router = useRouter();
   const soon = !!project.comingSoon;
   const cover = galleryOf(project)[0];
@@ -26,6 +35,8 @@ export function ProjectGridCard({ project, index }: { project: Project; index: n
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
       className={`group ${soon ? "" : "cursor-pointer"}`}
+      // lets the barrel hero find this card's picture to land its tile on
+      data-project-card={project.slug}
       // the mouse circle turns into these words over the card
       data-cursor-label={soon ? "Coming soon" : "View"}
       onClick={soon ? undefined : () => router.push(`/work/${project.slug}`)}
@@ -34,11 +45,12 @@ export function ProjectGridCard({ project, index }: { project: Project; index: n
         src={cover.src}
         alt={cover.alt ?? project.title}
         radius={0}
-        fit={cover.cover ? "cover" : "contain"}
+        // A reshaped frame shows the whole picture inside it rather than cropping it to the new shape.
+        fit={cover.cover && !coverRatio ? "cover" : "contain"}
         position={cover.position}
         padding={cover.cover ? 0 : 16}
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: `${cover.ratio}` }}
+        style={{ aspectRatio: `${coverRatio ?? cover.ratio}` }}
         imgClassName={hasClip ? "transition-opacity duration-200 group-hover:opacity-0" : undefined}
       >
         {hasClip && <CardVideo src={project.video!} label={project.title} />}

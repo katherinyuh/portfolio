@@ -13,7 +13,7 @@ export type FluidExt = {
 };
 
 export function getWebGLContext(canvas: HTMLCanvasElement): { gl: FluidGL; ext: FluidExt } | null {
-  const params: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, depth: false, stencil: false, antialias: false, preserveDrawingBuffer: false };
+  const params: WebGLContextAttributes = { alpha: true, depth: false, stencil: false, antialias: false, preserveDrawingBuffer: false };
 
   let gl: FluidGL | null = canvas.getContext("webgl2", params) as WebGL2RenderingContext | null;
   const isWebGL2 = !!gl;

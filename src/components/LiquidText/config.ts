@@ -26,4 +26,13 @@ export const LIQUID_CONFIG = {
   padPx: 18,
   /** How long, in ms, the render loop keeps running after the pointer goes idle, for the trail to fully settle. */
   settleMs: 1200,
+  /** What `radiusPx` is divided by to get the shader's radius. The shader measures distance in canvas-heights,
+   * so only "height" gives a true px radius; "width" (the original tuning) shrinks it on wide, short text. */
+  radiusRelativeTo: "width" as "width" | "height",
+  /** Coverage range of the text mask that fades from clear to solid, as [low, high]; [0, 1] draws it as-is.
+   * Raising `low` thins the glyphs' soft edges, to match the page's thinner (antialiased) DOM text. */
+  edge: [0, 1] as [number, number],
 };
+
+/** Overrides for one LiquidText instance - anything left out falls back to LIQUID_CONFIG. */
+export type LiquidTuning = Partial<typeof LIQUID_CONFIG>;

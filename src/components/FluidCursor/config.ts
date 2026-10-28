@@ -1,11 +1,11 @@
 /**
- * Every tunable in one place. Simulation defaults match the fluidcursorv2.framer.website reference; the
- * palette and uOpacity were chosen to suit this portfolio specifically (see below).
+ * Every tunable in one place. The simulation values, colour timing and colour strength are copied from the
+ * auracursor.framer.website reference's own source, so the trail behaves the same: one broad, soft,
+ * continuous shape per stroke whose colours blend into each other. Change them only on purpose.
  */
 export const FLUID_CONFIG = {
   SIM_RESOLUTION: 128,
-  DYE_RESOLUTION: 1024,
-  DYE_RESOLUTION_MOBILE: 512,
+  DYE_RESOLUTION: 1440,
   DENSITY_DISSIPATION: 3.5,
   VELOCITY_DISSIPATION: 2,
   PRESSURE: 0.1,
@@ -14,47 +14,52 @@ export const FLUID_CONFIG = {
   SPLAT_RADIUS: 0.2,
   SPLAT_FORCE: 6000,
   SHADING: true,
+  /** How often the pointer's colour changes, per second (an accumulator fills at this rate; each time it fills
+   * a fresh colour is picked). The fast changes are what blend one stroke into a single gradient. */
+  COLOR_UPDATE_SPEED: 10,
 
-  /** How many palette-widths a colour travels per second - a full step to the next colour takes ~1/this seconds. */
-  COLOR_UPDATE_SPEED: 1.1,
+  /** true = a random colour from FLUID_PALETTE on each colour change (the site's colours, the default);
+   * false = a random, fully saturated rainbow hue instead (the reference's look - much brighter). */
+  PALETTE: true,
 
-  /** How much bigger a click/tap burst's velocity and dye are than an ordinary drag splat. Keep
-   * DYE_INTENSITY * CLICK_DYE_MULTIPLIER * (palette's brightest channel, ~0.98) comfortably under 1 - go much
-   * past that and the pressure solve goes unstable (NaN spreads through the whole sim via the Jacobi
-   * iterations, which then reads back as nothing everywhere, not just an overbright splat). */
-  CLICK_FORCE_MULTIPLIER: 6,
-  CLICK_DYE_MULTIPLIER: 1.8,
+  /** Every splat colour is scaled by this - 0.85 on a light page, 0.15 on a dark one (the reference's values). */
+  COLOR_STRENGTH_LIGHT: 0.85,
+  COLOR_STRENGTH_DARK: 0.15,
 
-  /** Global opacity of the whole effect over the page - the knob to reach for first when tuning "subtle" vs "dramatic". */
-  uOpacity: 0.75,
-
-  /** How saturated the injected dye is before the sim's own additive accumulation builds it up further. At
-   * lower values a single pass of the cursor barely clears ~10-15% alpha, which over an off-white page reads
-   * as pale grey rather than as colour - this needs to be high enough that even one pass is clearly tinted. */
-  DYE_INTENSITY: 0.45,
-
-  /** "behind" sits under the main content (default); "front" sits above everything, below nothing. */
+  /** "behind" sits under the main content (default); "front" sits above everything. */
   layer: "behind" as "behind" | "front",
 
-  /** 'normal' alpha-blends the ink over the page; 'multiply' instead darkens whatever is underneath it. */
-  blendMode: "normal" as "normal" | "multiply",
-
-  /** Caps devicePixelRatio for the simulation canvas - the fluid doesn't need true retina density to look good. */
-  MAX_DPR: 1.5,
-
-  /** How long, in ms, with no pointer movement or click before the RAF loop pauses (the dye has fully dissipated by then at the dissipation values above). */
+  /** How long, in ms, with no pointer movement or click before the animation loop pauses - by then the dye
+   * has fully dissipated (at DENSITY_DISSIPATION 3.5 it's under 0.1% after 2s), so pausing changes nothing visible. */
   IDLE_PAUSE_MS: 2000,
+
+  /** Resting glow (site-specific, not in the reference): while the mouse sits still over the hero, a faint dot
+   * of colour gently pulses right under the pointer. Moving the mouse takes over immediately. */
+  AMBIENT_ENABLED: true,
+  /** How long, in ms, the mouse has to be still before the resting glow starts. */
+  AMBIENT_DELAY_MS: 1200,
+  /** How long, in ms, the glow takes to fade up to full strength once it starts (so it never pops in). */
+  AMBIENT_RAMP_MS: 1500,
+  /** How many times per second the glow pulses (brightens and fades back). */
+  AMBIENT_PULSES_PER_SECOND: 0.6,
+  /** Size of the glow relative to a normal cursor splat - lower = a smaller, tighter dot. */
+  AMBIENT_SIZE: 0.35,
+  /** How much the glow dims at the low point of each pulse (0 = steady, 1 = fades out completely). */
+  AMBIENT_PULSE_DEPTH: 0.7,
+  /** How much colour the glow adds, relative to a mouse splat - the "fainter vs stronger" knob for it. */
+  AMBIENT_DYE_MULTIPLIER: 0.012,
+  /** How fast the resting dot moves around the colour wheel, in full turns per second. It can't use the
+   * trail's 10-per-second random colours: piled up in one spot those average out to a muddy mix. */
+  AMBIENT_HUE_TURNS_PER_SECOND: 0.08,
 };
 
 /**
- * Cool pastels, deliberately apart from the site's red accent rather than echoing it - a calm contrast against
- * the warm off-white page. Ordered so the colour walk moves between neighbouring hues (lavender -> periwinkle
- * -> sky -> mint). Each is kept clearly saturated: muted tones read as grey once the sim's own dilution (see
- * DYE_INTENSITY) thins them out. RGB, 0-1.
+ * The site's own colours (the default): its --red accent, a warm amber, a turquoise as red's complement for
+ * some cool variety, and a light blush rose. Each colour change in a stroke picks one at random. Hex.
  */
-export const FLUID_PALETTE: [number, number, number][] = [
-  [0.655, 0.545, 0.98], // lavender #A78BFA
-  [0.486, 0.549, 0.973], // periwinkle #7C8CF8
-  [0.357, 0.71, 0.941], // sky blue #5BB5F0
-  [0.373, 0.831, 0.753], // mint #5FD4C0
+export const FLUID_PALETTE: string[] = [
+  "#B22222", // --red, the site's accent
+  "#D18F2E", // amber
+  "#38ADA3", // turquoise
+  "#CC807A", // blush rose
 ];

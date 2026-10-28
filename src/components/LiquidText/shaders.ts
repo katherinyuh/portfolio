@@ -82,6 +82,7 @@ export const compositeFragment = /* glsl */ `
   uniform float uWobble;
   uniform float uFreq;
   uniform float uTime;
+  uniform vec2 uEdge;
 
   void main() {
     vec4 flow = texture2D(uFlow, vUv);
@@ -101,7 +102,10 @@ export const compositeFragment = /* glsl */ `
     offset.x += sin(vUv.y * uFreq + uTime * 2.0) * strength * uWobble;
 
     vec2 sampleUv = vUv - offset;
-    float a = texture2D(uText, sampleUv).a;
+    // Remaps the mask's coverage so only [uEdge.x, uEdge.y] fades - (0, 1) leaves it untouched. Raising the
+    // low end trims the soft fringe canvas text has (and that bilinear sampling of a displaced mask adds),
+    // which otherwise reads as an outline next to the page's thinner, "antialiased" DOM text.
+    float a = clamp((texture2D(uText, sampleUv).a - uEdge.x) / (uEdge.y - uEdge.x), 0.0, 1.0);
     vec4 emoji = texture2D(uEmoji, sampleUv);
     if (sampleUv.x < 0.0 || sampleUv.x > 1.0 || sampleUv.y < 0.0 || sampleUv.y > 1.0) {
       a = 0.0;

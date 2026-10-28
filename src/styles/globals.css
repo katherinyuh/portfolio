@@ -35,7 +35,7 @@
     --red: 178 34 34;
     --red-muted: 253 227 227;
 
-    --slate-50: 244 244 245;
+    --slate-50: 250 250 250; /* #FAFAFA, the page background */
     --slate-100: 238 238 240;
     --slate-200: 218 218 221;
     --slate-300: 185 186 192;
@@ -99,6 +99,13 @@
     }
   }
 
+  /* Carousel sits on pure white rather than the usual off-white in light mode (SiteShell sets the attribute). */
+  @media (prefers-color-scheme: light) {
+    :root[data-design="carousel"] {
+      --slate-50: 255 255 255;
+    }
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -126,17 +133,17 @@
   .nav-link {
     @apply flex w-fit items-center gap-3 h-6 rounded-none text-base text-text-secondary
            transition-colors duration-200 relative
-           hover:text-red-700;
+           hover:text-text-primary;
   }
 
   .nav-link.active {
-    @apply text-red-700 font-medium;
+    @apply text-text-primary font-medium;
   }
 
   /* The underline: it sits centred under the label, scaled to nothing, and grows outward from that centre
      point — on hover as a preview, and always for the active tab. */
   .nav-underline {
-    @apply pointer-events-none absolute -bottom-px left-px right-px h-px origin-center scale-x-0 bg-red
+    @apply pointer-events-none absolute -bottom-px left-px right-px h-px origin-center scale-x-0 bg-text-primary
            transition-transform duration-300 ease-out;
   }
 
@@ -149,4 +156,11 @@
     @apply inline-flex items-center px-2.5 py-0.5 rounded-none text-xs
            bg-surface-300 text-text-secondary;
   }
+}
+
+/* While project cards are bending on a fast scroll (BendProvider sets this), hide their hover videos: they're
+   flat page elements over the bent WebGL picture and would otherwise sit unbent on top of it. */
+html[data-bending] [data-bend] video {
+  opacity: 0 !important;
+  transition: none;
 }

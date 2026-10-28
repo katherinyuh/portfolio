@@ -8,11 +8,18 @@ export const bendVertex = /* glsl */ `
   attribute vec2 uv;
 
   uniform vec2 uResolution;
+  // The canvas is taller than the window (it overscans uOverscan px above and below it - see BendProvider),
+  // so clip space is worked out against the canvas's own size, while the bend still uses window coordinates.
+  uniform vec2 uCanvasSize;
+  uniform float uOverscan;
   uniform vec2 uRectSize;
   uniform vec2 uRectCenter;
   uniform float uCenterX;
   uniform float uBendStart;
   uniform float uStrength;
+  uniform vec2 uBounds;
+  uniform vec2 uTarget;
+  uniform float uAmount;
 
   varying vec2 vUv;
   varying float vK;
@@ -31,12 +38,15 @@ export const bendVertex = /* glsl */ `
     float t = worldPos.y / uResolution.y;
     float k = bendEase(uBendStart, 1.0, t);
     vK = k;
-    worldPos.x = uCenterX + (worldPos.x - uCenterX) * (1.0 + uStrength * k);
-    // At max force the grid's own outer edges are tuned to land exactly on the window edges - this is just
-    // the safety clamp so no vertex can ever overshoot past them, regardless of tuning.
+    // Stretches the grid's own span [uBounds.x, uBounds.y] toward [uTarget.x, uTarget.y]: at full force
+    // (uAmount * k = 1) the grid's edges land exactly on the target's. BendProvider picks the target - the
+    // window's edges, or a span centred on the grid (an even stretch on both sides) - see its spread prop.
+    float mapped = uTarget.x + (worldPos.x - uBounds.x) / max(uBounds.y - uBounds.x, 1.0) * (uTarget.y - uTarget.x);
+    worldPos.x = mix(worldPos.x, mapped, uAmount * k);
+    // Safety clamp so no vertex can ever overshoot past the window edges, regardless of tuning.
     worldPos.x = clamp(worldPos.x, 0.0, uResolution.x);
 
-    vec2 clip = (worldPos / uResolution) * 2.0 - 1.0;
+    vec2 clip = ((worldPos + vec2(0.0, uOverscan)) / uCanvasSize) * 2.0 - 1.0;
     clip.y *= -1.0;
     gl_Position = vec4(clip, 0.0, 1.0);
   }

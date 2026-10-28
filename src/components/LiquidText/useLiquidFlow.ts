@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { Mesh, Program, Renderer, RenderTarget, Texture, Triangle } from "ogl";
 import { compositeFragment, flowFragment, fullscreenVertex } from "./shaders";
-import { LIQUID_CONFIG } from "./config";
+import { LIQUID_CONFIG, type LiquidTuning } from "./config";
 
 /**
  * Returns each visually-wrapped line of `el`'s own direct text, with its real rendered box - read from the
@@ -89,9 +89,12 @@ export function useLiquidFlow(
   canvasRef: RefObject<HTMLCanvasElement>,
   boundsRef: RefObject<HTMLElement>,
   intro: string,
-  details: string[]
+  details: string[],
+  /** Per-instance overrides of LIQUID_CONFIG, for text bigger or wider than the hero copy it was tuned on. */
+  tuning?: LiquidTuning
 ) {
   const [showCanvas, setShowCanvas] = useState(false);
+  const tuningKey = JSON.stringify(tuning ?? {});
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -100,6 +103,7 @@ export function useLiquidFlow(
     if (!wrapper || !canvasEl || !boundsEl) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cfg = { ...LIQUID_CONFIG, ...tuning };
 
     let destroyed = false;
     let cleanupAll: () => void = () => {};
@@ -128,7 +132,7 @@ export function useLiquidFlow(
       const emojiTexture = new Texture(gl, { generateMipmaps: false });
 
       // ---- Flow map: a low-res ping-pong pair that fades on its own, independent of the canvas's own size. ----
-      const makeTarget = () => new RenderTarget(gl, { width: LIQUID_CONFIG.flowMapSize, height: LIQUID_CONFIG.flowMapSize, depth: false, premultiplyAlpha: false });
+      const makeTarget = () => new RenderTarget(gl, { width: cfg.flowMapSize, height: cfg.flowMapSize, depth: false, premultiplyAlpha: false });
       const targets = [makeTarget(), makeTarget()];
 
       const clearProgram = new Program(gl, {
@@ -148,10 +152,10 @@ export function useLiquidFlow(
           uVelocity: { value: [0, 0] },
           uRadius: { value: 0.1 },
           uAspect: { value: 1 },
-          uDissipation: { value: LIQUID_CONFIG.dissipation },
+          uDissipation: { value: cfg.dissipation },
           uDt: { value: 1 / 60 },
           uHasPointer: { value: 0 },
-          uSpeedGain: { value: LIQUID_CONFIG.speedGain },
+          uSpeedGain: { value: cfg.speedGain },
         },
       });
       const flowMesh = new Mesh(gl, { geometry: triangle, program: flowProgram });
@@ -168,6 +172,7 @@ export function useLiquidFlow(
           uWobble: { value: 0.008 },
           uFreq: { value: 20 },
           uTime: { value: 0 },
+          uEdge: { value: cfg.edge },
         },
         transparent: true,
       });
@@ -180,7 +185,7 @@ export function useLiquidFlow(
         const rect = wrapper.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const cs = getComputedStyle(wrapper);
-        const pad = LIQUID_CONFIG.padPx;
+        const pad = cfg.padPx;
 
         const introEl = wrapper.children[0] as HTMLElement | undefined;
         const detailsEl = wrapper.children[1] as HTMLElement | undefined;
@@ -287,10 +292,12 @@ export function useLiquidFlow(
         // Re-expressed in actual pixels every rebuild, so the effect's scale stays correct across breakpoints
         // and the wobble completes the same number of waves per LINE regardless of how many lines there are.
         const avgLineHeight = lines.reduce((sum, l) => sum + l.rect.height, 0) / lines.length;
-        flowProgram.uniforms.uRadius.value = LIQUID_CONFIG.radiusPx / w;
-        compositeProgram.uniforms.uStrength.value = LIQUID_CONFIG.strengthPx / w;
-        compositeProgram.uniforms.uWobble.value = LIQUID_CONFIG.wobblePx / w;
-        compositeProgram.uniforms.uFreq.value = (h / avgLineHeight) * LIQUID_CONFIG.cyclesPerLine * Math.PI * 2;
+        // The flow shader measures distance in canvas-heights (x is multiplied by the aspect), so a radius divided
+        // by the width only comes out at its stated px size on a squarish canvas - see LIQUID_CONFIG.radiusRelativeTo.
+        flowProgram.uniforms.uRadius.value = cfg.radiusPx / (cfg.radiusRelativeTo === "height" ? h : w);
+        compositeProgram.uniforms.uStrength.value = cfg.strengthPx / w;
+        compositeProgram.uniforms.uWobble.value = cfg.wobblePx / w;
+        compositeProgram.uniforms.uFreq.value = (h / avgLineHeight) * cfg.cyclesPerLine * Math.PI * 2;
       };
 
       let glReady = false; // guards against showing the canvas before buildTextTexture has drawn anything into it
@@ -343,7 +350,7 @@ export function useLiquidFlow(
 
       const io = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && performance.now() - lastMoveAt < LIQUID_CONFIG.settleMs) wake();
+        if (visible && performance.now() - lastMoveAt < cfg.settleMs) wake();
       });
       io.observe(canvasEl);
 
@@ -358,11 +365,11 @@ export function useLiquidFlow(
         const dt = Math.min((now - last) / 1000, 1 / 30);
         last = now;
 
-        velocity.x += (pointer.u - lastU - velocity.x) * LIQUID_CONFIG.velocityLerp;
-        velocity.y += (pointer.v - lastV - velocity.y) * LIQUID_CONFIG.velocityLerp;
+        velocity.x += (pointer.u - lastU - velocity.x) * cfg.velocityLerp;
+        velocity.y += (pointer.v - lastV - velocity.y) * cfg.velocityLerp;
         lastU = pointer.u;
         lastV = pointer.v;
-        const maxV = LIQUID_CONFIG.maxVelocity * dt * 60;
+        const maxV = cfg.maxVelocity * dt * 60;
         const vx = Math.max(-maxV, Math.min(maxV, velocity.x));
         const vy = Math.max(-maxV, Math.min(maxV, velocity.y));
 
@@ -379,7 +386,7 @@ export function useLiquidFlow(
         compositeProgram.uniforms.uTime.value = now / 1000;
         renderer.render({ scene: compositeMesh });
 
-        const stillSettling = now - lastMoveAt < LIQUID_CONFIG.settleMs;
+        const stillSettling = now - lastMoveAt < cfg.settleMs;
         if (visible && stillSettling) {
           raf = requestAnimationFrame(frame);
         } else {
@@ -425,7 +432,8 @@ export function useLiquidFlow(
       destroyed = true;
       cleanupAll();
     };
-  }, [wrapperRef, canvasRef, boundsRef, intro, details]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrapperRef, canvasRef, boundsRef, intro, details, tuningKey]);
 
   return showCanvas;
 }

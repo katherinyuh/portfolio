@@ -3,25 +3,27 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FLUID_CONFIG, FLUID_PALETTE } from "./config";
 import { FluidSimulation } from "./FluidSimulation";
-import { ColorWalker } from "./palette";
+import { hsvToRgb, newColor } from "./palette";
 
 type FluidCursorProps = {
   /** The element the pointer has to be over for the effect to react - the trail itself can drift past it. */
   boundsRef: RefObject<HTMLElement>;
-  /** "behind" (default) sits under this element's own text/images; "front" sits above everything in it. */
+  /** "behind" (default) sits under the page's content; "front" sits above everything. */
   layer?: "behind" | "front";
-  /** "normal" alpha-blends the ink over the page; "multiply" instead darkens whatever is underneath it. */
-  blendMode?: "normal" | "multiply";
 };
 
+type RGB = [number, number, number];
+
 /**
- * A soft, warm ink-in-water trail that follows the cursor, ported from Pavel Dobryakov's WebGL Fluid
- * Simulation (MIT) - see shaders.ts for the license notice and what was changed. Renders nothing under
- * `prefers-reduced-motion` or without WebGL. The canvas covers the whole viewport (fixed), so a trail is never
- * cut off at `boundsRef`'s edge when that section is only partly on screen - but new dye is only added while
- * the pointer is over `boundsRef` itself, so moving the mouse anywhere else on the page does nothing.
+ * A fluid trail that follows the cursor: Pavel Dobryakov's WebGL Fluid Simulation (MIT - see shaders.ts),
+ * driven exactly the way auracursor.framer.website drives it. Mouse events only record where the pointer is;
+ * each animation frame then adds ONE splat at that spot, pushed by how far the pointer moved, in a colour
+ * that changes about every 0.1s - so a stroke comes out as one broad, continuous shape whose colours blend.
+ *
+ * Renders nothing under `prefers-reduced-motion` or without WebGL. The canvas covers the whole viewport,
+ * behind the page's content, but dye is only added while the pointer is over `boundsRef`.
  */
-export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer, blendMode = FLUID_CONFIG.blendMode }: FluidCursorProps) {
+export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer }: FluidCursorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -30,113 +32,154 @@ export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer, blendMode =
     if (!bounds || !canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const isMobile = /Mobi|Android/i.test(navigator.userAgent);
-    const dyeResolution = isMobile ? FLUID_CONFIG.DYE_RESOLUTION_MOBILE : FLUID_CONFIG.DYE_RESOLUTION;
+    // The canvas's buffer is its CSS size times the full device pixel ratio (no cap), as in the reference.
+    const scaleByPixelRatio = (v: number) => Math.floor(v * (window.devicePixelRatio || 1));
+    const sizeCanvas = () => {
+      const w = Math.max(1, scaleByPixelRatio(canvas.clientWidth));
+      const h = Math.max(1, scaleByPixelRatio(canvas.clientHeight));
+      if (canvas.width === w && canvas.height === h) return false;
+      canvas.width = w;
+      canvas.height = h;
+      return true;
+    };
+    sizeCanvas();
 
     let sim: FluidSimulation;
     try {
-      sim = new FluidSimulation(canvas, dyeResolution);
+      sim = new FluidSimulation(canvas, FLUID_CONFIG.DYE_RESOLUTION);
     } catch {
       return; // no WebGL - render nothing
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, FLUID_CONFIG.MAX_DPR);
-    const sizeCanvas = () => {
-      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        sim.resize();
-      }
+    // The site is always light for now, so the ink always uses its light-background strength.
+    const pickColor = () => newColor(FLUID_CONFIG.PALETTE ? FLUID_PALETTE : null, FLUID_CONFIG.COLOR_STRENGTH_LIGHT);
+
+    // The reference's pointer record. Mouse events only update it; the frame loop reads it.
+    const pointer = {
+      texcoordX: 0,
+      texcoordY: 0,
+      prevTexcoordX: 0,
+      prevTexcoordY: 0,
+      deltaX: 0,
+      deltaY: 0,
+      moved: false,
+      color: null as RGB | null,
+      /** Over the hero right now - leaving stops new dye, and re-entering starts a fresh stroke (no streak). */
+      inside: false,
+      clientX: 0,
+      clientY: 0,
     };
-    sizeCanvas();
-
-    const colorWalker = new ColorWalker(FLUID_PALETTE, FLUID_CONFIG.COLOR_UPDATE_SPEED);
-
-    const pointer = { x: 0.5, y: 0.5, hasPrev: false };
+    let burstQueued = false;
     let lastActivityAt = performance.now();
-    const pendingSplats: { x: number; y: number; dx: number; dy: number; burst: boolean }[] = [];
-
-    const toTexCoord = (clientX: number, clientY: number) => ({
-      x: clientX / window.innerWidth,
-      y: 1 - clientY / window.innerHeight,
-    });
 
     const isOverBounds = (clientX: number, clientY: number) => {
       const rect = bounds.getBoundingClientRect();
       return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
     };
 
-    const queueMove = (clientX: number, clientY: number) => {
-      if (!isOverBounds(clientX, clientY)) {
-        // Past the hero - stop adding dye, and forget the last point so re-entering doesn't draw one long
-        // streak from wherever the pointer left.
-        pointer.hasPrev = false;
-        return;
-      }
-      const { x, y } = toTexCoord(clientX, clientY);
-      if (pointer.hasPrev) {
-        const dx = x - pointer.x;
-        const dy = y - pointer.y;
-        if (Math.abs(dx) > 0.0001 || Math.abs(dy) > 0.0001) {
-          pendingSplats.push({ x, y, dx, dy, burst: false });
-          lastActivityAt = performance.now();
-          wake();
-        }
-      }
-      pointer.x = x;
-      pointer.y = y;
-      pointer.hasPrev = true;
+    const aspect = () => canvas.width / canvas.height;
+    const correctDeltaX = (d: number) => (aspect() < 1 ? d * aspect() : d);
+    const correctDeltaY = (d: number) => (aspect() > 1 ? d / aspect() : d);
+
+    // Puts the pointer at this spot with no movement - its next move is measured from here.
+    const placePointer = (clientX: number, clientY: number) => {
+      pointer.texcoordX = scaleByPixelRatio(clientX) / canvas.width;
+      pointer.texcoordY = 1 - scaleByPixelRatio(clientY) / canvas.height;
+      pointer.prevTexcoordX = pointer.texcoordX;
+      pointer.prevTexcoordY = pointer.texcoordY;
+      pointer.deltaX = 0;
+      pointer.deltaY = 0;
+      pointer.moved = false;
+      pointer.clientX = clientX;
+      pointer.clientY = clientY;
     };
 
-    const queueBurst = (clientX: number, clientY: number) => {
+    const onMove = (clientX: number, clientY: number) => {
+      if (!isOverBounds(clientX, clientY)) {
+        pointer.inside = false;
+        pointer.moved = false;
+        return;
+      }
+      lastActivityAt = performance.now();
+      if (!pointer.inside) {
+        pointer.inside = true;
+        placePointer(clientX, clientY);
+        if (!pointer.color) pointer.color = pickColor(); // colour picked on the first move
+        wake();
+        return;
+      }
+      pointer.prevTexcoordX = pointer.texcoordX;
+      pointer.prevTexcoordY = pointer.texcoordY;
+      pointer.texcoordX = scaleByPixelRatio(clientX) / canvas.width;
+      pointer.texcoordY = 1 - scaleByPixelRatio(clientY) / canvas.height;
+      pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
+      pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
+      pointer.moved = Math.abs(pointer.deltaX) > 0 || Math.abs(pointer.deltaY) > 0;
+      pointer.clientX = clientX;
+      pointer.clientY = clientY;
+      wake();
+    };
+
+    const onDown = (clientX: number, clientY: number) => {
       if (!isOverBounds(clientX, clientY)) return;
-      const { x, y } = toTexCoord(clientX, clientY);
-      const angle = Math.random() * Math.PI * 2;
-      pendingSplats.push({ x, y, dx: Math.cos(angle), dy: Math.sin(angle), burst: true });
-      pointer.x = x;
-      pointer.y = y;
-      pointer.hasPrev = true;
+      pointer.inside = true;
+      placePointer(clientX, clientY);
+      pointer.color = pickColor();
+      burstQueued = true;
       lastActivityAt = performance.now();
       wake();
     };
 
-    const onMouseMove = (e: MouseEvent) => queueMove(e.clientX, e.clientY);
-    const onMouseDown = (e: MouseEvent) => queueBurst(e.clientX, e.clientY);
+    const onMouseMove = (e: MouseEvent) => onMove(e.clientX, e.clientY);
+    const onMouseDown = (e: MouseEvent) => onDown(e.clientX, e.clientY);
     const onMouseLeave = () => {
-      pointer.hasPrev = false;
+      pointer.inside = false;
+      pointer.moved = false;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (e.touches[0]) queueMove(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
     };
     const onTouchStart = (e: TouchEvent) => {
-      if (e.touches[0]) queueBurst(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
     };
 
-    // Listening on window (not the bounds element) so the hero's own children - or anything layered over it,
-    // like the fixed top bar - can't swallow events; isOverBounds above is what confines it to the hero.
+    // Listening on window (not the hero) so the hero's own children - or anything layered over it, like the
+    // fixed top bar - can't swallow events; isOverBounds is what confines the effect to the hero.
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     document.documentElement.addEventListener("mouseleave", onMouseLeave, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
 
-    let resizeTimer: ReturnType<typeof setTimeout>;
-    const onResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(sizeCanvas, 150);
-    };
-    window.addEventListener("resize", onResize);
+    // As in the reference, a resize only sets a flag - the next frame resizes the canvas and its buffers.
+    let resizePending = false;
+    const ro = new ResizeObserver(() => {
+      resizePending = true;
+      wake();
+    });
+    ro.observe(canvas);
 
     const onVisibilityChange = () => {
       if (!document.hidden) wake();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
+    // The resting glow only runs while the hero is on screen.
+    let heroVisible = true;
+    const io = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      if (heroVisible) wake();
+    });
+    io.observe(bounds);
+
+    const restingPointer = () =>
+      FLUID_CONFIG.AMBIENT_ENABLED && heroVisible && pointer.inside && isOverBounds(pointer.clientX, pointer.clientY);
+
     let raf = 0;
     let running = false;
     let last = performance.now();
+    let colorUpdateTimer = 0;
+    let ambientPhase = 0;
 
     function wake() {
       if (running || document.hidden) return;
@@ -146,32 +189,61 @@ export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer, blendMode =
     }
 
     function frame(now: number) {
-      const dt = Math.min((now - last) / 1000, 1 / 30);
+      const dt = Math.min((now - last) / 1000, 1 / 60);
       last = now;
 
-      colorWalker.update(dt);
-
-      for (const s of pendingSplats) {
-        const forceMul = s.burst ? FLUID_CONFIG.CLICK_FORCE_MULTIPLIER : 1;
-        const dyeMul = s.burst ? FLUID_CONFIG.CLICK_DYE_MULTIPLIER : 1;
-        const color = colorWalker.current();
-        // Clamped defensively: feeding the pressure solve values much above 1 makes it go unstable (NaN
-        // spreads through the whole sim via the Jacobi iterations), which reads back as nothing everywhere,
-        // not just an overbright splat - so no config change should be able to reintroduce that silently.
-        const splatColor: [number, number, number] = [
-          Math.min(color[0] * FLUID_CONFIG.DYE_INTENSITY * dyeMul, 1),
-          Math.min(color[1] * FLUID_CONFIG.DYE_INTENSITY * dyeMul, 1),
-          Math.min(color[2] * FLUID_CONFIG.DYE_INTENSITY * dyeMul, 1),
-        ];
-        sim.splat(s.x, s.y, s.dx * FLUID_CONFIG.SPLAT_FORCE * forceMul, s.dy * FLUID_CONFIG.SPLAT_FORCE * forceMul, splatColor);
-        (window as unknown as Record<string, unknown>).__fluidLastSplat = { x: s.x, y: s.y, dx: s.dx, dy: s.dy, splatColor, burst: s.burst };
+      if (resizePending) {
+        resizePending = false;
+        if (sizeCanvas()) sim.resize();
       }
-      pendingSplats.length = 0;
+
+      // A fresh colour each time the accumulator fills - about every 0.1s at COLOR_UPDATE_SPEED 10.
+      colorUpdateTimer += dt * FLUID_CONFIG.COLOR_UPDATE_SPEED;
+      if (colorUpdateTimer >= 1) {
+        colorUpdateTimer %= 1;
+        if (pointer.color) pointer.color = pickColor();
+      }
+
+      if (burstQueued) {
+        burstQueued = false;
+        const c = pickColor();
+        sim.splat(pointer.texcoordX, pointer.texcoordY, 10 * (Math.random() - 0.5), 30 * (Math.random() - 0.5), [c[0] * 10, c[1] * 10, c[2] * 10]);
+      }
+
+      // Exactly one splat per frame, at the pointer's current spot, pushed by its latest movement.
+      if (pointer.moved && pointer.color) {
+        pointer.moved = false;
+        sim.splat(
+          pointer.texcoordX,
+          pointer.texcoordY,
+          pointer.deltaX * FLUID_CONFIG.SPLAT_FORCE,
+          pointer.deltaY * FLUID_CONFIG.SPLAT_FORCE,
+          pointer.color,
+        );
+      }
+
+      const stillFor = now - lastActivityAt;
+      const resting = restingPointer();
+      if (resting && stillFor > FLUID_CONFIG.AMBIENT_DELAY_MS) {
+        ambientPhase += dt * FLUID_CONFIG.AMBIENT_PULSES_PER_SECOND * Math.PI * 2;
+        const pulse = 1 - FLUID_CONFIG.AMBIENT_PULSE_DEPTH * (0.5 - 0.5 * Math.cos(ambientPhase));
+        const ramp = Math.min(1, (stillFor - FLUID_CONFIG.AMBIENT_DELAY_MS) / FLUID_CONFIG.AMBIENT_RAMP_MS);
+        const base = hsvToRgb(((now / 1000) * FLUID_CONFIG.AMBIENT_HUE_TURNS_PER_SECOND) % 1);
+        // Scaled by frame time (relative to 60fps) so the glow settles at the same faintness on any refresh
+        // rate - it adds dye every frame, so a fixed amount per frame would read twice as strong at 120Hz.
+        const k = FLUID_CONFIG.COLOR_STRENGTH_LIGHT * FLUID_CONFIG.AMBIENT_DYE_MULTIPLIER * ramp * pulse * dt * 60;
+        // No push - the dye just sits and spreads where it's added, so it reads as a still dot, not a swirl.
+        sim.splat(pointer.texcoordX, pointer.texcoordY, 0, 0, [base[0] * k, base[1] * k, base[2] * k], FLUID_CONFIG.AMBIENT_SIZE);
+      } else {
+        ambientPhase = 0;
+      }
 
       sim.step(dt);
       sim.render();
 
-      const idle = now - lastActivityAt > FLUID_CONFIG.IDLE_PAUSE_MS;
+      // Keeps running while there's a resting pointer over the hero; otherwise pauses once the last trail has
+      // faded (nothing visible changes from then on).
+      const idle = stillFor > FLUID_CONFIG.IDLE_PAUSE_MS && !resting;
       if (!document.hidden && !idle) {
         raf = requestAnimationFrame(frame);
       } else {
@@ -184,14 +256,14 @@ export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer, blendMode =
     return () => {
       running = false;
       cancelAnimationFrame(raf);
-      clearTimeout(resizeTimer);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       document.documentElement.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      ro.disconnect();
+      io.disconnect();
       sim.dispose();
     };
   }, [boundsRef]);
@@ -203,13 +275,12 @@ export function FluidCursor({ boundsRef, layer = FLUID_CONFIG.layer, blendMode =
       style={{
         position: "fixed",
         inset: 0,
-        width: "100vw",
-        height: "100vh",
+        width: "100%",
+        height: "100%",
         pointerEvents: "none",
         // "behind": -1 keeps it above the page's own background but under everything else, including the
         // project cards' WebGL canvas, so a trail drifting down past the hero slides under the cards.
         zIndex: layer === "front" ? 50 : -1,
-        mixBlendMode: blendMode === "multiply" ? "multiply" : "normal",
       }}
     />
   );

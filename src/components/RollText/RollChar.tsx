@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, useAnimationControls } from "framer-motion";
 
 type RollCharProps = {
@@ -25,6 +25,15 @@ type RollCharProps = {
 export function RollChar({ char, index, total, cycle, direction, stagger, duration, ease, reduceMotion, style }: RollCharProps) {
   const controls = useAnimationControls();
   const mounted = useRef(false);
+  // Cleared synchronously on unmount, in the same commit that stops `controls` - a passive effect's cleanup can
+  // run a tick later, after the stopped animation's promise has already resolved and tried to snap back.
+  const alive = useRef(false);
+  useLayoutEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!mounted.current) {
@@ -36,7 +45,7 @@ export function RollChar({ char, index, total, cycle, direction, stagger, durati
     const delayIndex = direction === "enter" ? index : total - 1 - index;
     let cancelled = false;
     controls.start({ y: "-50%", transition: { duration, ease, delay: delayIndex * stagger } }).then(() => {
-      if (!cancelled) controls.set({ y: "0%" });
+      if (!cancelled && alive.current) controls.set({ y: "0%" });
     });
     return () => {
       cancelled = true;

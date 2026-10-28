@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { navLinks, siteConfig } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { RollText } from "@/components/RollText";
 
 // When the site was last built, in the visitor's own time zone. The time zone is only known in the browser, so it is
 // filled in after the page loads.
@@ -27,6 +28,7 @@ const formatLocal = (iso: string) =>
     return `${datePart} @ ${timePart}`;
   })();
 
+/** Sidebar v2: the new sidebar layout being explored on the sidebarview2 branch. */
 export function Sidebar() {
   const pathname = usePathname();
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -37,13 +39,13 @@ export function Sidebar() {
   return (
     <aside className="z-40 flex flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-80">
       {/* Header */}
-      <div className="shrink-0 px-6 pt-8 lg:px-8">
+      <div className="shrink-0 px-6 pt-8 lg:pl-8 lg:pr-0">
         <Link href="/" className="text-base font-medium text-text-primary">
           {siteConfig.name}
         </Link>
       </div>
 
-      <div className="relative flex flex-col gap-8 overflow-hidden px-6 py-8 lg:px-8">
+      <div className="relative flex flex-col gap-8 overflow-hidden px-6 py-8 lg:pl-8 lg:pr-0">
         {/* The colour that blooms outward from the centre as the sidebar reveals, in the site's own red. */}
         <motion.div
           aria-hidden
@@ -82,10 +84,10 @@ export function Sidebar() {
                   href={link.href}
                   target={link.external ? "_blank" : undefined}
                   rel={link.external ? "noopener noreferrer" : undefined}
-                  className={cn("nav-link", isActive && "active")}
+                  // Same tab interaction as Sidebar v3: the letters roll on hover, and the current page is red.
+                  className={cn("nav-link", isActive && "!font-normal !text-red-700")}
                 >
-                  {link.label}
-                  <span aria-hidden className="nav-underline" />
+                  <RollText text={link.label} />
                 </Link>
               </motion.div>
             );
@@ -95,7 +97,7 @@ export function Sidebar() {
 
       {/* Pinned to the bottom of the sidebar */}
       {lastUpdated && (
-        <p className="mt-auto px-6 pb-8 text-sm text-text-muted lg:px-8">
+        <p className="mt-auto px-6 pb-8 text-sm text-text-muted lg:pl-8 lg:pr-0">
           Last updated:
           <span className="block font-mono">{lastUpdated}</span>
         </p>
