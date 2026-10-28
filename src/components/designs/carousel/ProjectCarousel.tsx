@@ -28,17 +28,28 @@ const PERSPECTIVE = 1400; // px
 // onto the next card in the direction it was moving, so it never jolts, stops short or turns back.
 const FOLLOW_MS = 60; // how closely the strip trails scrolling (a time constant; smooths a mouse wheel's clicks)
 const GLIDE = 6; // how firmly it's drawn onto a card once you let go (a critically damped spring, per second)
+// Scrolling moves the strip this much of the distance scrolled. The cards are wide, so one to one, an ordinary
+// swipe and its momentum would run through several of them.
+const SCROLL_SCALE = 0.4;
 const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting go
 // Once a trackpad's momentum has slowed to this many px a scroll event, the strip takes over and glides onto a
 // card itself, rather than coasting to a stop between cards and having to start up again to reach one.
 const HANDOVER_PX = 15;
 // A slow scroll, an arrow key or letting go of a drag instead snaps the strip onto its card: quick, and
 // overshooting a little before it settles back, so it lands with a thunk.
-const SLOW_SPEED = 1000; // px a second: scrolling slower than this counts as a slow scroll
-const SNAP_MS = 480;
-const SNAP_EASE: [number, number, number, number] = [0.7, 0, 0.15, 1.4]; // a CSS cubic-bezier
+// Only a scroll that keeps up more than SLOW_SPEED (px a second) for FLICK_EVENTS scroll events in a row counts
+// as a flick and glides; anything gentler, including an ordinary swipe, snaps.
+const SLOW_SPEED = 3500;
+const FLICK_EVENTS = 3;
+const SPEED_SMOOTHING_MS = 40; // speed is averaged over about this long, so one jumpy event can't make a flick
+const SNAP_MS = 540;
+const SNAP_EASE: [number, number, number, number] = [0.65, 0, 0.18, 1.3]; // a CSS cubic-bezier
 const WHEEL_THRESHOLD = 30; // px of slow scrolling before it snaps
-const WHEEL_REPEAT_MS = 900; // a slow scroll that never pauses keeps snapping, once every this often
+// A slow scroll that never pauses keeps snapping, but scrolling in the first WHEEL_REPEAT_MS after a snap is
+// ignored and it then takes WHEEL_REPEAT_PX more - so the momentum a trackpad adds after an ordinary swipe
+// doesn't carry it on another card.
+const WHEEL_REPEAT_MS = 900;
+const WHEEL_REPEAT_PX = 150;
 const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share of a card) drifts back to it
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
 const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
@@ -245,6 +256,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     let slow = false; // this scroll is a slow one, snapping a card at a time
     let slowTotal = 0;
     let speed = 0; // how fast it's being scrolled, px a second
+    let fastEvents = 0; // scroll events in a row above SLOW_SPEED
     let lastSnap = 0;
 
     // Trackpads scroll sideways, mouse wheels scroll down - either one moves the strip along.
@@ -257,8 +269,14 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       const newGesture = now - lastWheel >= WHEEL_SETTLE_MS;
       const fading = !newGesture && size <= lastSize + 1; // the trackpad's momentum dying away
       // Judged by speed, not by the size of each event: trackpads send smaller, more frequent events on faster screens.
-      const eventSpeed = (size / (newGesture ? 16 : Math.max(4, now - lastWheel))) * 1000;
-      speed = newGesture ? eventSpeed : (speed + eventSpeed) / 2;
+      // The first event of a scroll has nothing to measure against, so it starts from a standstill.
+      if (newGesture) {
+        speed = 0;
+      } else {
+        const gap = Math.max(4, now - lastWheel);
+        speed += ((size / gap) * 1000 - speed) * Math.min(1, gap / SPEED_SMOOTHING_MS);
+      }
+      fastEvents = speed >= SLOW_SPEED ? fastEvents + 1 : 0;
       lastWheel = now;
       lastSize = size;
       if (handedOver && fading) return; // already gliding onto a card - let the rest of the momentum go
@@ -270,10 +288,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         slowTotal = 0;
         lastSnap = 0;
       }
-      if (speed >= SLOW_SPEED) slow = false;
+      if (fastEvents >= FLICK_EVENTS) slow = false;
       if (slow) {
+        if (lastSnap !== 0 && now - lastSnap <= WHEEL_REPEAT_MS) return;
         slowTotal += delta;
-        if (Math.abs(slowTotal) >= WHEEL_THRESHOLD && now - lastSnap > WHEEL_REPEAT_MS) {
+        if (Math.abs(slowTotal) >= (lastSnap === 0 ? WHEEL_THRESHOLD : WHEEL_REPEAT_PX)) {
           snap(Math.sign(slowTotal));
           slowTotal = 0;
           lastSnap = now;
@@ -282,7 +301,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       }
 
       startGesture();
-      m.target += delta;
+      m.target += delta * SCROLL_SCALE;
       window.clearTimeout(settleTimer);
       if (fading && size < HANDOVER_PX) {
         m.letGo = handedOver = true;

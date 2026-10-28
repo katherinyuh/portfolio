@@ -6,20 +6,26 @@ import { usePathname } from "next/navigation";
 import { navLinks, siteConfig } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { RollText } from "@/components/RollText";
+import { useDesign } from "../DesignContext";
 
-/** Carousel: name on the left, the bio in the middle, the section links on the right. Pinned to the
- * top so the strip of cards gets the rest of the screen. */
+/** Carousel: name on the left, then the bio and a line each on IBM and UC Davis, the section links on the right.
+ * It sits at the top of the page and scrolls away with it; Wheel, which borrows it, keeps it pinned to the top. */
 export function Header() {
   const pathname = usePathname();
+  const { design } = useDesign();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:grid-cols-[1fr_1.4fr_1fr] lg:px-12 lg:pb-4 lg:pt-8">
+    <header className={`${design === "carousel" ? "absolute" : "fixed"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] lg:px-12 lg:pb-4 lg:pt-8`}>
       <div>
         <Link href="/" className="w-fit text-text-primary">
           {siteConfig.name}
         </Link>
       </div>
       <p className="hidden max-w-sm lg:block">{siteConfig.bio}</p>
+      <div className="hidden flex-col gap-1 lg:flex">
+        <p>Prev. product design intern @ IBM</p>
+        <p>Fourth-year cognitive science @ UC Davis</p>
+      </div>
       <nav className="flex flex-col items-end gap-1">
         {navLinks.map((link) => {
           const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
