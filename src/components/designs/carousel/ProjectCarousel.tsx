@@ -46,8 +46,7 @@ const mod = (n: number, length: number) => ((n % length) + length) % length;
 /**
  * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
  * direction) or drag to glide it along, or use the arrow keys to move a card at a time; it curves around you as it moves.
- * The project of the card in the middle is named underneath. Clicking the middle card opens its case study;
- * clicking another snaps it to the middle.
+ * The project of the card in the middle is named underneath. Clicking any card opens its case study.
  */
 export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const router = useRouter();
@@ -91,7 +90,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     bend: 0,
   });
   const indexRef = useRef(0); // the card nearest the middle
-  const xs = useRef<number[]>([]); // each card's current distance from the middle, for clicks
   const drag = useRef({ down: false, startX: 0, startTarget: 0, moved: false });
 
   useEffect(() => {
@@ -186,7 +184,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         const card = cardEls.current[k];
         if (!card) return;
         const x = wrap(centres[k] - m.offset, length);
-        xs.current[k] = x;
         if (!isFinite(radius)) {
           card.style.transform = `translate3d(${x - w / 2}px, -50%, 0)`;
           return;
@@ -282,13 +279,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     d.down = false;
   };
 
-  const onCardClick = (k: number, project: Project) => {
+  const onCardClick = (project: Project) => {
     if (drag.current.moved) return;
-    const x = xs.current[k] ?? 0;
-    let steps = mod(k - motion.current.goal, set.length);
-    if (x < 0 && steps > 0) steps -= set.length; // a card on the left is reached by going left
-    if (steps !== 0) go(steps);
-    else if (!project.comingSoon) router.push(`/work/${project.slug}`);
+    if (!project.comingSoon) router.push(`/work/${project.slug}`);
   };
 
   const current = set[mod(index, set.length)]?.project;
@@ -321,8 +314,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 aria-disabled={soon}
                 tabIndex={k < set.length ? 0 : -1}
                 data-cursor-label={soon ? "Coming soon" : "View"}
-                onClick={() => onCardClick(k, tile.project)}
-                onKeyDown={(e) => e.key === "Enter" && onCardClick(k, tile.project)}
+                onClick={() => onCardClick(tile.project)}
+                onKeyDown={(e) => e.key === "Enter" && onCardClick(tile.project)}
                 className={`absolute left-0 top-0 bg-slate-100 will-change-transform ${tile.cover ? "" : "p-3"}`}
                 style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}` }}
               >
