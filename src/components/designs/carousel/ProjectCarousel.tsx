@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { Project } from "@/lib/data";
-import { coverOf } from "./cover";
+import { coverOf, gradientOf, videoOf } from "./cover";
 import { CompanyName } from "@/components/ui/CompanyName";
 
 // ---- Size ----
@@ -53,7 +53,8 @@ const WHEEL_REPEAT_PX = 150;
 const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share of a card) drifts back to it
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
 const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
-const MIN_COPIES = 2; // the set of cards repeats at least this often, so the loop never shows a seam
+const MIN_COPIES = 2;
+const VIDEO_DELAY_MS = 300; // the middle card starts its recording once the strip has rested on it this long // the set of cards repeats at least this often, so the loop never shows a seam
 
 type Tile = { project: Project; src: string; alt: string; ratio: number; cover?: boolean; position?: string };
 
@@ -90,6 +91,15 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const [copies, setCopies] = useState(MIN_COPIES);
   // Which card is in the middle. It counts up or down without wrapping, so the strip always moves the short way.
   const [index, setIndex] = useState(0);
+  // The card playing its recording: the one in the middle, once the strip has rested there for a moment, so a
+  // flick through several cards doesn't start (and load) each one's video on the way past.
+  const [playing, setPlaying] = useState<number | null>(null);
+  useEffect(() => {
+    setPlaying(null);
+    if (reduceMotion) return;
+    const timer = window.setTimeout(() => setPlaying(index), VIDEO_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [index, reduceMotion]);
 
   const set = useMemo<Tile[]>(
     () =>
@@ -411,8 +421,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 data-cursor-label={soon ? "Coming soon" : "View"}
                 onClick={() => onCardClick(tile.project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(tile.project)}
-                className={`absolute left-0 top-0 bg-slate-100 will-change-transform ${tile.cover ? "" : "p-3"}`}
-                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}` }}
+                // The project's gradient shows around its picture (falling back to the plain frame without one).
+                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover ? "" : "p-6"}`}
+                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}`, ...gradientOf(tile.project) }}
               >
                 <div className="relative h-full w-full">
                   <Image
@@ -424,6 +435,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                     className={`pointer-events-none ${tile.cover ? "object-cover" : "object-contain"}`}
                     style={tile.cover ? { objectPosition: tile.position } : undefined}
                   />
+                  {/* Card `k` is the copy that's in the middle when the strip is on card `playing`. */}
+                  {playing !== null && k === mod(playing, tiles.length) && videoOf(tile.project) && (
+                    <CardVideo src={videoOf(tile.project)!} />
+                  )}
                 </div>
               </div>
             );
@@ -451,5 +466,29 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** A card's recording: silent, looping, laid over its still picture and faded in once it can play. It sits on the
+ * card's gradient, so where its shape differs from the still's, the still doesn't show around its edges. */
+function CardVideo({ src }: { src: string }) {
+  const [ready, setReady] = useState(false);
+  return (
+    <span
+      className={`pointer-events-none absolute inset-0 bg-slate-100 bg-[image:var(--card-gradient)] transition-opacity duration-300 dark:bg-[image:var(--card-gradient-dark)] ${
+        ready ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      <video
+        src={src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden
+        onCanPlay={() => setReady(true)}
+        className="h-full w-full object-contain"
+      />
+    </span>
   );
 }
