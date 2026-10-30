@@ -447,6 +447,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <span className="font-mono">{current.year}</span>
           </div>
           <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{current.title}</p>
+          <p className="max-w-xl text-base text-text-muted">{current.description}</p>
         </div>
       )}
     </section>

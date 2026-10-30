@@ -236,7 +236,7 @@ export function ProjectWheel({ projects }: { projects: Project[] }) {
             </motion.button>
           </AnimatePresence>
         </div>
-        <div aria-live="polite" className="flex max-w-xl flex-col gap-2">
+        <div aria-live="polite" className="flex flex-col gap-2">
           <div className="flex items-baseline gap-3 text-sm text-text-muted">
             <span className="font-mono tabular-nums">
               {String(projectNumber).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
@@ -269,12 +269,6 @@ export function ProjectWheel({ projects }: { projects: Project[] }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* A hairline either side of the selected row, like the window of a picker. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y border-surface-300"
-          style={{ height: ROW_HEIGHT }}
-        />
         <div
           className="absolute inset-x-0 top-1/2 [transform-style:preserve-3d]"
           style={{
