@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import type { Project } from "@/lib/data";
+import { siteConfig, type Project } from "@/lib/data";
 import { coverOf } from "../carousel/cover";
 import { CompanyName } from "@/components/ui/CompanyName";
 
@@ -200,6 +200,7 @@ export function ProjectWheel({ projects }: { projects: Project[] }) {
       ref={section}
       className="grid h-[100svh] grid-rows-[1fr_auto] gap-8 overflow-hidden px-6 pb-20 pt-28 lg:grid-cols-[1.5fr_1fr] lg:grid-rows-1 lg:gap-16 lg:px-12 lg:pb-24 lg:pt-32"
     >
+      <h1 className="sr-only">{siteConfig.name}: selected work</h1>
       {/* The selected project: its picture, then what it is. */}
       <div className="flex min-h-0 flex-col justify-center gap-6">
         <div className="relative min-h-0 flex-1">
@@ -254,8 +255,10 @@ export function ProjectWheel({ projects }: { projects: Project[] }) {
       {/* The wheel of names. */}
       <div
         role="listbox"
-        aria-label="Projects - scroll, drag, or use the arrow keys"
+        aria-label="Projects - scroll, drag, or use the arrow keys; Enter opens the selected one"
         aria-activedescendant={`wheel-slot-${mod(facing, slots.length)}`}
+        tabIndex={0}
+        onKeyDown={(e) => e.key === "Enter" && open(current)}
         className="relative cursor-grab touch-none self-center overflow-hidden select-none active:cursor-grabbing"
         style={{
           height: ROW_HEIGHT * VISIBLE_ROWS,

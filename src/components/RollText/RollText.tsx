@@ -50,6 +50,8 @@ export function RollText({
     const root = rootRef.current;
     if (!root) return;
     const target: HTMLElement = root.closest("a, button") ?? root;
+    // Name the link or button itself too, which every screen reader picks up.
+    if (target !== root && !target.hasAttribute("aria-label")) target.setAttribute("aria-label", text);
     const trigger = (dir: "enter" | "leave") => {
       setDirection(dir);
       setCycle((c) => c + 1);
@@ -76,13 +78,15 @@ export function RollText({
       target.removeEventListener("focus", onFocus);
       target.removeEventListener("blur", onBlur);
     };
-  }, [rollOut]);
+  }, [rollOut, text]);
 
   const chars = Array.from(text).map((ch) => (ch === " " ? " " : ch));
   const total = chars.length + (icon ? 1 : 0);
 
   return (
-    <span ref={rootRef} className={className} style={{ display: "inline-flex", alignItems: "center", ...style }} aria-label={text}>
+    <span ref={rootRef} className={className} style={{ display: "inline-flex", alignItems: "center", ...style }}>
+      {/* The rolling letters are hidden from screen readers, so the link or button is named by this text instead. */}
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true" style={{ display: "inline-flex" }}>
         {chars.map((ch, i) => (
           <RollChar

@@ -9,7 +9,7 @@ type Picture = ReturnType<typeof galleryOf>[number];
 // over it, the two line up exactly in shape and colour.
 const COVERS: Record<string, Picture> = {
   ibm: { src: "/images/ibm-z-open-editor-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 3804 / 2350 },
-  clubly: { src: "/images/clubly-video-start.png", alt: "Clubly's Events page, with the Create button", ratio: 1378 / 798 },
+  clubly: { src: "/images/clubly-card-start.png", alt: "Clubly's Events page, with the Create button", ratio: 1378 / 798 },
 };
 
 // The order Carousel and Wheel list the projects in, by slug; any not named here follow in their usual order.
@@ -55,7 +55,7 @@ export const gradientOf = (project: Project) => {
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
   ibm: "/videos/ibm-z-open-editor.mp4",
-  clubly: "/videos/clubly-hero.mp4", // the case study's opening recording: Create, the form filling in, the result
+  clubly: "/videos/clubly-card.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
 

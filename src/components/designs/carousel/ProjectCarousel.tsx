@@ -4,14 +4,18 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import type { Project } from "@/lib/data";
+import { siteConfig, type Project } from "@/lib/data";
 import { coverOf, gradientOf, videoOf } from "./cover";
 import { CompanyName } from "@/components/ui/CompanyName";
+import { GodRays } from "./GodRays";
 
 // ---- Size ----
 // Cards share one height and take their width from their picture, so the strip reads as one even band.
 const CARD_HEIGHT = "clamp(220px, min(44vh, 68vw), 440px)";
 const GAP = 20; // px between cards
+// A light blur over the cards at each side of the strip, strongest at the edge and fading out over this width.
+const EDGE_BLUR_WIDTH = 100; // px
+const EDGE_BLUR = 6; // px of blur at the very edge
 
 // ---- The curve ----
 // Cards sit on the inside of a cylinder around the viewer: the ones out at the sides swing in to face the
@@ -54,9 +58,11 @@ const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share o
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
 const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
 const MIN_COPIES = 2;
+const INTRO_RATIO = 16 / 10; // the intro card, ahead of the projects
 const VIDEO_DELAY_MS = 300; // the middle card starts its recording once the strip has rested on it this long // the set of cards repeats at least this often, so the loop never shows a seam
 
-type Tile = { project: Project; src: string; alt: string; ratio: number; cover?: boolean; position?: string };
+// A project's card, or (with no project) the intro card ahead of them.
+type Tile = { project?: Project; src: string; alt: string; ratio: number; cover?: boolean; position?: string };
 
 const wrap = (x: number, length: number) => ((((x + length / 2) % length) + length) % length) - length / 2;
 /** `n` wrapped into 0 … length - 1. */
@@ -102,8 +108,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   }, [index, reduceMotion]);
 
   const set = useMemo<Tile[]>(
-    () =>
-      projects.map((project) => {
+    () => [
+      { src: "", alt: "", ratio: INTRO_RATIO },
+      ...projects.map((project) => {
         const g = coverOf(project);
         return {
           project,
@@ -114,6 +121,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           position: g.position,
         };
       }),
+    ],
     [projects]
   );
   const tiles = useMemo(() => Array.from({ length: copies }, () => set).flat(), [set, copies]);
@@ -383,9 +391,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     d.down = false;
   };
 
-  const onCardClick = (project: Project) => {
+  const onCardClick = (project?: Project) => {
     if (drag.current.moved) return;
-    if (!project.comingSoon) router.push(`/work/${project.slug}`);
+    // The intro card moves on to the first project.
+    if (!project) snap(1);
+    else if (!project.comingSoon) router.push(`/work/${project.slug}`);
   };
 
   const current = set[mod(index, set.length)]?.project;
@@ -394,6 +404,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   return (
     // The strip sits dead centre on the screen; the caption hangs below it rather than pushing it up.
     <section className="relative flex h-[100svh] flex-col justify-center overflow-hidden">
+      <h1 className="sr-only">{siteConfig.name}: selected work</h1>
       <div
         ref={viewport}
         role="region"
@@ -405,9 +416,13 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
+        {(["left", "right"] as const).map((side) => (
+          <EdgeBlur key={side} side={side} />
+        ))}
         <div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
           {tiles.map((tile, k) => {
-            const soon = !!tile.project.comingSoon;
+            const { project } = tile;
+            const soon = !!project?.comingSoon;
             return (
               <div
                 key={k}
@@ -415,31 +430,44 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                   cardEls.current[k] = node;
                 }}
                 role="link"
-                aria-label={tile.project.title}
+                aria-label={project ? project.title : "Introduction - see my work"}
                 aria-disabled={soon}
+                // The strip repeats its cards to loop; screen readers and the Tab key only get the first set.
+                aria-hidden={k >= set.length || undefined}
                 tabIndex={k < set.length ? 0 : -1}
-                data-cursor-label={soon ? "Coming soon" : "View"}
-                onClick={() => onCardClick(tile.project)}
-                onKeyDown={(e) => e.key === "Enter" && onCardClick(tile.project)}
+                onFocus={(e) => {
+                  // Tabbing to a card brings it to the middle (a mouse click goes straight to its case study).
+                  if (!e.currentTarget.matches(":focus-visible")) return;
+                  let steps = mod(k - motion.current.goal, set.length);
+                  if (steps > set.length / 2) steps -= set.length;
+                  if (steps !== 0) snap(steps);
+                }}
+                data-cursor-label={!project ? "See work" : soon ? "Coming soon" : "View"}
+                onClick={() => onCardClick(project)}
+                onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover ? "" : "p-6"}`}
-                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}`, ...gradientOf(tile.project) }}
+                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"}`}
+                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}`, ...(project && gradientOf(project)) }}
               >
-                <div className="relative h-full w-full">
-                  <Image
-                    src={tile.src}
-                    alt={tile.alt}
-                    fill
-                    sizes="720px"
-                    draggable={false}
-                    className={`pointer-events-none ${tile.cover ? "object-cover" : "object-contain"}`}
-                    style={tile.cover ? { objectPosition: tile.position } : undefined}
-                  />
-                  {/* Card `k` is the copy that's in the middle when the strip is on card `playing`. */}
-                  {playing !== null && k === mod(playing, tiles.length) && videoOf(tile.project) && (
-                    <CardVideo src={videoOf(tile.project)!} />
-                  )}
-                </div>
+                {project ? (
+                  <div className="relative h-full w-full">
+                    <Image
+                      src={tile.src}
+                      alt={tile.alt}
+                      fill
+                      sizes="720px"
+                      draggable={false}
+                      className={`pointer-events-none ${tile.cover ? "object-cover" : "object-contain"}`}
+                      style={tile.cover ? { objectPosition: tile.position } : undefined}
+                    />
+                    {/* Card `k` is the copy that's in the middle when the strip is on card `playing`. */}
+                    {playing !== null && k === mod(playing, tiles.length) && videoOf(project) && (
+                      <CardVideo src={videoOf(project)!} />
+                    )}
+                  </div>
+                ) : (
+                  <IntroCard still={!!reduceMotion} />
+                )}
               </div>
             );
           })}
@@ -469,6 +497,35 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   );
 }
 
+const IBM_LOGO = "/images/logos/ibm-light.svg";
+
+/** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
+ * homepage hero's - only light, to read on the dark rays. */
+function IntroCard({ still }: { still: boolean }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-black text-white">
+      <GodRays still={still} className="absolute inset-0 h-full w-full" />
+      {/* A light black wash over the rays, to calm them down behind the text. */}
+      <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
+      <div className="relative flex h-full flex-col justify-center gap-3 px-6 sm:px-10">
+        <p className="text-balance text-xl sm:text-2xl">{siteConfig.bio.replace(/\.$/, "")}</p>
+        <div className="flex flex-col text-base leading-7 text-white/70">
+          <p className="flex items-center gap-x-[0.3em]">
+            Prev. product design intern @
+            <span
+              role="img"
+              aria-label="IBM"
+              className="block h-[1.05em] bg-white/70 [aspect-ratio:61/24]"
+              style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
+            />
+          </p>
+          <p>Fourth-year cognitive science @ UC Davis</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** A card's recording: silent, looping, laid over its still picture and faded in once it can play. It sits on the
  * card's gradient, so where its shape differs from the still's, the still doesn't show around its edges. */
 function CardVideo({ src }: { src: string }) {
@@ -490,5 +547,23 @@ function CardVideo({ src }: { src: string }) {
         className="h-full w-full object-contain"
       />
     </span>
+  );
+}
+
+/** One side's blur over the strip. */
+function EdgeBlur({ side }: { side: "left" | "right" }) {
+  const fade = `linear-gradient(to ${side === "left" ? "right" : "left"}, black, transparent)`;
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-y-0 z-10 ${side === "left" ? "left-0" : "right-0"}`}
+      style={{
+        width: EDGE_BLUR_WIDTH,
+        backdropFilter: `blur(${EDGE_BLUR}px)`,
+        WebkitBackdropFilter: `blur(${EDGE_BLUR}px)`,
+        maskImage: fade,
+        WebkitMaskImage: fade,
+      }}
+    />
   );
 }

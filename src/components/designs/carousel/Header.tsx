@@ -15,20 +15,26 @@ export function Header() {
   const { design } = useDesign();
   // Resume is left out of the links for now.
   const links = navLinks.filter((link) => link.label !== "Resume");
+  // Carousel's intro card says all this, so its header keeps just the name and the links.
+  const carousel = design === "carousel";
 
   return (
-    <header className={`${design === "carousel" ? "absolute" : "fixed"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] lg:px-12 lg:pb-4 lg:pt-8`}>
+    <header className={`${carousel ? "absolute" : "fixed lg:grid-cols-[1fr_1.4fr_1.2fr_1fr]"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:px-12 lg:pb-4 lg:pt-8`}>
       <div>
         <Link href="/" className="w-fit text-text-primary">
           {siteConfig.name}
         </Link>
       </div>
-      <p className="hidden max-w-sm lg:block">{siteConfig.bio}</p>
-      {/* Spaced like the links on the right, so the rows line up across the bar. */}
-      <div className="hidden flex-col gap-1 lg:flex">
-        <p className="flex h-5 items-center">Prev. product design intern @ IBM</p>
-        <p className="flex h-5 items-center">Fourth-year cognitive science @ UC Davis</p>
-      </div>
+      {!carousel && (
+        <>
+          <p className="hidden max-w-sm lg:block">{siteConfig.bio}</p>
+          {/* Spaced like the links on the right, so the rows line up across the bar. */}
+          <div className="hidden flex-col gap-1 lg:flex">
+            <p className="flex h-5 items-center">Prev. product design intern @ IBM</p>
+            <p className="flex h-5 items-center">Fourth-year cognitive science @ UC Davis</p>
+          </div>
+        </>
+      )}
       <nav className="flex flex-col items-end gap-1">
         {links.map((link) => {
           const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
