@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { coverOf, gradientOf, videoOf } from "@/components/designs/carousel/cover";
+import { coverOf, gradientOf, isGif, videoOf } from "@/components/designs/carousel/cover";
 import { projects, type CaseStudyBlock } from "@/lib/data";
 import BeforeAfterSwitcher from "@/components/ui/BeforeAfterSwitcher";
 import PhotoGallery from "@/components/ui/PhotoGallery";
@@ -111,7 +111,15 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         style={gradientOf(project)}
       >
         <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
-          {video ? (
+          {video && isGif(video) ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a GIF has to stay as it is to animate
+            <img
+              src={video}
+              alt={cover.alt ?? project.title}
+              {...zoom({ type: "image", src: video, alt: cover.alt ?? project.title })}
+              className="absolute inset-0 block h-full w-full cursor-zoom-in object-contain"
+            />
+          ) : video ? (
             <video
               src={video}
               poster={cover.src}
