@@ -56,8 +56,9 @@ export default function RootLayout({
           {/* Loading-screen grid switched off for now - uncomment to bring it back. */}
           {/* <IntroScreen /> */}
           {/* The page sits over the footer and has a screen's height of room under it, so the footer is
-            uncovered rather than scrolled to. The Carousel hides the footer for now, so it drops that room too. */}
-          <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)] [:root[data-design=carousel]_&]:mb-0">
+            uncovered rather than scrolled to. The Carousel's homepage is one screen with no footer, so it drops that room
+            too; its other pages (About, case studies) mark the page with data-footer and keep it. */}
+          <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)] [:root[data-design=carousel]:not([data-footer])_&]:mb-0">
             <SiteShell>{children}</SiteShell>
           </div>
           <Footer />
