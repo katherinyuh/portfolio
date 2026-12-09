@@ -8,7 +8,8 @@ type Picture = ReturnType<typeof galleryOf>[number];
 // IBM, rather than the cropped Figma export the other layouts use), so when the Carousel fades the recording in
 // over it, the two line up exactly in shape and colour.
 const COVERS: Record<string, Picture> = {
-  ibm: { src: "/images/ibm-z-open-editor-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 3804 / 2350 },
+  // The walkthrough GIF has its own background round the window, so it fills the card edge to edge.
+  ibm: { src: "/images/ibm-walkthrough-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 800 / 500, cover: true },
   clubly: { src: "/images/clubly-card-start.png", alt: "Clubly's Events page, with the Create button", ratio: 1378 / 798 },
 };
 
@@ -77,10 +78,13 @@ export const gradientOf = (project: Project) => {
 
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
-  ibm: "/videos/ibm-z-open-editor.mp4",
+  ibm: "/videos/ibm-walkthrough.gif", // a GIF: shown as an image rather than a video
   clubly: "/videos/clubly-card.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
 
-/** The recording a project's Carousel card plays, if it has one. */
+/** The recording a project's Carousel card plays, if it has one (a video, or a GIF shown as an image). */
 export const videoOf = (project: Project): string | undefined => VIDEOS[project.slug];
+
+/** Whether a project's recording is a GIF, which is shown with an image tag rather than a video player. */
+export const isGif = (src: string) => src.endsWith(".gif");

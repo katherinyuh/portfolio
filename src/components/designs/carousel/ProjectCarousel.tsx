@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { siteConfig, type Project } from "@/lib/data";
-import { coverOf, gradientOf, videoOf } from "./cover";
+import { coverOf, gradientOf, isGif, videoOf } from "./cover";
 import { CompanyName } from "@/components/ui/CompanyName";
 import { GodRays } from "./GodRays";
 import { CardBend, type Placement } from "./CardBend";
@@ -772,16 +772,21 @@ function CardVideo({ src, padded }: { src: string; padded: boolean }) {
         ready ? "opacity-100" : "opacity-0"
       }`}
     >
-      <video
-        src={src}
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden
-        onCanPlay={() => setReady(true)}
-        className="h-full w-full object-contain"
-      />
+      {isGif(src) ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a GIF has to stay as it is to animate
+        <img src={src} alt="" aria-hidden onLoad={() => setReady(true)} className="h-full w-full object-contain" />
+      ) : (
+        <video
+          src={src}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden
+          onCanPlay={() => setReady(true)}
+          className="h-full w-full object-contain"
+        />
+      )}
     </span>
   );
 }
