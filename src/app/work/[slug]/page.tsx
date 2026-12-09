@@ -11,7 +11,7 @@ import CardRow from "@/components/ui/CardRow";
 import VideoFrame from "@/components/ui/VideoFrame";
 import MediaRow from "@/components/ui/MediaRow";
 import MentalModels from "@/components/ui/MentalModels";
-import { LightboxProvider, useLightbox } from "@/components/ui/MediaLightbox";
+import { LightboxProvider, useZoomable } from "@/components/ui/MediaLightbox";
 import CountUpNumber from "@/components/ui/CountUpNumber";
 
 const fallbackCaseStudy: CaseStudyBlock[] = [
@@ -55,7 +55,7 @@ export default function CaseStudyPage({
 // only works inside the LightboxProvider above.
 function CaseStudyContent({ params }: { params: { slug: string } }) {
   const project = projects.find((p) => p.slug === params.slug);
-  const openLightbox = useLightbox();
+  const zoom = useZoomable();
 
   if (!project) notFound();
 
@@ -111,12 +111,11 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         {project.heroVideo ? (
           <video
             src={project.heroVideo.src}
-            aria-label={project.title}
             autoPlay
             loop
             muted
             playsInline
-            onClick={() => openLightbox({ type: "video", src: project.heroVideo!.src, alt: project.title })}
+            {...zoom({ type: "video", src: project.heroVideo!.src, alt: project.title })}
             className="absolute block cursor-zoom-in"
             style={{
               left: `${project.heroVideo.box.x}%`,
@@ -131,7 +130,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             alt={project.title}
             fill
             sizes="(min-width: 1024px) 70vw, 100vw"
-            onClick={() => openLightbox({ type: "image", src: project.hero!, alt: project.title })}
+            {...zoom({ type: "image", src: project.hero!, alt: project.title })}
             className="object-contain cursor-zoom-in"
           />
         ) : (

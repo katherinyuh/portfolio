@@ -65,8 +65,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     // other pages start below it.
     return (
       <>
+        {/* The first Tab stop: hidden until focused, it lets keyboard users jump past the header to the page. */}
+        <a
+          href="#main"
+          className="sr-only z-50 bg-slate-50 px-3 py-2 text-sm text-text-primary focus:not-sr-only focus:fixed focus:left-[15px] focus:top-[15px] min-[810px]:focus:left-[30px] min-[810px]:focus:top-[30px]"
+        >
+          Skip to content
+        </a>
         <CarouselHeader />
-        <main className={pathname === "/" ? "relative" : "min-h-screen pt-28"}>
+        <main id="main" tabIndex={-1} className={`outline-none ${pathname === "/" ? "relative" : "min-h-screen pt-28"}`}>
           {children}
           {pathname === "/" && <CarouselFooter />}
         </main>

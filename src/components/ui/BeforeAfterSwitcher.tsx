@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { BeforeNote } from "@/lib/data";
-import { useLightbox } from "@/components/ui/MediaLightbox";
+import { useZoomable } from "@/components/ui/MediaLightbox";
 
 // Thumbs-up / thumbs-down icons, exactly as supplied (like-m.svg, dislike-m.svg): 24px, filled.
 const NOTE_ICON = {
@@ -77,17 +77,8 @@ export default function BeforeAfterSwitcher({
   };
   const pillId = useId(); // one sliding highlight per switcher on the page
   const showNotes = !isAfter && !!beforeNotes && beforeNotes.length > 0;
-  const openLightbox = useLightbox();
-  // Whichever version is showing right now: click the picture and that's what pops out.
-  const openCurrent = () => {
-    if (isAfter) {
-      if (afterVideo) openLightbox({ type: "video", src: afterVideo, alt: afterLabel });
-      else if (afterImage) openLightbox({ type: "image", src: afterImage, alt: afterLabel });
-    } else {
-      if (beforeVideo) openLightbox({ type: "video", src: beforeVideo, alt: beforeLabel });
-      else if (beforeImage) openLightbox({ type: "image", src: beforeImage, alt: beforeLabel });
-    }
-  };
+  // Click the picture showing (or Tab to it and press Enter) and that version pops out.
+  const zoom = useZoomable();
 
 
   return (
@@ -140,12 +131,11 @@ export default function BeforeAfterSwitcher({
                 {afterVideo ? (
                   <video
                     src={afterVideo}
-                    aria-label={afterLabel}
                     autoPlay
                     loop
                     muted
                     playsInline
-                    onClick={openCurrent}
+                    {...zoom({ type: "video", src: afterVideo, alt: afterLabel })}
                     className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
                   />
                 ) : afterImage && (
@@ -154,7 +144,7 @@ export default function BeforeAfterSwitcher({
                     alt={afterLabel}
                     fill
                     sizes="(min-width: 1024px) 70vw, 100vw"
-                    onClick={openCurrent}
+                    {...zoom({ type: "image", src: afterImage, alt: afterLabel })}
                     className="cursor-zoom-in object-contain"
                   />
                   )}
@@ -183,12 +173,11 @@ export default function BeforeAfterSwitcher({
                   {beforeVideo ? (
                     <video
                       src={beforeVideo}
-                      aria-label={beforeLabel}
                       autoPlay
                       loop
                       muted
                       playsInline
-                      onClick={openCurrent}
+                      {...zoom({ type: "video", src: beforeVideo, alt: beforeLabel })}
                       className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
                     />
                   ) : beforeImage && (
@@ -197,7 +186,7 @@ export default function BeforeAfterSwitcher({
                       alt={beforeLabel}
                       fill
                       sizes="(min-width: 1024px) 70vw, 100vw"
-                      onClick={openCurrent}
+                      {...zoom({ type: "image", src: beforeImage, alt: beforeLabel })}
                       className="cursor-zoom-in object-contain"
                     />
                     )}
