@@ -27,12 +27,14 @@ export function Header() {
   // card fills the screen behind it (the carousel marks the page), it goes light to read on the dark rays.
   const over = "[:root[data-carousel-over]_&]:!text-white";
 
+  // It spans the whole window (w-screen), scrollbar included, so the links sit the same distance from the window's
+  // edge whether or not the page has a scrollbar: the homepage has none, About and the case studies do.
   // On the Carousel's other pages (case studies, About) it stays pinned as the page scrolls, over a soft blur of
   // whatever passes beneath, built like the homepage strip's edges.
   const pinned = carousel && !clear;
 
   return (
-    <header className={`fixed ${carousel ? "" : "lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] bg-slate-50"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 pb-3 text-sm text-text-muted ${
+    <header className={`fixed ${carousel ? "" : "lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] bg-slate-50"} left-0 top-0 z-40 grid w-screen grid-cols-2 gap-6 pb-3 text-sm text-text-muted ${
         // The Carousel's spacing matches the live site's: 15px from the edges on phones and tablets, 30px from 810px.
         carousel
           ? "px-[15px] pt-[15px] min-[810px]:px-[30px] min-[810px]:pb-4 min-[810px]:pt-[30px]"
