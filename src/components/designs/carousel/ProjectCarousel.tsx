@@ -685,7 +685,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <div className="flex items-baseline gap-3 text-sm text-text-muted">
               {project.comingSoon && (
                 <>
-                  <span>Coming soon</span>
+                  <span className="font-mono">Coming soon</span>
                   <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
                 </>
               )}
