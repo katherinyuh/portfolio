@@ -21,7 +21,18 @@ const loadImage = (src: string) =>
  * drop again every time `active` turns on (the footer being uncovered) and are cleared away when it turns off.
  * It fills its parent, so put it in a box that is the size of the screen.
  */
-export function OrbDrop({ active, density = 2.1 }: { active: boolean; density?: number }) {
+export function OrbDrop({
+  active,
+  density = 2.1,
+  onDropped,
+}: {
+  active: boolean;
+  density?: number;
+  /** Called once the last orb has been let go (the loading screen lifts a moment after). */
+  onDropped?: () => void;
+}) {
+  const dropped = useRef(onDropped);
+  dropped.current = onDropped;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [resized, setResized] = useState(0); // changes when the window does, so the orbs are sized and dropped afresh
 
@@ -178,10 +189,15 @@ export function OrbDrop({ active, density = 2.1 }: { active: boolean; density?: 
         for (let i = 0; i < count; i++) addOrb(-R * 2 - i * R * 0.5);
         for (let i = 0; i < 900; i++) Engine.update(engine, 1000 / 60);
         draw();
+        dropped.current?.();
       } else {
         let spawned = 0;
         spawner = setInterval(() => {
-          if (spawned >= count) return clearInterval(spawner);
+          if (spawned >= count) {
+            clearInterval(spawner);
+            dropped.current?.();
+            return;
+          }
           addOrb();
           spawned++;
         }, 45);
