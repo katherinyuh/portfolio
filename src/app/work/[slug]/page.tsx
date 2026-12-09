@@ -2,6 +2,7 @@
 
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { projects, type CaseStudyBlock } from "@/lib/data";
 import BeforeAfterSwitcher from "@/components/ui/BeforeAfterSwitcher";
 import PhotoGallery from "@/components/ui/PhotoGallery";
@@ -64,6 +65,14 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
     // the sliver a scrollbar would otherwise push past the edge).
     <div className="w-full overflow-x-clip px-4 py-10 md:px-16">
       <div className="mx-auto w-full max-w-[680px]">
+      {/* Back to the projects on the homepage */}
+      <Link
+        href="/"
+        className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary"
+      >
+        <span aria-hidden>←</span> Back to works
+      </Link>
+
       {/* Header */}
       <div
         className={project.liveUrl ? "mb-4 md:mb-6" : GAP_TEXT_MEDIA}
@@ -89,12 +98,14 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         </div>
       )}
 
-      {/* Hero image (placeholder until the project has one), as wide as the screen */}
+      {/* Hero image (placeholder until the project has one), wider than the column: on bigger screens it stops 136px
+          from each edge, clear of the name and the nav in the pinned header (never narrower than the column); on
+          phones it runs the full width of the screen. */}
       <div
         className={
           project.hero
-            ? `relative ${GAP_TEXT_MEDIA} mx-[calc(50%-50vw)] w-screen bg-surface-200`
-            : `relative mx-[calc(50%-50vw)] w-screen aspect-video bg-surface-200 ${GAP_TEXT_MEDIA} flex items-center justify-center overflow-hidden`
+            ? `relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-surface-200`
+            : `relative [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] aspect-video bg-surface-200 ${GAP_TEXT_MEDIA} flex items-center justify-center overflow-hidden`
         }
         style={
           project.hero
@@ -119,14 +130,16 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             }}
           />
         ) : project.hero ? (
-          <Image
-            src={project.hero}
-            alt={project.title}
-            fill
-            sizes="100vw"
-            {...zoom({ type: "image", src: project.hero!, alt: project.title })}
-            className="object-contain cursor-zoom-in"
-          />
+          <div className="absolute" style={{ inset: `${project.heroInset ?? 0}%` }}>
+            <Image
+              src={project.hero}
+              alt={project.title}
+              fill
+              sizes="100vw"
+              {...zoom({ type: "image", src: project.hero!, alt: project.title })}
+              className="object-contain cursor-zoom-in"
+            />
+          </div>
         ) : (
           <p className="text-xs text-text-muted">Add your hero image here</p>
         )}
