@@ -33,17 +33,17 @@ const GRADIENTS: Record<string, { light: string; dark: string }> = {
     dark: "linear-gradient(135deg, #14244A 0%, #1B1E2B 100%)",
   },
   clubly: {
-    // A hazy sky: deep blue at the top, washing into soft white clouds across the middle and grey-blue at the bottom
+    // Clubly's periwinkle and peach as soft, hazy spots: periwinkle at the top, washing into glowing peach clouds
     light: [
-      "radial-gradient(55% 32% at 88% 52%, #FDFDFB 0%, rgb(253 253 251 / 0) 100%)",
-      "radial-gradient(60% 28% at 12% 72%, #F3F6FA 0%, rgb(243 246 250 / 0) 100%)",
-      "radial-gradient(45% 30% at 58% 4%, #93ABD6 0%, rgb(147 171 214 / 0) 100%)",
-      "linear-gradient(180deg, #5785C6 0%, #7DA4D9 42%, #E9EEF5 66%, #CDD6E4 86%, #8C9FBF 100%)",
+      "radial-gradient(55% 34% at 86% 54%, #FFF6EC 0%, rgb(255 246 236 / 0) 100%)",
+      "radial-gradient(60% 30% at 12% 74%, #FBD9B4 0%, rgb(251 217 180 / 0) 100%)",
+      "radial-gradient(45% 30% at 58% 4%, #C9C8F2 0%, rgb(201 200 242 / 0) 100%)",
+      "linear-gradient(180deg, #A9A7E6 0%, #CDCCF2 40%, #FBEBDC 66%, #F7D3AE 86%, #EDB383 100%)",
     ].join(", "),
     dark: [
-      "radial-gradient(55% 32% at 88% 52%, #3A4459 0%, rgb(58 68 89 / 0) 100%)",
-      "radial-gradient(60% 28% at 12% 72%, #323B4D 0%, rgb(50 59 77 / 0) 100%)",
-      "linear-gradient(180deg, #0F1A33 0%, #1B2B4D 45%, #2A3347 70%, #151B28 100%)",
+      "radial-gradient(55% 34% at 86% 54%, #4A3626 0%, rgb(74 54 38 / 0) 100%)",
+      "radial-gradient(60% 30% at 12% 74%, #3F2E22 0%, rgb(63 46 34 / 0) 100%)",
+      "linear-gradient(180deg, #23223F 0%, #302E52 42%, #3A2C2A 70%, #2A1F17 100%)",
     ].join(", "),
   },
   "route-optimization": {
