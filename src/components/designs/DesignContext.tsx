@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 /** The layouts the site can be rendered in, so they can be compared side by side while building. "current" is
  * the top bar + hero layout; "sidebar" is the original sidebar layout from the layout-redesign branch; and
@@ -17,23 +17,15 @@ export const designs = [
 export type Design = (typeof designs)[number]["id"];
 
 const STORAGE_KEY = "portfolio-design";
-const isDesign = (value: string | null): value is Design => designs.some((d) => d.id === value);
 
 const DesignContext = createContext<{ design: Design; setDesign: (d: Design) => void } | null>(null);
 
-export function DesignProvider({ children }: { children: React.ReactNode }) {
-  const [design, setDesignState] = useState<Design>("current");
+/** The site is locked to the Carousel. The other layouts stay in the code (and in `designs`) so they can be
+ * brought back, but nothing reads ?layout= or the saved pick any more, so visitors can't reach them. */
+export const ACTIVE_DESIGN: Design = "carousel";
 
-  // A ?layout= in the URL wins (so a link opens straight into a design), then the last one picked.
-  useEffect(() => {
-    const fromUrl = new URLSearchParams(window.location.search).get("layout");
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {}
-    if (isDesign(fromUrl)) setDesignState(fromUrl);
-    else if (isDesign(stored)) setDesignState(stored);
-  }, []);
+export function DesignProvider({ children }: { children: React.ReactNode }) {
+  const [design, setDesignState] = useState<Design>(ACTIVE_DESIGN);
 
   const setDesign = useCallback((d: Design) => {
     setDesignState(d);

@@ -471,17 +471,21 @@ export const projects: Project[] = [
         type: "text",
         label: "IBM Z Open Editor",
         content: [
-          "IBM Z Open Editor is a VS Code extension for mainframe development with 200,000+ installs. IBM is moving developers off its older Eclipse-based IDE and onto VS Code, and this feature was one of the gaps between the two. The backend logic was already built, so engineering was waiting on design to ship it. When engineering set a ship date, I had about three weeks left, and I worked with the developer on US East Coast and my design lead in Bangalore to get there.",
-          "As a design intern on IBM's Z DevOps team, I designed how IBM Z Open Editor tells COBOL developers when a variable they declared is no longer used. I took the feature from competitive analysis and journey mapping through four concepts to a final recommendation, then refined it with engineering until it shipped.",
+          "Many experienced developers at IBM still work in Eclipse, an older development tool, while new hires work in VS Code. IBM wants to move to VS Code as part of a bigger push to modernize development. As experienced developers retire, the newer developers replacing them expect to keep using the tools they know, so they can work more independently and start contributing sooner. But for experienced developers to make the switch, VS Code needs to do what Eclipse already does.",
+          "**Business goal: drive VS Code adoption to modernize development and help new developers become productive faster.**",
+          "I was the sole designer on a feature for IBM Z Open Editor that closes one of those gaps: telling developers when a variable they declared is no longer used. I worked on it over 7 weeks alongside other projects and took it from zero to one, with guidance from my mentor, Hetal. Saile and Subhayu, the engineers, had already built the logic and were waiting on design, and Luis, our PM, gave me the business context.",
         ],
       },
       {
         type: "text",
         label: "Problem",
-        heading: "Developers aren't told when a variable they declared goes unused",
+        heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
         content: [
-          "When developers refactor COBOL, variables from the old logic get left behind, and Z Open Editor never flags them. Newer developers don't know to look, so they find out in code review. Experienced developers switch to the older Eclipse IDE to run a manual check that goes stale as soon as they keep editing.",
-          "**How might I surface unused variables so early tenure developers notice them and experienced developers can manage them without leaving VS Code?**",
+          "After decades of changes and handoffs, IBM's mainframe programs are full of variables nobody is sure they still need. An unused variable is like a color style in a Figma file that no layer uses anymore: it doesn't break anything, but it clutters the file, and without feedback nobody can tell if it's a leftover or something someone meant to apply and missed.",
+          "**Kathleen, experienced developer**",
+          "Kathleen has 10+ years of institutional knowledge. VS Code can't detect unused variables, so she switches back to Eclipse, where it takes 4 actions to highlight them. The highlights don't update as she codes, so after more edits she has to run the check all over again. She knows to check, but checking pulls her out of VS Code. She needs efficiency and continuity.",
+          "**Deb, early-tenure developer**",
+          "Deb works mainly in VS Code. In other languages she's used, the editor flags unused variables automatically, but in this one there's no visual indicator. So she reasonably assumes her code is clean, until she finds out in code review that it's not. She can't fix what she's never told about. She needs visibility and actionability.",
         ],
       },
       {
@@ -494,10 +498,19 @@ export const projects: Project[] = [
       },
       {
         type: "text",
+        content: [
+          "I drafted Deb's and Kathleen's as-is journeys with Bob, IBM's AI assistant, refined them, and turned their pain points into how might we statements across three themes:",
+          "**Visibility:** How might we make developers aware of unused variables while they are actively coding?",
+          "**Efficiency:** How might we save developers time by removing the need to switch to Eclipse, and keep feedback current and automated as developers edit?",
+          "**Actionability:** How might we give a lasting view of unused variables developers can act on?",
+        ],
+      },
+      {
+        type: "text",
         label: "Solution",
         heading: "Unused variables flagged automatically, from first signal to fix, inside VS Code",
         content:
-          "Unused variables are now dimmed as soon as they stop being referenced, with a hover explanation, a Quick Fix, and a Problems panel list that stays current as developers edit. The feature shipped on August 21, 2026, on the date engineering set. Since Z Open Editor runs on-premises, usage data isn't available yet; my mentor will share impact numbers as they come in.",
+          "Unused variables are dimmed in the editor, with a hover that explains why, a Quick Fix that removes them, and a Problems panel list that updates on its own as developers edit. No switching to Eclipse, no 4-step process, and no re-running the check after every edit. The feature is now live.",
       },
       {
         type: "video",
@@ -509,17 +522,24 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "Key decisions",
-        heading: "Designing for two developers who feel the same problem differently",
-        content:
-          "I worked from two personas IBM's researchers had defined: Deb, an early-tenure developer, and Kathleen, an experienced z/OS developer. Mapping their journeys showed they needed different things. Deb needed to be told unused variables exist, and Kathleen needed a check she could trust while she kept editing. Each decision below serves one or both of them.",
+        label: "Research",
+        heading: "Learning the mental models developers already have",
+        content: [
+          "Before ideating, I compared how Python, Java, TypeScript, C/C++, Rust, and Go handle unused variables in VS Code: their visual signals, explanations, and actions. How loudly an editor flags unused variables matched how strict the language is. Python and TypeScript just dim them, since the code still runs. COBOL runs with unused variables too, so a subtle signal fits.",
+          "I used Bob and Copilot to find the most popular languages and their extensions, and asked for sources so I could verify. Bob also drafted sample code, but its description of the warnings didn't look right to me, so I ran the code in VS Code myself. Bob turned out to be wrong, so I based the analysis on what VS Code actually does.",
+        ],
       },
       {
         type: "text",
-        heading: "A quiet signal the moment a variable goes unused",
+        label: "Concepts",
+        heading: "Four concepts in a few hours, narrowed to two that night",
         content: [
-          "I compared how seven languages handle unused variables in VS Code. Almost all treat them as code quality hints, not errors, and the most common cue is dimming, because developers don't want to be interrupted while scanning code. I also explored a louder squiggly underline and a banner above the editor, but both added noise, especially in large COBOL files.",
-          "So unused variables are dimmed right where the developer is working, as soon as they become unused. For Deb, that closes the gap my research kept pointing to: developers can't investigate issues they're never told about.",
+          "I gave Bob my earlier research as context, had it generate rough concepts, then edited them based on what I knew about Deb and Kathleen:",
+          "**Dimmed code:** a quiet signal with a hover and Quick Fix, and fewer clicks than Eclipse. But dimming alone can be easy to miss.",
+          "**Squiggly underline:** more visible and accessible, but it can read like an error and gets noisy in large files.",
+          "**Problems panel:** a live list that updates without a refresh and sits where Eclipse's error log does, so it feels familiar. But it's at the bottom of the screen.",
+          "**Edit alert banner:** the most visible, but interruptive. Hetal encouraged me to keep that visibility in a less disruptive way.",
+          "The same day, engineering told us they planned to ship in 9 days. I set up a call with Hetal that night and we narrowed the concepts to two directions: dimmed code with the Problems panel, and the squiggly underline on its own.",
         ],
       },
       {
@@ -531,10 +551,19 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        heading: "A list that stays current, so developers don't have to remember",
+        heading: "Recommending dimmed code with the Problems panel",
         content: [
-          "Kathleen's real problem wasn't switching to Eclipse. It was that the Eclipse check is a snapshot, so it's outdated the moment she makes another change, and she loses confidence mid-refactor.",
-          "The Problems panel keeps a running list of unused variables that updates automatically as she edits, and a status bar badge shows the count for the file. She can jump from the list to each variable without leaving VS Code or keeping track of when she last checked.",
+          "The squiggly underline was simpler to build and fully supported Deb, but without a list of unused variables in the file, Kathleen would still have a reason to go back to Eclipse.",
+          "Combining dimmed code with the Problems panel gives Deb several signals, so if she misses the dimming she can still notice the panel or the status bar count. Kathleen gets an always up-to-date list without leaving VS Code. It meant more to design and build, but the team decided it was worth it to support both users and reduce long-term workflow friction. Before meeting with Saile, I used AI to explore technical feasibility within our timeline, then checked those assumptions with him.",
+        ],
+      },
+      {
+        type: "text",
+        label: "Iterations",
+        heading: "Refining with engineering",
+        content: [
+          "During our call, Saile asked whether developers could fix all unused variables at once. I hadn't considered that, so I asked where developers would expect to find it before deciding where to put it. Based on his answer, I added \"Remove all unused variables in file\" to the Quick Fix menu.",
+          "I also fleshed out the Problems panel. Each entry now explains why the variable is flagged, and developers can use Quick Fix straight from the panel, a pattern I saw across a few other languages when I revisited my competitive analysis.",
         ],
       },
       {
@@ -547,10 +576,10 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        heading: "One path from noticing to fixing",
         content: [
-          "The competitive analysis showed developers expect every flag to come with a way to act on it. Hovering over a dimmed variable explains that it's declared but never referenced, and a Quick Fix removes it in one click, from the editor or the Problems panel.",
-          "I kept the wording short after the engineer building it pointed out that COBOL developers would see extra explanation as clutter. The dimmed text already shows where the variable is, so the hover only needs to say why.",
+          "When Saile reviewed the additions, I learned not everything from other languages carried over. My hover and Quick Fix menus let developers suppress the warning or mark a variable as intentionally unused, but that wasn't possible. The only way to remove the dimming is turning the feature off, so I replaced those options with one that leads to settings.",
+          "He also flagged the Problems panel copy. Details about where the variable was created were hard to provide and redundant, since the line number is already shown, and the extra words might make developers complain. I cut it down.",
+          "For the final designs, I switched to Figma. I tried AI here too, but it couldn't get the details right, so I designed them myself to make sure everything was accurate.",
         ],
       },
       {
@@ -561,6 +590,25 @@ export const projects: Project[] = [
         items: [
           { kind: "video", src: "/videos/ibm-inline-hover.mp4", alt: "In line hover", ratio: 1632 / 688 },
           { kind: "video", src: "/videos/ibm-quick-fix.mp4", alt: "Quick fix", ratio: 1632 / 688 },
+        ],
+      },
+      {
+        type: "text",
+        label: "Outcome",
+        heading: "Shipped, and complete for both developers",
+        content: [
+          "Deb now sees a signal while reviewing code, hovers to understand why it's flagged, and removes the unused variable in 2 clicks. For Kathleen, the Problems panel lists any unused variables her edits leave behind, without her running a check or remembering to look again.",
+          "I handed off to Saile and Subhayu before the release, and the feature is now live. When I reviewed it with Luis, he said it covered both single and multiple unused variables and looked complete. Z Open Editor runs on customers' own systems, so IBM doesn't track usage.",
+        ],
+      },
+      {
+        type: "text",
+        label: "Key learnings",
+        content: [
+          "**Use AI to move fast, but review every output**",
+          "Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear.",
+          "**Understand the problem before jumping into solutions**",
+          "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
         ],
       },
       { type: "closing", text: "Thank you for checking this out!" },

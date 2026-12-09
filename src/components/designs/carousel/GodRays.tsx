@@ -100,7 +100,8 @@ export function GodRays({ still = false, className }: { still?: boolean; classNa
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl2", { antialias: false });
+    // The last frame is kept, so the carousel can take a picture of the rays when its cards bend.
+    const gl = canvas?.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
     if (!canvas || !gl) return;
 
     const compile = (type: number, source: string) => {
@@ -158,9 +159,10 @@ export function GodRays({ still = false, className }: { still?: boolean; classNa
       else if (visible) frame = requestAnimationFrame(loop);
     };
 
+    // Redrawn straight away: resizing clears the canvas, and on the carousel's opening the card resizes every frame.
     const sizer = new ResizeObserver(() => {
       resize();
-      if (still) draw(0);
+      draw(still ? 0 : (performance.now() - start) / 1000);
     });
     sizer.observe(canvas);
     const watcher = new IntersectionObserver(([entry]) => {

@@ -54,7 +54,8 @@ export function Footer() {
   const sidePadding = carousel ? "lg:px-12" : "lg:px-8";
 
   return (
-    <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50">
+    // Hidden on the Carousel for now (the page is marked with its design); take the last class out to bring it back.
+    <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50 [:root[data-design=carousel]_&]:hidden">
       {/* The orbs fill the whole footer, with the words over them */}
       <OrbDrop active={showing} />
 

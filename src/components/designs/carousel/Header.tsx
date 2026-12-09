@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 import { RollText } from "@/components/RollText";
 import { useDesign } from "../DesignContext";
 
+/** Sent when the name is clicked on the Carousel's homepage, for the strip to come back round to the intro card. */
+export const CAROUSEL_TO_INTRO = "carousel:to-intro";
+
 /** Carousel: name on the left, then the bio and a line each on IBM and UC Davis, the section links on the right.
  * It sits at the top of the page and scrolls away with it; Wheel, which borrows it, keeps it pinned to the top. */
 export function Header() {
@@ -17,11 +20,31 @@ export function Header() {
   const links = navLinks.filter((link) => link.label !== "Resume");
   // Carousel's intro card says all this, so its header keeps just the name and the links.
   const carousel = design === "carousel";
+  // The Carousel's homepage glows edge to edge, so its header lets the glow show through.
+  const clear = carousel && pathname === "/";
+
+  // The Carousel's homepage scrolls through its opening under the header, so there it stays pinned; while the intro
+  // card fills the screen behind it (the carousel marks the page), it goes light to read on the dark rays.
+  const over = "[:root[data-carousel-over]_&]:!text-white";
 
   return (
-    <header className={`${carousel ? "absolute" : "fixed lg:grid-cols-[1fr_1.4fr_1.2fr_1fr]"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 bg-slate-50 px-6 pb-3 pt-6 text-sm text-text-muted lg:px-12 lg:pb-4 lg:pt-8`}>
+    <header className={`${carousel && !clear ? "absolute" : "fixed"} ${carousel ? "" : "lg:grid-cols-[1fr_1.4fr_1.2fr_1fr]"} ${clear ? "" : "bg-slate-50"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 pb-3 text-sm text-text-muted ${
+        // The Carousel's spacing matches the live site's: 15px from the edges on phones and tablets, 30px from 810px.
+        carousel
+          ? "px-[15px] pt-[15px] min-[810px]:px-[30px] min-[810px]:pb-4 min-[810px]:pt-[30px]"
+          : "px-6 pt-6 lg:px-12 lg:pb-4 lg:pt-8"
+      }`}>
       <div>
-        <Link href="/" className="w-fit text-text-primary">
+        <Link
+          href="/"
+          // Already on the Carousel's homepage, the name brings the strip back round to the intro card.
+          onClick={(e) => {
+            if (!clear) return;
+            e.preventDefault();
+            window.dispatchEvent(new Event(CAROUSEL_TO_INTRO));
+          }}
+          className={cn("w-fit text-text-primary transition-colors duration-200", clear && over)}
+        >
           {siteConfig.name}
         </Link>
       </div>
@@ -44,7 +67,13 @@ export function Header() {
               href={link.href}
               target={link.external ? "_blank" : undefined}
               rel={link.external ? "noopener noreferrer" : undefined}
-              className={cn("nav-link h-5 text-sm", isActive && "active")}
+              // On the Carousel, the page you're on is picked out in red.
+              className={cn(
+                "nav-link h-5 text-sm",
+                isActive && "active",
+                isActive && carousel && "!text-red",
+                clear && over
+              )}
             >
               <RollText text={link.label} rollOut={false} />
             </Link>
@@ -72,13 +101,19 @@ const formatLocal = (iso: string) => {
 
 /** Carousel: when the site was last updated, in the bottom right of the homepage's first screen. */
 export function Footer() {
+  const { design } = useDesign();
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   useEffect(() => {
     if (BUILT_AT) setLastUpdated(formatLocal(BUILT_AT));
   }, []);
 
   return (
-    <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end px-6 py-6 font-mono text-xs uppercase text-text-muted lg:px-12 lg:py-8">
+    <footer
+      className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-end font-mono text-xs uppercase text-text-muted ${
+        // Lined up with the header's edges.
+        design === "carousel" ? "p-[15px] min-[810px]:p-[30px]" : "px-6 py-6 lg:px-12 lg:py-8"
+      }`}
+    >
       {lastUpdated && <span className="tabular-nums">Last updated: {lastUpdated}</span>}
     </footer>
   );

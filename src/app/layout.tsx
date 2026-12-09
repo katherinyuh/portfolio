@@ -4,7 +4,6 @@ import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import { DesignProvider } from "@/components/designs/DesignContext";
-import { DesignSwitcher } from "@/components/designs/DesignSwitcher";
 import { SiteShell } from "@/components/designs/SiteShell";
 import { Footer } from "@/components/layout/Footer";
 // import { IntroScreen } from "@/components/ui/IntroScreen";
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#08090A" },
   ],
 };
@@ -33,18 +32,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // Marked as the Carousel from the server render, so its pure-white background is there on first paint.
+    <html lang="en" data-design="carousel">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans`}>
         <DesignProvider>
           {/* Loading-screen grid switched off for now - uncomment to bring it back. */}
           {/* <IntroScreen /> */}
           {/* The page sits over the footer and has a screen's height of room under it, so the footer is
-            uncovered rather than scrolled to. */}
-          <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)]">
+            uncovered rather than scrolled to. The Carousel hides the footer for now, so it drops that room too. */}
+          <div className="relative z-10 mb-[100vh] min-h-screen bg-slate-50 [clip-path:inset(0)] [:root[data-design=carousel]_&]:mb-0">
             <SiteShell>{children}</SiteShell>
           </div>
           <Footer />
-          <DesignSwitcher />
         </DesignProvider>
         <Analytics />
       </body>

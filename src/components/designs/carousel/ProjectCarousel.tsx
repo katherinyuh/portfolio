@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
@@ -8,85 +9,98 @@ import { siteConfig, type Project } from "@/lib/data";
 import { coverOf, gradientOf, videoOf } from "./cover";
 import { CompanyName } from "@/components/ui/CompanyName";
 import { GodRays } from "./GodRays";
+import { CardBend, type Placement } from "./CardBend";
+import { paintCard, prepareCard } from "./cardArt";
+import { CAROUSEL_TO_INTRO } from "./Header";
 
 // ---- Size ----
 // Cards share one height and take their width from their picture, so the strip reads as one even band.
-const CARD_HEIGHT = "clamp(220px, min(44vh, 68vw), 440px)";
+const CARD_HEIGHT = "clamp(260px, calc(min(44vh, 68vw) + 40px), 480px)";
 const GAP = 20; // px between cards
-// A light blur over the cards at each side of the strip, strongest at the edge and fading out over this width.
-const EDGE_BLUR_WIDTH = 100; // px
-const EDGE_BLUR = 6; // px of blur at the very edge
+// Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
+// the middle card. Each side is covered by layers of blur, each stronger than the last and starting further out, so
+// the softening builds up gradually rather than in one band.
+const FOCUS_BLURS = [1, 3, 6, 12]; // px, from the layer nearest the middle to the one at the very edge
+// How far in from each side the blur reaches: the room beside a middle card (taken as 16:10), plus a little, so it
+// starts just inside the middle card's edge. A phone's middle card fills the screen, leaving only a thin edge.
+const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2 + 40px))`;
+// Ambient glow: a heavily blurred wash of the middle card's colours, filling the page behind the strip and caption,
+// fading over to the next card's as the strip moves on.
+const GLOW_BLUR = 90; // px
+const GLOW_FADE_MS = 700;
+// How strongly each kind of glow shows. Kept light enough that the page's smallest grey text (the footer, the caption's
+// details) still reads at 4.5:1 or better on the glow's deepest colour: the intro's rays are dark, so only a blush of
+// them; the projects' gradients are pale, so about half.
+const GLOW_OPACITY = { intro: 0.1, gradient: 0.55, picture: 0.4 };
+// The intro card has no picture, so it glows in its rays' colours as they show on the card - dark, under its wash -
+// taken from it and laid out roughly where they fall: brick and rust reds, a muted amber, mauve and a deep plum.
+const INTRO_GLOW = [
+  "radial-gradient(40% 50% at 15% 20%, rgb(103 63 54), transparent)",
+  "radial-gradient(40% 50% at 40% 15%, rgb(151 83 84), transparent)",
+  "radial-gradient(40% 50% at 85% 25%, rgb(109 72 92), transparent)",
+  "radial-gradient(40% 50% at 45% 55%, rgb(154 82 74), transparent)",
+  "radial-gradient(40% 50% at 70% 85%, rgb(168 108 80), transparent)",
+  "radial-gradient(40% 50% at 15% 85%, rgb(76 48 59), transparent)",
+  "rgb(128 80 76)",
+].join(", ");
 
 // ---- The curve ----
 // Cards sit on the inside of a cylinder around the viewer: the ones out at the sides swing in to face the
 // middle and come a little closer. At rest the curve is gentle; moving the strip pulls it tighter, then it
-// relaxes back once the strip settles.
+// relaxes back once the strip settles. Turned off, the cards lie flat in a straight row.
+const CURVED = false;
 const RADIUS_AT_REST = 1.1; // cylinder radius as a multiple of the window width - bigger is flatter
 const RADIUS_MOVING = 0.55; // the tightest it gets while the strip is moving fast
 const SPEED_FOR_FULL_BEND = 40; // px per frame of movement that bends it all the way
 const PERSPECTIVE = 1400; // px
+// Moving, the cards bend like paper - their middles dragged ahead of their corners (see CardBend). Paused for now;
+// turn it back on to bring the bend back.
+const BENDING = false;
 
 // ---- Movement ----
-// Scrolling and dragging move the strip continuously, like scrolling a page - a hard flick runs on through as many
-// cards as the trackpad's momentum carries it. Once you stop, it coasts on at the speed it was going and slows
-// onto the next card in the direction it was moving, so it never jolts, stops short or turns back.
-const FOLLOW_MS = 60; // how closely the strip trails scrolling (a time constant; smooths a mouse wheel's clicks)
-const GLIDE = 6; // how firmly it's drawn onto a card once you let go (a critically damped spring, per second)
-// Scrolling moves the strip this much of the distance scrolled. The cards are wide, so one to one, an ordinary
-// swipe and its momentum would run through several of them.
-const SCROLL_SCALE = 0.4;
+// Scrolling moves the strip exactly as far as the trackpad or mouse says - the system's own speed, acceleration and
+// momentum, with nothing added - and it stops wherever the scroll does, between cards or not. Dragging moves it under
+// the pointer; let go, it coasts on at the speed it was going and slows to a stop. The arrow keys glide a card at a time.
+const GLIDE = 6; // how firmly the arrow keys draw it onto a card (a critically damped spring, per second)
+const COAST = 3.5; // how quickly a flung strip slows to a stop, per second
 const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting go
-// Once a trackpad's momentum has slowed to this many px a scroll event, the strip takes over and glides onto a
-// card itself, rather than coasting to a stop between cards and having to start up again to reach one.
-const HANDOVER_PX = 15;
-// A slow scroll, an arrow key or letting go of a drag instead snaps the strip onto its card: quick, and
-// overshooting a little before it settles back, so it lands with a thunk.
-// Only a scroll that keeps up more than SLOW_SPEED (px a second) for FLICK_EVENTS scroll events in a row counts
-// as a flick and glides; anything gentler, including an ordinary swipe, snaps.
-const SLOW_SPEED = 3500;
-const FLICK_EVENTS = 3;
-const SPEED_SMOOTHING_MS = 40; // speed is averaged over about this long, so one jumpy event can't make a flick
-const SNAP_MS = 540;
-const SNAP_EASE: [number, number, number, number] = [0.65, 0, 0.18, 1.3]; // a CSS cubic-bezier
-const WHEEL_THRESHOLD = 30; // px of slow scrolling before it snaps
-// A slow scroll that never pauses keeps snapping, but scrolling in the first WHEEL_REPEAT_MS after a snap is
-// ignored and it then takes WHEEL_REPEAT_PX more - so the momentum a trackpad adds after an ordinary swipe
-// doesn't carry it on another card.
-const WHEEL_REPEAT_MS = 900;
-const WHEEL_REPEAT_PX = 150;
-const BACK_TOLERANCE = 0.15; // stopping only this far past a card (as a share of a card) drifts back to it
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
-const MIN_TURN = 0.18; // a scroll or drag shorter than this share of a card springs back; longer moves at least one
-const MIN_COPIES = 2;
+const MIN_COPIES = 2; // the set of cards repeats at least this often, so the loop never shows a seam
 const INTRO_RATIO = 16 / 10; // the intro card, ahead of the projects
-const VIDEO_DELAY_MS = 300; // the middle card starts its recording once the strip has rested on it this long // the set of cards repeats at least this often, so the loop never shows a seam
+const VIDEO_DELAY_MS = 300; // the middle card starts its recording once the strip has rested on it this long
+
+// ---- Opening ----
+// The page opens with the intro card filling the whole screen, edge to edge with square corners, its text spaced
+// like the hero on hellokatliu.com, in a wide centred column. Scrolling down (the page's own scroll) shrinks it into
+// its place in the strip, the cards either side sliding in with it. That happens once: from then on the intro card
+// stays in the strip, scrolling back up doesn't open it again, and every scroll moves the strip sideways, looping
+// forever. It stays that way until the page is loaded again. Visitors who prefer less motion start on the strip.
+const OPENING_SCROLL = 1; // screens of scroll to shrink the intro card into the strip
+const HEADER_CLEARANCE = 40; // px: once the intro card reaches higher than this (about the middle of the header's first line), the header goes light to read on it
+// Eased, so it lets go of the screen's edges gently and settles softly into the strip.
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // A project's card, or (with no project) the intro card ahead of them.
-type Tile = { project?: Project; src: string; alt: string; ratio: number; cover?: boolean; position?: string };
+type Tile = {
+  project?: Project;
+  src: string;
+  alt: string;
+  ratio: number;
+  cover?: boolean;
+  position?: string;
+};
 
 const wrap = (x: number, length: number) => ((((x + length / 2) % length) + length) % length) - length / 2;
 /** `n` wrapped into 0 … length - 1. */
 const mod = (n: number, length: number) => ((n % length) + length) % length;
 
-/** The easing curve of a CSS cubic-bezier(x1, y1, x2, y2), as a function of time from 0 to 1. */
-function cubicBezier([x1, y1, x2, y2]: [number, number, number, number]) {
-  const at = (a: number, b: number, t: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
-  return (x: number) => {
-    let lo = 0;
-    let hi = 1;
-    for (let i = 0; i < 20; i++) {
-      const mid = (lo + hi) / 2;
-      if (at(x1, x2, mid) < x) lo = mid;
-      else hi = mid;
-    }
-    return at(y1, y2, (lo + hi) / 2);
-  };
-}
-const snapEase = cubicBezier(SNAP_EASE);
+// Whether the intro card has already shrunk into the strip on this visit, so coming back to the homepage from a case
+// study finds the strip as it was left rather than opening again. A fresh page load starts over.
+let openedThisVisit = false;
 
 /**
  * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
- * direction) or drag to glide it along, or use the arrow keys to move a card at a time; it curves around you as it moves.
+ * direction) or drag to glide it along, or use the arrow keys to move a card at a time.
  * The project of the card in the middle is named underneath. Clicking any card opens its case study.
  */
 export function ProjectCarousel({ projects }: { projects: Project[] }) {
@@ -94,6 +108,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const reduceMotion = useReducedMotion();
   const viewport = useRef<HTMLDivElement>(null);
   const cardEls = useRef<(HTMLDivElement | null)[]>([]);
+  const stripRef = useRef<HTMLDivElement>(null);
   const [copies, setCopies] = useState(MIN_COPIES);
   // Which card is in the middle. It counts up or down without wrapping, so the strip always moves the short way.
   const [index, setIndex] = useState(0);
@@ -127,29 +142,86 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const tiles = useMemo(() => Array.from({ length: copies }, () => set).flat(), [set, copies]);
 
   // Shared between the animation loop and the input handlers, so moving the strip never re-renders React.
-  // `target` is where the strip is headed and `offset` where it's drawn, in px, with `velocity` in px a second.
-  // While `scrolling` (a scroll or drag that started on card `gestureStart`) it trails `target`; otherwise it
-  // glides onto card `goal` - or, with `snapStart` set, snaps there from `snapFrom`. `letGo` asks the loop to pick
-  // that card, since only it knows the cards' widths.
+  // `offset` is where the strip is drawn, in px, with `velocity` in px a second. How it moves depends on `mode`:
+  // "follow" sits on `target` (a scroll or drag in progress), "coast" carries on after a fling and slows to a stop,
+  // "glide" eases onto card `goal` (the arrow keys, Tab, a click on the intro card), and "rest" stays put.
   const motion = useRef({
     target: 0,
     offset: 0,
     velocity: 0,
-    scrolling: false,
+    mode: "rest" as "rest" | "follow" | "coast" | "glide",
     dragging: false,
-    letGo: false,
-    gestureStart: 0,
     goal: 0,
-    snapFrom: 0,
-    snapStart: null as number | null,
     bend: 0,
+    stageTop: 0, // the stage's top, in page px
+    openRun: 0, // px of page scroll in the opening
   });
   const indexRef = useRef(0); // the card nearest the middle
+  // The intro card has shrunk into the strip for good, so the strip now scrolls on its own. Visitors who prefer less
+  // motion start that way.
+  const [opened, setOpened] = useState(() => openedThisVisit);
+  const openedRef = useRef(openedThisVisit);
+  // How far through the opening the page is scrolled: 0 is the intro card filling the screen, 1 is it in the strip.
+  const opening = useRef(reduceMotion || openedThisVisit ? 1 : 0);
+  const stage = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, startTarget: 0, moved: false });
 
   useEffect(() => {
     const el = viewport.current;
+    const strip = stripRef.current;
     if (!el) return;
+
+    // The paper bend (left out for visitors who prefer less motion), drawn on a canvas over the strip. The cards
+    // only bend sideways, so it needn't be any taller than they are.
+    const bend = reduceMotion || !BENDING ? null : new CardBend(el);
+    const arts: HTMLCanvasElement[] = [];
+    const artScale = Math.min(window.devicePixelRatio, 2);
+    let painting = 0;
+    const paintAll = async () => {
+      if (!bend) return;
+      const run = ++painting;
+      bend.resize(el.clientWidth, el.clientHeight, PERSPECTIVE);
+      const cards = cardEls.current.slice(0, set.length);
+      await Promise.all(cards.map((card) => card && prepareCard(card)));
+      if (run !== painting) return; // a newer repaint has started
+      cards.forEach((card, item) => {
+        if (!card) return;
+        arts[item] = paintCard(card, artScale, arts[item]);
+        bend.setArt(item, arts[item]);
+      });
+    };
+    if (bend) {
+      bend.canvas.className = "pointer-events-none absolute left-0 top-1/2 z-[5] -translate-y-1/2";
+      paintAll();
+    }
+    // Pictured again when the cards change size, or the theme changes their colours.
+    let repaintTimer = 0;
+    const repaint = () => {
+      window.clearTimeout(repaintTimer);
+      repaintTimer = window.setTimeout(paintAll, 150);
+    };
+    const sizer = new ResizeObserver(repaint);
+    sizer.observe(el);
+    const themer = new MutationObserver(repaint);
+    themer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    const root = document.documentElement;
+    // The intro card has reached its place in the strip: from here on it stays there. The page drops the opening's
+    // scroll (the strip is pinned, so nothing on screen moves) and scrolling moves the strip instead.
+    const finishOpening = () => {
+      openedRef.current = true;
+      openedThisVisit = true;
+      opening.current = 1;
+      const m = motion.current;
+      Object.assign(m, { offset: 0, target: 0, velocity: 0, goal: 0, mode: "rest" });
+      root.style.scrollSnapType = "";
+      if (stage.current) stage.current.style.height = "100svh";
+      window.scrollTo(0, m.stageTop);
+      setOpened(true);
+    };
 
     let frame = 0;
     let last = performance.now();
@@ -158,9 +230,28 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       const m = motion.current;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      const free = reduceMotion || openedRef.current;
 
       const width = el.clientWidth;
-      const widths = cardEls.current.slice(0, tiles.length).map((c) => c?.offsetWidth ?? 0);
+      // How far through the opening: the stage is the opening's scroll plus a screen, and the strip is pinned in it.
+      const box = stage.current?.getBoundingClientRect();
+      const screenW = stage.current?.clientWidth ?? width;
+      const screenH = window.innerHeight;
+      if (box) m.stageTop = box.top + window.scrollY;
+      let through = 1;
+      if (!free) {
+        m.openRun = box ? box.height - screenH : 0;
+        through = !box || m.openRun <= 0 ? 1 : Math.min(1, Math.max(0, -box.top) / m.openRun);
+        if (through >= 1) finishOpening();
+      }
+      opening.current = through;
+      const grow = 1 - easeInOut(through); // 1 fills the screen, 0 is its place in the strip
+      // Read before any card is moved, so the page isn't laid out again mid-frame. The intro card is counted at its
+      // size in the strip, however big it's drawn, so the strip itself doesn't move while it shrinks.
+      const cardHeight = cardEls.current[1]?.offsetHeight ?? cardEls.current[0]?.offsetHeight ?? 0;
+      const widths = cardEls.current
+        .slice(0, tiles.length)
+        .map((c, k) => (mod(k, set.length) === 0 ? cardHeight * INTRO_RATIO : c?.offsetWidth ?? 0));
       const setLength = widths.slice(0, set.length).reduce((sum, w) => sum + w + GAP, 0);
       // Too few copies to fill the window (plus a card each side) and the wrap would show - add more.
       if (setLength > 0 && setLength * copies < width + setLength * 0.5 + 2 * Math.max(...widths)) {
@@ -178,59 +269,30 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       });
       const centreOf = (i: number) => Math.floor(i / set.length) * setLength + (centres[mod(i, set.length)] ?? 0);
       const pitch = setLength / set.length || 1; // an average card plus its gap
-      // Where it would coast to on its own from here, so the card it settles on is one it reaches naturally. A drag
-      // snaps to the card it was dragged to instead, however fast it was let go.
-      const projected = m.letGo && !m.dragging ? m.offset + m.velocity / GLIDE : m.offset;
-      const near = Math.floor(Math.min(m.offset, projected) / (setLength || 1)) * set.length;
-      const candidates = Array.from({ length: 2 * set.length + 3 }, (_, k) => near - 1 + k);
-      const nearest = candidates.reduce((a, b) =>
-        Math.abs(centreOf(b) - m.offset) < Math.abs(centreOf(a) - m.offset) ? b : a
-      );
-
-      // Letting go of a scroll or drag: on to the next card the way it was moving, and at least one card on from
-      // any real movement; a nudge too small to count drifts back.
-      if (m.letGo) {
-        const moved = m.target - centreOf(m.gestureStart);
-        const way = Math.sign(m.velocity) || Math.sign(moved);
-        // Still moving, it goes on to the first card past where it would coast to; at a standstill, just past a
-        // card drifts back to it.
-        const tolerance = Math.abs(m.velocity) < 50 ? BACK_TOLERANCE * pitch : 0;
-        const ahead =
-          way > 0
-            ? candidates.find((i) => centreOf(i) >= projected - tolerance) ?? nearest
-            : [...candidates].reverse().find((i) => centreOf(i) <= projected + tolerance) ?? nearest;
-        m.goal =
-          Math.abs(moved) < MIN_TURN * pitch
-            ? m.gestureStart
-            : ahead === m.gestureStart
-              ? m.gestureStart + Math.sign(moved)
-              : ahead;
-        // A drag lets go with the same snap as a slow scroll; a scroll glides on.
-        if (m.dragging) {
-          m.snapFrom = m.offset;
-          m.snapStart = now;
-        }
-        m.letGo = m.scrolling = m.dragging = false;
-      }
 
       const prev = m.offset;
-      if (m.scrolling) {
-        m.offset = m.dragging ? m.target : m.offset + (m.target - m.offset) * (1 - Math.exp((-dt * 1000) / FOLLOW_MS));
+      if (!free) {
+        // The opening: the intro card holds the middle while it shrinks.
+        Object.assign(m, { offset: 0, target: 0, velocity: 0, goal: 0, mode: "rest" });
+      } else if (m.mode === "follow") {
+        // Scrolling or dragging: right where the trackpad, wheel or pointer puts it, with the system's own momentum.
+        m.offset = m.target;
         if (dt > 0) m.velocity += ((m.offset - prev) / dt - m.velocity) * 0.5;
-      } else {
+      } else if (m.mode === "coast") {
+        // Flung: carries on at the speed it was going and slows to a stop wherever that is.
+        m.velocity *= Math.exp(-COAST * dt);
+        m.offset += m.velocity * dt;
+        if (Math.abs(m.velocity) < 5) {
+          m.velocity = 0;
+          m.mode = "rest";
+        }
+      } else if (m.mode === "glide") {
         m.target = centreOf(m.goal);
         if (reduceMotion) {
           m.offset = m.target;
           m.velocity = 0;
-        } else if (m.snapStart !== null) {
-          const t = Math.min(1, (now - m.snapStart) / SNAP_MS);
-          m.offset = m.snapFrom + (m.target - m.snapFrom) * snapEase(t);
-          if (dt > 0) m.velocity = (m.offset - prev) / dt;
-          if (t === 1) {
-            m.snapStart = null;
-            m.velocity = 0;
-          }
-        } else if (m.offset !== m.target) {
+          m.mode = "rest";
+        } else {
           // Carry on at the speed it was going and slow onto the card, without passing it.
           const gap = m.target - m.offset;
           m.velocity += (GLIDE * GLIDE * gap - 2 * GLIDE * m.velocity) * dt;
@@ -238,135 +300,175 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           if (Math.sign(m.target - m.offset) !== Math.sign(gap) || (Math.abs(gap) < 0.1 && Math.abs(m.velocity) < 1)) {
             m.offset = m.target;
             m.velocity = 0;
+            m.mode = "rest";
           }
         }
       }
-      indexRef.current = nearest;
-      setIndex(nearest);
+
+      // The card nearest the middle names the caption and glows behind the strip.
+      const near = Math.floor(m.offset / (setLength || 1)) * set.length;
+      const nearest = Array.from({ length: set.length + 2 }, (_, k) => near - 1 + k).reduce((a, b) =>
+        Math.abs(centreOf(b) - m.offset) < Math.abs(centreOf(a) - m.offset) ? b : a
+      );
+      const middle = m.mode === "glide" ? m.goal : nearest;
+      indexRef.current = middle;
+      setIndex(middle);
 
       const speed = Math.abs(m.offset - prev);
       m.bend += (Math.min(1, speed / SPEED_FOR_FULL_BEND) - m.bend) * 0.12;
       const radius =
-        width * (reduceMotion ? Infinity : RADIUS_AT_REST + (RADIUS_MOVING - RADIUS_AT_REST) * m.bend);
+        width * (reduceMotion || !CURVED ? Infinity : RADIUS_AT_REST + (RADIUS_MOVING - RADIUS_AT_REST) * m.bend);
 
+      // The intro card in the middle is drawn at its opening size: the whole screen, shrinking to its place. The
+      // cards either side are pushed out by however much bigger it is, so they slide in as it shrinks.
+      const big = mod(nearest, tiles.length);
+      const bigW = widths[big] + (screenW - widths[big]) * grow;
+      const bigH = cardHeight + (screenH - cardHeight) * grow;
+      // (On a phone the card is wider than the screen at rest, so it narrows a little as it opens - never pulling
+      // its neighbours in, though.)
+      const introOpening = grow > 0 && mod(big, set.length) === 0;
+      const extra = introOpening ? Math.max(0, (bigW - widths[big]) / 2) : 0;
+      root.toggleAttribute("data-carousel-over", introOpening && (screenH - bigH) / 2 < HEADER_CLEARANCE);
+      el.style.setProperty("--focus-opacity", String(1 - grow));
+
+      const placements: Placement[] = [];
       widths.forEach((w, k) => {
         const card = cardEls.current[k];
         if (!card) return;
-        const x = wrap(centres[k] - m.offset, length);
-        if (!isFinite(radius)) {
-          card.style.transform = `translate3d(${x - w / 2}px, -50%, 0)`;
-          return;
+        let x = wrap(centres[k] - m.offset, length);
+        if (mod(k, set.length) === 0) {
+          // An intro card is sized by hand: the middle one at its opening size, the rest back at their own.
+          const opened = k === big && introOpening;
+          card.style.width = opened ? `${bigW}px` : "";
+          card.style.height = opened ? `${bigH}px` : CARD_HEIGHT;
+          // The intro's spacing and type ease between its opened and resting looks along with its size.
+          card.style.setProperty("--grow", opened ? String(grow) : "0");
+          if (opened) w = bigW;
         }
-        const angle = Math.max(-1.3, Math.min(1.3, x / radius));
-        const screenX = radius * Math.sin(angle);
-        const z = radius * (1 - Math.cos(angle));
-        card.style.transform = `translate3d(${screenX - w / 2}px, -50%, ${z}px) rotateY(${-angle}rad)`;
+        if (k !== big && extra > 0) x += Math.sign(x) * extra;
+        const angle = isFinite(radius) ? Math.max(-1.3, Math.min(1.3, x / radius)) : 0;
+        const screenX = isFinite(radius) ? radius * Math.sin(angle) : x;
+        const z = isFinite(radius) ? radius * (1 - Math.cos(angle)) : 0;
+        card.style.transform = isFinite(radius)
+          ? `translate3d(${screenX - w / 2}px, -50%, ${z}px) rotateY(${-angle}rad)`
+          : `translate3d(${x - w / 2}px, -50%, 0)`;
+        placements.push({
+          item: mod(k, set.length),
+          x: screenX,
+          z,
+          angle,
+          width: w,
+          height: cardHeight,
+        });
       });
+
+      // Moving, the cards bend like paper: bent copies are drawn over the strip and the real cards hidden until
+      // they've eased back flat. The copies are pictures of the cards, so the moving parts - the intro card's rays
+      // and a playing recording - are pictured again as they take over.
+      if (bend && strip) {
+        const { active, started } = bend.step(dt, dt > 0 ? (m.offset - prev) / pitch / (dt * 60) : 0);
+        if (started) {
+          const live = (k: number) => cardEls.current[k]?.querySelector("canvas, video");
+          const nearestOf = (item: number) =>
+            placements
+              .map((p, k) => ({ k, p }))
+              .filter(({ p }) => p.item === item)
+              .sort((a, b) => Math.abs(a.p.x) - Math.abs(b.p.x))[0]?.k;
+          new Set(set.map((_, item) => nearestOf(item))).forEach((k) => {
+            if (k === undefined || !live(k)) return;
+            const item = mod(k, set.length);
+            arts[item] = paintCard(cardEls.current[k]!, artScale, arts[item]);
+            bend.setArt(item, arts[item]);
+          });
+        }
+        if (active) bend.draw(placements);
+        strip.style.visibility = active ? "hidden" : "";
+      }
 
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
 
     let settleTimer = 0;
-    let lastWheel = 0;
-    let lastSize = 0;
-    let handedOver = false;
-    let slow = false; // this scroll is a slow one, snapping a card at a time
-    let slowTotal = 0;
-    let speed = 0; // how fast it's being scrolled, px a second
-    let fastEvents = 0; // scroll events in a row above SLOW_SPEED
-    let lastSnap = 0;
 
-    // Trackpads scroll sideways, mouse wheels scroll down - either one moves the strip along.
+    // During the opening, scrolling down moves the page (and so shrinks the intro card), and a sideways trackpad swipe
+    // does the same. Once it's done, any scroll - down, up or sideways, anywhere on the page - moves the strip along,
+    // as far as the trackpad or wheel says, round and round without end.
     const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
       const m = motion.current;
-      const now = performance.now();
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      const size = Math.abs(delta);
-      const newGesture = now - lastWheel >= WHEEL_SETTLE_MS;
-      const fading = !newGesture && size <= lastSize + 1; // the trackpad's momentum dying away
-      // Judged by speed, not by the size of each event: trackpads send smaller, more frequent events on faster screens.
-      // The first event of a scroll has nothing to measure against, so it starts from a standstill.
-      if (newGesture) {
-        speed = 0;
-      } else {
-        const gap = Math.max(4, now - lastWheel);
-        speed += ((size / gap) * 1000 - speed) * Math.min(1, gap / SPEED_SMOOTHING_MS);
-      }
-      fastEvents = speed >= SLOW_SPEED ? fastEvents + 1 : 0;
-      lastWheel = now;
-      lastSize = size;
-      if (handedOver && fading) return; // already gliding onto a card - let the rest of the momentum go
-      handedOver = false;
-
-      // A scroll that starts slowly snaps a card at a time, until it speeds up into a flick.
-      if (newGesture) {
-        slow = true;
-        slowTotal = 0;
-        lastSnap = 0;
-      }
-      if (fastEvents >= FLICK_EVENTS) slow = false;
-      if (slow) {
-        if (lastSnap !== 0 && now - lastSnap <= WHEEL_REPEAT_MS) return;
-        slowTotal += delta;
-        if (Math.abs(slowTotal) >= (lastSnap === 0 ? WHEEL_THRESHOLD : WHEEL_REPEAT_PX)) {
-          snap(Math.sign(slowTotal));
-          slowTotal = 0;
-          lastSnap = now;
-        }
+      const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1; // lines or pages to px
+      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const delta = (sideways ? e.deltaX : e.deltaY) * scale;
+      if (!reduceMotion && !openedRef.current) {
+        if (!sideways) return;
+        e.preventDefault();
+        window.scrollBy(0, delta);
         return;
       }
-
-      startGesture();
-      m.target += delta * SCROLL_SCALE;
+      if (e.ctrlKey) return; // a pinch to zoom
+      e.preventDefault();
+      if (m.mode !== "follow") m.target = m.offset;
+      m.mode = "follow";
+      m.target += delta;
       window.clearTimeout(settleTimer);
-      if (fading && size < HANDOVER_PX) {
-        m.letGo = handedOver = true;
-      } else {
-        settleTimer = window.setTimeout(() => (m.letGo = true), WHEEL_SETTLE_MS);
-      }
+      settleTimer = window.setTimeout(() => {
+        if (m.mode === "follow" && !m.dragging) {
+          m.mode = "rest";
+          m.velocity = 0;
+        }
+      }, WHEEL_SETTLE_MS);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") snap(1);
-      if (e.key === "ArrowLeft") snap(-1);
+      if (opening.current < 1) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
+    // The name in the header: back round to the intro card, the short way - or, still opening, back to the top.
+    const onToIntro = () => {
+      if (!reduceMotion && !openedRef.current) return window.scrollTo({ top: 0, behavior: "smooth" });
+      const from = motion.current.mode === "glide" ? motion.current.goal : indexRef.current;
+      let steps = mod(-from, set.length);
+      if (steps > set.length / 2) steps -= set.length;
+      if (steps !== 0) go(steps);
+      else Object.assign(motion.current, { goal: from, mode: "glide" }); // between cards: settle onto it
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
+    window.addEventListener(CAROUSEL_TO_INTRO, onToIntro);
+    // During the opening, the page rests at the very top or with the intro card in the strip when a scroll ends near
+    // either.
+    if (!reduceMotion && !openedRef.current) root.style.scrollSnapType = "y proximity";
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settleTimer);
-      el.removeEventListener("wheel", onWheel);
+      window.clearTimeout(repaintTimer);
+      painting++;
+      sizer.disconnect();
+      themer.disconnect();
+      bend?.dispose();
+      if (strip) strip.style.visibility = "";
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener(CAROUSEL_TO_INTRO, onToIntro);
+      root.removeAttribute("data-carousel-over");
+      root.style.scrollSnapType = "";
     };
-    // go, snap and startGesture only touch refs, so the first render's copies stay correct.
+    // go only touches refs, so the first render's copies stay correct.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tiles.length, set.length, copies, reduceMotion]);
 
+  /** During the opening: scrolls the page on to where the intro card has shrunk into the strip. */
+  const scrollToStrip = () => {
+    const m = motion.current;
+    window.scrollTo({ top: m.stageTop + m.openRun, behavior: "smooth" });
+  };
   /** Moves `steps` whole cards along (negative is left) from the card it's on or headed for, gliding there. */
   const go = (steps: number) => {
     const m = motion.current;
-    if (m.scrolling) m.goal = indexRef.current;
-    m.scrolling = m.dragging = m.letGo = false;
-    m.snapStart = null;
-    m.goal += steps;
-  };
-  /** Snaps `steps` cards along, quickly and with a little overshoot, for a slow scroll or an arrow key. */
-  const snap = (steps: number) => {
-    go(steps);
-    const m = motion.current;
-    m.snapFrom = m.offset;
-    m.snapStart = performance.now();
-  };
-  /** Starts a scroll or drag from the card the strip is resting on (or headed for). */
-  const startGesture = () => {
-    const m = motion.current;
-    if (m.scrolling) return;
-    m.scrolling = true;
-    m.letGo = false;
-    m.snapStart = null;
-    m.gestureStart = m.goal;
-    m.target = m.offset;
+    if (!reduceMotion && !openedRef.current) return;
+    m.goal = (m.mode === "glide" ? m.goal : indexRef.current) + steps;
+    m.mode = "glide";
+    m.dragging = false;
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -375,51 +477,127 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d.down) return;
+    if (!d.moved && opening.current < 1) return; // the strip holds still until the opening is done
+    const m = motion.current;
     if (!d.moved && Math.abs(e.clientX - d.startX) > DRAG_THRESHOLD) {
       d.moved = true;
       viewport.current?.setPointerCapture(e.pointerId);
-      startGesture();
-      motion.current.dragging = true;
-      d.startTarget = motion.current.target;
+      m.mode = "follow";
+      m.dragging = true;
+      m.velocity = 0;
+      d.startTarget = m.offset + (e.clientX - d.startX); // so it doesn't jump by the threshold
     }
     // The strip stays right under the pointer while dragging.
-    if (d.moved) motion.current.target = d.startTarget - (e.clientX - d.startX);
+    if (d.moved) m.target = d.startTarget - (e.clientX - d.startX);
   };
   const onPointerUp = () => {
     const d = drag.current;
-    if (d.down && d.moved) motion.current.letGo = true;
+    if (d.down && d.moved) {
+      // Let go, it coasts on at the speed it was going and slows to a stop.
+      const m = motion.current;
+      m.dragging = false;
+      m.mode = reduceMotion ? "rest" : "coast";
+      if (reduceMotion) m.velocity = 0;
+    }
     d.down = false;
   };
 
   const onCardClick = (project?: Project) => {
     if (drag.current.moved) return;
-    // The intro card moves on to the first project.
-    if (!project) snap(1);
+    // The intro card moves on to the first project - or, still filling the screen, scrolls on to the strip.
+    if (!project && opening.current < 1) scrollToStrip();
+    else if (!project) go(1);
     else if (!project.comingSoon) router.push(`/work/${project.slug}`);
   };
 
   const current = set[mod(index, set.length)]?.project;
-  const projectNumber = current ? projects.indexOf(current) + 1 : 0;
 
   return (
-    // The strip sits dead centre on the screen; the caption hangs below it rather than pushing it up.
-    <section className="relative flex h-[100svh] flex-col justify-center overflow-hidden">
+    // The stage: a screen plus the opening's scroll and a run per project, with the strip pinned to the screen while
+    // the page scrolls through it. The strip sits dead centre on the screen; the caption hangs below it rather than
+    // pushing it up.
+    <div
+      ref={stage}
+      className="relative"
+      style={{
+        height: reduceMotion || opened ? "100svh" : `calc(100svh + ${OPENING_SCROLL} * 100vh)`,
+      }}
+    >
+    {/* Where the page comes to rest during the opening: the very top, and the intro card in its place in the strip. */}
+    {!reduceMotion &&
+      !opened &&
+      [0, 1].map((k) => (
+        <div
+          key={k}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 h-px [scroll-snap-align:start]"
+          style={{ top: `calc(${OPENING_SCROLL * k} * 100vh)` }}
+        />
+      ))}
+    <section className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
       <h1 className="sr-only">{siteConfig.name}: selected work</h1>
+      {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
+          gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
+          a brightened blur of its picture. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        {set.map((tile, item) => {
+          const gradient = tile.project && gradientOf(tile.project);
+          return (
+            <div
+              key={item}
+              // Over the whole page and past its edges, so the blur thins out off screen rather than at the edges.
+              className="absolute -inset-[15%] opacity-0 transition-opacity ease-out will-change-[opacity] dark:mix-blend-screen"
+              style={{
+                // The pale gradients and pictures are saturated to show; the intro's colours are kept as they are.
+                filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1})`,
+                transitionDuration: `${GLOW_FADE_MS}ms`,
+                opacity:
+                  item === mod(index, set.length)
+                    ? GLOW_OPACITY[!tile.project ? "intro" : gradient ? "gradient" : "picture"]
+                    : 0,
+              }}
+            >
+              {!tile.project ? (
+                <div className="absolute inset-0" style={{ background: INTRO_GLOW }} />
+              ) : gradient ? (
+                <div
+                  className="absolute inset-0 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)]"
+                  style={gradient}
+                />
+              ) : (
+                <Image
+                  src={tile.src}
+                  alt=""
+                  fill
+                  sizes="600px"
+                  draggable={false}
+                  className="object-cover brightness-[1.35]"
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
       <div
         ref={viewport}
         role="region"
         aria-label="Projects - scroll, drag, or use the arrow keys"
-        className="relative w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
-        style={{ height: `calc(${CARD_HEIGHT} * 1.5)`, perspective: `${PERSPECTIVE}px` }}
+        // Once the strip scrolls on its own, a swipe in any direction on a phone is a drag of the strip.
+        className={`relative w-full cursor-grab select-none active:cursor-grabbing ${reduceMotion || opened ? "touch-none" : "touch-pan-y"}`}
+        // Curved, the cards out at the sides come forward and grow, so the strip leaves room above and below them.
+        style={{
+          height: CURVED ? `calc(${CARD_HEIGHT} * 1.5)` : CARD_HEIGHT,
+          perspective: `${PERSPECTIVE}px`,
+        }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
         {(["left", "right"] as const).map((side) => (
-          <EdgeBlur key={side} side={side} />
+          <FocusBlur key={side} side={side} />
         ))}
-        <div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
+        <div ref={stripRef} className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
           {tiles.map((tile, k) => {
             const { project } = tile;
             const soon = !!project?.comingSoon;
@@ -438,16 +616,29 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onFocus={(e) => {
                   // Tabbing to a card brings it to the middle (a mouse click goes straight to its case study).
                   if (!e.currentTarget.matches(":focus-visible")) return;
-                  let steps = mod(k - motion.current.goal, set.length);
+                  if (opening.current < 1) return scrollToStrip();
+                  let steps = mod(k - indexRef.current, set.length);
                   if (steps > set.length / 2) steps -= set.length;
-                  if (steps !== 0) snap(steps);
+                  if (steps !== 0) go(steps);
                 }}
                 data-cursor-label={!project ? "See work" : soon ? "Coming soon" : "View"}
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"}`}
-                style={{ height: CARD_HEIGHT, aspectRatio: `${tile.ratio}`, ...(project && gradientOf(project)) }}
+                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
+                style={{
+                  height: CARD_HEIGHT,
+                  aspectRatio: `${tile.ratio}`,
+                  ...(project && gradientOf(project)),
+                  // The intro card opens filling the screen, before the strip's first frame places it.
+                  ...(k === 0 && !reduceMotion && !opened
+                    ? {
+                        width: "100%",
+                        height: "100svh",
+                        transform: "translate3d(-50%, -50%, 0)",
+                      }
+                    : {}),
+                }}
               >
                 {project ? (
                   <div className="relative h-full w-full">
@@ -474,26 +665,39 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         </div>
       </div>
 
-      {current && (
-        <div
-          aria-live="polite"
-          className="absolute inset-x-0 flex flex-col items-center gap-2 px-6 text-center"
-          style={{ top: `calc(50% + ${CARD_HEIGHT} / 2 + 24px)` }}
-        >
-          <div className="flex items-baseline gap-3 text-sm text-text-muted">
-            <span className="font-mono tabular-nums">
-              {String(projectNumber).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
-            </span>
-            <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
-            <CompanyName project={current} />
-            <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
-            <span className="font-mono">{current.year}</span>
-          </div>
-          <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{current.title}</p>
-          <p className="max-w-xl text-base text-text-muted">{current.description}</p>
-        </div>
-      )}
+      {/* Every project's caption sits in the same spot under the cards and only the current one shows. It's part of
+          the card: clicking it opens the case study too (the card itself is the stop for the Tab key). */}
+      <div
+        aria-live="polite"
+        className="absolute inset-x-0 grid px-6 text-center"
+        style={{ top: `calc(50% + ${CARD_HEIGHT} / 2 + 24px)` }}
+      >
+        {projects.map((project, i) => (
+          <Link
+            key={project.slug}
+            href={project.comingSoon ? "" : `/work/${project.slug}`}
+            tabIndex={-1}
+            aria-disabled={project.comingSoon}
+            onClick={(e) => project.comingSoon && e.preventDefault()}
+            data-cursor-label={project.comingSoon ? "Coming soon" : "View"}
+            className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
+          >
+            <div className="flex items-baseline gap-3 text-sm text-text-muted">
+              <span className="font-mono tabular-nums">
+                {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+              </span>
+              <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
+              <CompanyName project={project} />
+              <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
+              <span className="font-mono">{project.year}</span>
+            </div>
+            <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{project.title}</p>
+            <p className="mx-auto max-w-xl text-base text-text-muted">{project.description}</p>
+          </Link>
+        ))}
+      </div>
     </section>
+    </div>
   );
 }
 
@@ -507,8 +711,23 @@ function IntroCard({ still }: { still: boolean }) {
       <GodRays still={still} className="absolute inset-0 h-full w-full" />
       {/* A light black wash over the rays, to calm them down behind the text. */}
       <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
-      <div className="relative flex h-full flex-col justify-center gap-3 px-6 sm:px-10">
-        <p className="text-balance text-xl sm:text-2xl">{siteConfig.bio.replace(/\.$/, "")}</p>
+      {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
+          to 1, set by the strip): opened, the headline is 41.6px, and the text sits where it does on the live site -
+          22-30px in on a phone or tablet, and in a wide centred column on a wider screen. A phone's card grows wider than the screen as it settles,
+          so its text is kept at least 22px inside the screen's edges. Percentages are of the card's width. */}
+      <div
+        className="relative flex h-full flex-col justify-center gap-3 [--full-pad:max(calc(14.7px_+_2.04%),calc((100%_-_100vw)/2_+_22px))] [--rest-pad:max(24px,calc((100%_-_100vw)/2_+_22px))] sm:[--rest-pad:max(40px,calc((100%_-_100vw)/2_+_22px))] min-[810px]:[--full-pad:calc(34.4px+9%)]"
+        style={{ paddingInline: "calc(var(--rest-pad) + (var(--full-pad) - var(--rest-pad)) * var(--grow, 0))" }}
+      >
+        <p
+          className="text-balance [--rest-fs:20px] [--rest-lh:1.4] sm:[--rest-fs:24px] sm:[--rest-lh:1.333]"
+          style={{
+            fontSize: "calc(var(--rest-fs) + (41.6px - var(--rest-fs)) * var(--grow, 0))",
+            lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
+          }}
+        >
+          {siteConfig.bio.replace(/\.$/, "")}
+        </p>
         <div className="flex flex-col text-base leading-7 text-white/70">
           <p className="flex items-center gap-x-[0.3em]">
             Prev. product design intern @
@@ -550,20 +769,37 @@ function CardVideo({ src }: { src: string }) {
   );
 }
 
-/** One side's blur over the strip. */
-function EdgeBlur({ side }: { side: "left" | "right" }) {
-  const fade = `linear-gradient(to ${side === "left" ? "right" : "left"}, black, transparent)`;
+/** One side's depth-of-field blur over the strip. */
+function FocusBlur({ side }: { side: "left" | "right" }) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-y-0 z-10 ${side === "left" ? "left-0" : "right-0"}`}
-      style={{
-        width: EDGE_BLUR_WIDTH,
-        backdropFilter: `blur(${EDGE_BLUR}px)`,
-        WebkitBackdropFilter: `blur(${EDGE_BLUR}px)`,
-        maskImage: fade,
-        WebkitMaskImage: fade,
-      }}
-    />
+      // Reaching a little past the cards' top and bottom, so their edges soften too rather than staying sharp.
+      className={`pointer-events-none absolute -inset-y-10 z-10 ${side === "left" ? "left-0" : "right-0"}`}
+      // Off while the intro card fills the screen, so its edges aren't blurred; it comes in as the strip does.
+      style={{ width: FOCUS_WIDTH, opacity: "var(--focus-opacity, 1)" }}
+    >
+      {FOCUS_BLURS.map((blur, k) => {
+        // Each layer fades in over its own stretch, then stays on out to the edge, where they all overlap.
+        const from = (k / FOCUS_BLURS.length) * 100;
+        const to = ((k + 1) / FOCUS_BLURS.length) * 100;
+        // ...and fades out at the top and bottom too, so it never ends in an edge across the glow behind.
+        const mask = `linear-gradient(to ${side}, transparent ${from}%, black ${to}%), linear-gradient(transparent, black 40px, black calc(100% - 40px), transparent)`;
+        return (
+          <div
+            key={blur}
+            className="absolute inset-0"
+            style={{
+              backdropFilter: `blur(${blur}px)`,
+              WebkitBackdropFilter: `blur(${blur}px)`,
+              maskImage: mask,
+              WebkitMaskImage: mask,
+              maskComposite: "intersect",
+              WebkitMaskComposite: "source-in",
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }
