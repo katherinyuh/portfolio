@@ -54,8 +54,9 @@ export function Footer() {
   const sidePadding = carousel ? "lg:px-12" : "lg:px-8";
 
   return (
-    // Hidden on the Carousel for now (the page is marked with its design); take the last class out to bring it back.
-    <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50 [:root[data-design=carousel]_&]:hidden">
+    // On the Carousel it shows only under About and the case studies (they mark the page with data-footer); its
+    // one-screen homepage has none.
+    <footer ref={root} className="fixed inset-x-0 bottom-0 z-0 h-screen overflow-hidden bg-red text-surface-50 [:root[data-design=carousel]:not([data-footer])_&]:hidden">
       {/* The orbs fill the whole footer, with the words over them */}
       <OrbDrop active={showing} />
 

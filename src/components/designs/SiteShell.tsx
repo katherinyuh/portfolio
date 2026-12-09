@@ -28,6 +28,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     };
   }, [design]);
 
+  // The orb footer shows under the Carousel's About and case study pages, but not its one-screen homepage.
+  useEffect(() => {
+    if (design !== "carousel" || pathname === "/") return;
+    const root = document.documentElement;
+    root.dataset.footer = "";
+    return () => {
+      delete root.dataset.footer;
+    };
+  }, [design, pathname]);
+
   if (design === "sidebar") {
     return (
       <ViewProvider>

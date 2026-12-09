@@ -62,7 +62,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
     // Everything (title, text and pictures) sits in one column of a fixed width, so the pictures line up with the
     // edges of the text.
     <div className="w-full px-4 py-10 md:px-16">
-      <div className="mx-auto w-full max-w-[53rem]">
+      <div className="mx-auto w-full max-w-[680px]">
       {/* Header */}
       <div
         className={project.liveUrl ? "mb-4 md:mb-6" : GAP_TEXT_MEDIA}
@@ -122,7 +122,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             src={project.hero}
             alt={project.title}
             fill
-            sizes="(min-width: 1024px) 848px, 100vw"
+            sizes="(min-width: 1024px) 680px, 100vw"
             {...zoom({ type: "image", src: project.hero!, alt: project.title })}
             className="object-contain cursor-zoom-in"
           />
