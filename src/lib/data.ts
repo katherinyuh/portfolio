@@ -188,11 +188,10 @@ export const projects: Project[] = [
           "Drag-and-drop rows to allow users to quickly customize the order of essential metrics, aligning with familiar spreadsheet mental models and offering a more flexible and personalized experience than alternatives like arrow controls or preset sorting.",
       },
       {
-        type: "imageFrame",
-        src: "/images/laminar/summary-hover.svg",
-        alt: "The Summary page with a hovered column header and a drag handle for reordering metrics",
-        width: 1280,
-        height: 832,
+        type: "video",
+        src: "/videos/laminar-metric-reorder.mp4",
+        alt: "Reordering the Summary page's metrics by dragging a column header to a new spot",
+        ratio: 2560 / 1664,
       },
       {
         type: "text",
