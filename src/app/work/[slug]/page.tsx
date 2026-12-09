@@ -213,62 +213,47 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             />
           </div>
         ) : (
-          // A section with a label or heading opens in two columns on wider screens, like a magazine spread: the
-          // label and heading on the left, the writing beside them on the right. Plain text, with neither, keeps to
-          // a comfortable reading width at the column's left edge.
-          <section
-            key={i}
-            className={
-              block.label || block.heading
-                ? `${gap} grid gap-3 md:grid-cols-2 md:gap-x-10`
-                : `${gap} max-w-prose`
-            }
-          >
-            {(block.label || block.heading) && (
-              <div>
-                {block.label && (
-                  <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
-                    {block.label}
-                  </p>
-                )}
-                {block.heading && (
-                  <h3
-                    className="text-xl font-medium leading-snug text-text-primary"
-                  >
-                    {block.heading}
-                  </h3>
-                )}
-              </div>
+          // Label, heading and writing stacked, the full width of the column, so the text lines up with the pictures.
+          <section key={i} className={gap}>
+            {block.label && (
+              <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
+                {block.label}
+              </p>
             )}
-            <div>
-              {(Array.isArray(block.content) ? block.content : block.content ? [block.content] : []).map((paragraph, j) => {
-                // A short line that is bold from start to end, with no full stop, is a sub-heading for the paragraph
-                // after it. (A bold sentence that ends in a full stop is just a bold paragraph.)
-                const subheading = (t: string) => /^\*\*[^*]+\*\*$/.test(t) && !/[.!?]\*\*$/.test(t);
-                const isSubheading = subheading(paragraph);
-                const heading = paragraph.slice(2, -2);
-                return isSubheading ? (
-                  <h4 key={j} className={`text-base font-medium text-text-primary ${j > 0 ? "mt-3" : ""}`}>
-                    {/\d/.test(heading) ? <CountUpNumber text={heading} /> : heading}
-                  </h4>
-                ) : (
-                  <p
-                    key={j}
-                    className={`text-base text-text-secondary ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
-                  >
-                    {paragraph.split("**").map((part, k) =>
-                      k % 2 === 1 ? (
-                        <strong key={k} className="font-semibold dark:text-text-primary">
-                          {/\d/.test(part) ? <CountUpNumber text={part} /> : part}
-                        </strong>
-                      ) : (
-                        part
-                      )
-                    )}
-                  </p>
-                );
-              })}
-            </div>
+            {block.heading && (
+              <h3
+                className={`text-xl font-medium leading-snug text-text-primary ${block.content ? "mb-3" : ""}`}
+              >
+                {block.heading}
+              </h3>
+            )}
+            {(Array.isArray(block.content) ? block.content : block.content ? [block.content] : []).map((paragraph, j) => {
+              // A short line that is bold from start to end, with no full stop, is a sub-heading for the paragraph
+              // after it. (A bold sentence that ends in a full stop is just a bold paragraph.)
+              const subheading = (t: string) => /^\*\*[^*]+\*\*$/.test(t) && !/[.!?]\*\*$/.test(t);
+              const isSubheading = subheading(paragraph);
+              const heading = paragraph.slice(2, -2);
+              return isSubheading ? (
+                <h4 key={j} className={`text-base font-medium text-text-primary ${j > 0 ? "mt-3" : ""}`}>
+                  {/\d/.test(heading) ? <CountUpNumber text={heading} /> : heading}
+                </h4>
+              ) : (
+                <p
+                  key={j}
+                  className={`text-base text-text-secondary ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
+                >
+                  {paragraph.split("**").map((part, k) =>
+                    k % 2 === 1 ? (
+                      <strong key={k} className="font-semibold dark:text-text-primary">
+                        {/\d/.test(part) ? <CountUpNumber text={part} /> : part}
+                      </strong>
+                    ) : (
+                      part
+                    )
+                  )}
+                </p>
+              );
+            })}
           </section>
         );
       })}
