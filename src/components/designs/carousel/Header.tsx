@@ -150,6 +150,13 @@ export function Footer() {
         design === "carousel" ? "p-[15px] min-[810px]:p-[30px]" : "px-6 py-6 lg:px-12 lg:py-8"
       }`}
     >
+      {/* While the intro card fills the screen, a note at the bottom centre says there's work further down; it fades
+          once you start scrolling (the carousel marks the page while the card covers it). */}
+      <span
+        className="pointer-events-none fixed inset-x-0 bottom-[48px] text-center text-white/70 opacity-0 transition-opacity duration-300 min-[810px]:bottom-[30px] [:root[data-carousel-over]_&]:opacity-100"
+      >
+        Scroll to view work ↓
+      </span>
       {lastUpdated && <span className="tabular-nums">Last updated: {lastUpdated}</span>}
     </footer>
   );
