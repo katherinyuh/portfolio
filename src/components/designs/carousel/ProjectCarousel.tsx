@@ -653,7 +653,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                     />
                     {/* Card `k` is the copy that's in the middle when the strip is on card `playing`. */}
                     {playing !== null && k === mod(playing, tiles.length) && videoOf(project) && (
-                      <CardVideo src={videoOf(project)!} />
+                      <CardVideo src={videoOf(project)!} padded={!tile.cover} />
                     )}
                   </div>
                 ) : (
@@ -761,12 +761,14 @@ function IntroCard({ still }: { still: boolean }) {
 }
 
 /** A card's recording: silent, looping, laid over its still picture and faded in once it can play. It sits on the
- * card's gradient, so where its shape differs from the still's, the still doesn't show around its edges. */
-function CardVideo({ src }: { src: string }) {
+ * card's gradient, so where its shape differs from the still's, the still doesn't show around its edges. On a card with
+ * padding round its picture it reaches out over the padding too, so its gradient lines up with the card's own rather than
+ * starting again a little way in (which showed as a line). */
+function CardVideo({ src, padded }: { src: string; padded: boolean }) {
   const [ready, setReady] = useState(false);
   return (
     <span
-      className={`pointer-events-none absolute inset-0 bg-slate-100 bg-[image:var(--card-gradient)] transition-opacity duration-300 dark:bg-[image:var(--card-gradient-dark)] ${
+      className={`pointer-events-none absolute ${padded ? "-inset-6 p-6" : "inset-0"} bg-slate-100 bg-[image:var(--card-gradient)] transition-opacity duration-300 dark:bg-[image:var(--card-gradient-dark)] ${
         ready ? "opacity-100" : "opacity-0"
       }`}
     >
