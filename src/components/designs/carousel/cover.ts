@@ -41,8 +41,8 @@ const GRADIENTS: Record<string, { light: string; dark: string }> = {
     dark: "linear-gradient(135deg, #12301F 0%, #12253A 100%)",
   },
   "benevolent-bandwidth": {
-    light: "linear-gradient(135deg, #D5F2E8 0%, #F5F3EE 100%)", // Benevolent Bandwidth's mint
-    dark: "linear-gradient(135deg, #133029 0%, #22221F 100%)",
+    light: "linear-gradient(135deg, #F5F3EE 0%, #D5F2E8 100%)", // warm cream into Benevolent Bandwidth's mint
+    dark: "linear-gradient(135deg, #22221F 0%, #133029 100%)",
   },
 };
 
