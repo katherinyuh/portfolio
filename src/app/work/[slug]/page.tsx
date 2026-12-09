@@ -132,6 +132,26 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         )}
       </div>
 
+      {/* Timeline, role and team, side by side under the mockup (stacked on phones). */}
+      <dl className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${GAP_TEXT_MEDIA}`}>
+        {[
+          { label: "Timeline", lines: project.timeline ? [project.timeline] : [] },
+          { label: "Role", lines: ["Product Designer"] },
+          { label: "Team", lines: project.team ?? [] },
+        ]
+          .filter((item) => item.lines.length > 0)
+          .map((item) => (
+            <div key={item.label}>
+              <dt className="mb-2 text-xs font-sans uppercase tracking-wider text-text-muted">{item.label}</dt>
+              {item.lines.map((line) => (
+                <dd key={line} className="text-base leading-7 text-text-primary">
+                  {line}
+                </dd>
+              ))}
+            </div>
+          ))}
+      </dl>
+
       {/* Case study sections */}
       {(project.caseStudy ?? fallbackCaseStudy).map((block, i, blocks) => {
         const gap = gapAfter(block, blocks[i + 1]);
