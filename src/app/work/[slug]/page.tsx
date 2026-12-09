@@ -3,6 +3,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { coverOf, gradientOf, videoOf } from "@/components/designs/carousel/cover";
 import { projects, type CaseStudyBlock } from "@/lib/data";
 import BeforeAfterSwitcher from "@/components/ui/BeforeAfterSwitcher";
 import PhotoGallery from "@/components/ui/PhotoGallery";
@@ -58,11 +59,14 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
   const zoom = useZoomable();
 
   if (!project) notFound();
+  // The hero shows what the project's card on the homepage shows.
+  const cover = coverOf(project);
+  const video = videoOf(project);
 
   return (
     // Everything (title, text and pictures) sits in one column of a fixed width, so the pictures line up with the
-    // edges of the text. The hero mockup alone breaks out of it to the full width of the screen (the wrapper clips
-    // the sliver a scrollbar would otherwise push past the edge).
+    // edges of the text. The hero mockup alone breaks out of it (the wrapper clips the sliver a scrollbar would
+    // otherwise push past the edge).
     <div className="w-full overflow-x-clip px-4 py-10 md:px-16">
       <div className="mx-auto w-full max-w-[680px]">
       {/* Back to the projects on the homepage */}
@@ -98,51 +102,37 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         </div>
       )}
 
-      {/* Hero image (placeholder until the project has one), wider than the column: on bigger screens it stops 136px
-          from each edge, clear of the name and the nav in the pinned header (never narrower than the column); on
-          phones it runs the full width of the screen. */}
+      {/* Hero: the same picture and looping recording as the project's card on the homepage, on the card's gradient.
+          Wider than the column: on bigger screens it stops 136px from each edge, clear of the name and the nav in the
+          pinned header (never narrower than the column); on phones it runs the full width of the screen. */}
       <div
-        className={
-          project.hero
-            ? `relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-surface-200`
-            : `relative [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] aspect-video bg-surface-200 ${GAP_TEXT_MEDIA} flex items-center justify-center overflow-hidden`
-        }
-        style={
-          project.hero
-            ? { aspectRatio: project.heroRatio ?? project.thumbnailRatio ?? 16 / 9 }
-            : undefined
-        }
+        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "p-[4%]"}`}
+        style={gradientOf(project)}
       >
-        {project.heroVideo ? (
-          <video
-            src={project.heroVideo.src}
-            autoPlay
-            loop
-            muted
-            playsInline
-            {...zoom({ type: "video", src: project.heroVideo!.src, alt: project.title })}
-            className="absolute block cursor-zoom-in"
-            style={{
-              left: `${project.heroVideo.box.x}%`,
-              top: `${project.heroVideo.box.y}%`,
-              width: `${project.heroVideo.box.w}%`,
-              height: `${project.heroVideo.box.h}%`,
-            }}
-          />
-        ) : project.hero ? (
-          <div className="absolute" style={{ inset: `${project.heroInset ?? 0}%` }}>
+        <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
+          {video ? (
+            <video
+              src={video}
+              poster={cover.src}
+              autoPlay
+              loop
+              muted
+              playsInline
+              {...zoom({ type: "video", src: video, alt: project.title })}
+              className="absolute inset-0 block h-full w-full cursor-zoom-in object-contain"
+            />
+          ) : (
             <Image
-              src={project.hero}
-              alt={project.title}
+              src={cover.src}
+              alt={cover.alt ?? project.title}
               fill
               sizes="100vw"
-              {...zoom({ type: "image", src: project.hero!, alt: project.title })}
-              className="object-contain cursor-zoom-in"
+              {...zoom({ type: "image", src: cover.src, alt: cover.alt ?? project.title })}
+              className={`cursor-zoom-in ${cover.cover ? "object-cover" : "object-contain"}`}
+              style={cover.cover ? { objectPosition: cover.position } : undefined}
             />
-          </div>
-        ) : (
-          <p className="text-xs text-text-muted">Add your hero image here</p>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Timeline, role and team, side by side under the mockup (stacked on phones). */}
