@@ -715,14 +715,27 @@ function IntroCard({ still }: { still: boolean }) {
         className="relative flex h-full flex-col justify-center gap-3 [--full-pad:max(calc(14.7px_+_2.04%),calc((100%_-_100vw)/2_+_22px))] [--rest-pad:max(24px,calc((100%_-_100vw)/2_+_22px))] sm:[--rest-pad:max(40px,calc((100%_-_100vw)/2_+_22px))] min-[810px]:[--full-pad:calc(34.4px+9%)]"
         style={{ paddingInline: "calc(var(--rest-pad) + (var(--full-pad) - var(--rest-pad)) * var(--grow, 0))" }}
       >
+        {/* On wide screens (1180px and up) it breaks after "knowledge," so "and an endless love for 🍚" starts the
+            second line, as on the live site's hero. The opened size there scales with the window (32px up to 41.6px)
+            so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
+            it stays 41.6px and wraps evenly. */}
         <p
-          className="text-balance [--rest-fs:20px] [--rest-lh:1.4] sm:[--rest-fs:24px] sm:[--rest-lh:1.333]"
+          className="text-balance [--full-fs:41.6px] [--rest-fs:20px] [--rest-lh:1.4] sm:[--rest-fs:24px] sm:[--rest-lh:1.333] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
-            fontSize: "calc(var(--rest-fs) + (41.6px - var(--rest-fs)) * var(--grow, 0))",
+            fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
           }}
         >
-          {siteConfig.bio.replace(/\.$/, "")}
+          {(() => {
+            const [lead, rest] = siteConfig.bio.replace(/\.$/, "").split(/, (?=and )/);
+            return rest ? (
+              <>
+                {lead},<br className="hidden min-[1180px]:inline" /> {rest}
+              </>
+            ) : (
+              lead
+            );
+          })()}
         </p>
         <div className="flex flex-col text-base leading-7 text-white/70">
           <p className="flex items-center gap-x-[0.3em]">
