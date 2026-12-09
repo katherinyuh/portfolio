@@ -28,7 +28,7 @@ export const coverOf = (project: Project): Picture => COVERS[project.slug] ?? ga
 // A fine film grain to lay over a gradient: a tile of noise as see-through specks, light ones for light mode and dark
 // ones for dark mode.
 const grain = (rgb: string) =>
-  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} 0 0 0 -1.1 .52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} 0 0 0 -1.1 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 const GRAIN_LIGHT = grain("111");
 const GRAIN_DARK = grain("000");
 
@@ -40,16 +40,16 @@ const GRADIENTS: Record<string, { light: string; dark: string }> = {
     dark: "linear-gradient(135deg, #14244A 0%, #1B1E2B 100%)",
   },
   clubly: {
-    // A grainy blur in Clubly's periwinkle and peach: pale at the top, an orange band across the middle, and deep
+    // A grainy blur in Clubly's periwinkle and peach: pale at the top, a soft orange band across the middle, and
     // periwinkle pooling in the bottom-left corner
     light: [
       GRAIN_LIGHT,
-      "radial-gradient(60% 55% at 88% 8%, #FBEDE2 0%, rgb(251 237 226 / 0) 100%)",
-      "radial-gradient(45% 38% at 96% 92%, #F9DCC4 0%, rgb(249 220 196 / 0) 100%)",
-      "radial-gradient(55% 22% at 18% 34%, #D7D2F4 0%, rgb(215 210 244 / 0) 100%)",
-      "radial-gradient(90% 26% at 35% 55%, #EFA676 0%, rgb(239 166 118 / 0) 100%)",
-      "radial-gradient(65% 55% at 10% 100%, #3F318F 0%, rgb(63 49 143 / 0) 100%)",
-      "linear-gradient(165deg, #E7E2F6 0%, #CFC7EF 30%, #E9B48C 52%, #8F80D2 74%, #5C4DB3 100%)",
+      "radial-gradient(70% 65% at 88% 8%, #FDF3EB 0%, rgb(253 243 235 / 0) 100%)",
+      "radial-gradient(55% 50% at 96% 92%, #FBE6D4 0%, rgb(251 230 212 / 0) 100%)",
+      "radial-gradient(65% 35% at 18% 34%, #E3DFF8 0%, rgb(227 223 248 / 0) 100%)",
+      "radial-gradient(100% 40% at 35% 55%, #F7CDAB 0%, rgb(247 205 171 / 0) 100%)",
+      "radial-gradient(80% 70% at 10% 100%, #9488DA 0%, rgb(148 136 218 / 0) 100%)",
+      "linear-gradient(165deg, #EEEAF9 0%, #DDD7F4 30%, #F4D4BB 52%, #C6BDEE 76%, #ABA0E2 100%)",
     ].join(", "),
     dark: [
       GRAIN_DARK,
