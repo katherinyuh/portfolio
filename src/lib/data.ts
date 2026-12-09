@@ -34,7 +34,8 @@ export type CaseStudyBlock =
   /** `content` paragraphs may use **double asterisks** for bold. A line that is bold from start to end with no full stop (e.g. "**Collaboration**") becomes a small sub-heading for the paragraph after it. */
   | { type: "text"; label?: string; heading?: string; content?: string | string[] }
   | { type: "image"; caption: string }
-  /** `width: "prose"` narrows it to the same width as the text column, instead of the page's full width.
+  /** `width`: no longer changes anything. Every picture and video now sits in the case study's one column, the same
+      width as the text; kept so existing entries still type-check.
       `tightY`: 24px of padding above and below the media at every width, instead of growing on sm screens and up.
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }

@@ -2,7 +2,6 @@
 
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { projects, type CaseStudyBlock } from "@/lib/data";
 import BeforeAfterSwitcher from "@/components/ui/BeforeAfterSwitcher";
 import PhotoGallery from "@/components/ui/PhotoGallery";
@@ -60,25 +59,22 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
   if (!project) notFound();
 
   return (
+    // Everything (title, text and pictures) sits in one column of a fixed width, so the pictures line up with the
+    // edges of the text.
     <div className="w-full px-4 py-10 md:px-16">
+      <div className="mx-auto w-full max-w-[53rem]">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
+      <div
         className={project.liveUrl ? "mb-4 md:mb-6" : GAP_TEXT_MEDIA}
       >
         <h1 className="text-2xl font-serif font-medium text-text-primary leading-snug">
           {project.title}
         </h1>
-      </motion.div>
+      </div>
 
       {/* Live site link */}
       {project.liveUrl && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.05 }}
+        <div
           className={GAP_TEXT_MEDIA}
         >
           <a
@@ -89,14 +85,11 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           >
             View our live website
           </a>
-        </motion.div>
+        </div>
       )}
 
       {/* Hero image (placeholder until the project has one) */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
+      <div
         className={
           project.hero
             ? `relative ${GAP_TEXT_MEDIA} w-full bg-surface-200`
@@ -129,34 +122,28 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             src={project.hero}
             alt={project.title}
             fill
-            sizes="(min-width: 1024px) 70vw, 100vw"
+            sizes="(min-width: 1024px) 848px, 100vw"
             {...zoom({ type: "image", src: project.hero!, alt: project.title })}
             className="object-contain cursor-zoom-in"
           />
         ) : (
           <p className="text-xs text-text-muted">Add your hero image here</p>
         )}
-      </motion.div>
+      </div>
 
       {/* Case study sections */}
       {(project.caseStudy ?? fallbackCaseStudy).map((block, i, blocks) => {
         const gap = gapAfter(block, blocks[i + 1]);
         return block.type === "image" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
             className={`w-full aspect-video bg-surface-200 ${gap} flex items-center justify-center`}
           >
             <p className="text-xs text-text-muted">{block.caption}</p>
-          </motion.div>
+          </div>
         ) : block.type === "mentalModels" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
             className={`${gap} w-full`}
           >
             <MentalModels
@@ -164,72 +151,52 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               videoRatio={block.videoRatio}
               references={block.references}
             />
-          </motion.div>
+          </div>
         ) : block.type === "photoGallery" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={`mx-auto ${gap} w-full max-w-prose`}
+            className={`${gap} w-full`}
           >
             <PhotoGallery items={block.items} />
-          </motion.div>
+          </div>
         ) : block.type === "closing" ? (
-          // The column width is set on a wrapper: max-w-prose is measured in characters, so on the big
-          // text itself it would come out wider than the page.
-          <div key={i} className={`mx-auto ${gap} w-full max-w-prose`}>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
+          <div key={i} className={`${gap} w-full`}>
+            <p
               className="text-2xl font-serif font-medium leading-snug text-text-primary"
             >
               {block.text}
-            </motion.p>
+            </p>
           </div>
         ) : block.type === "imageFrame" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={`mx-auto ${gap} w-full max-w-prose`}
+            className={`${gap} w-full`}
           >
             <ImageFrame src={block.src} alt={block.alt} width={block.width} height={block.height} padding={block.padding} />
-          </motion.div>
+          </div>
         ) : block.type === "cards" ? (
           // The cards animate themselves when scrolled into view, so this wrapper stays still.
-          <div key={i} className={`mx-auto ${gap} w-full max-w-prose`}>
+          <div key={i} className={`${gap} w-full`}>
             <CardRow items={block.items} />
           </div>
         ) : block.type === "video" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={block.width === "prose" ? `mx-auto ${gap} w-full max-w-prose` : `${gap} w-full`}
+            className={`${gap} w-full`}
           >
             <VideoFrame src={block.src} alt={block.alt} ratio={block.ratio} tightY={block.tightY} />
-          </motion.div>
+          </div>
         ) : block.type === "mediaRow" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={block.width === "prose" ? `mx-auto ${gap} w-full max-w-prose` : `${gap} w-full`}
+            className={`${gap} w-full`}
           >
             <MediaRow items={block.items} stacked={block.stacked} tightY={block.tightY} />
-          </motion.div>
+          </div>
         ) : block.type === "beforeAfter" ? (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={`mx-auto ${gap} max-w-prose w-full`}
+            className={`${gap} w-full`}
           >
             <BeforeAfterSwitcher
               beforeImage={block.beforeImage}
@@ -244,59 +211,68 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               beforeNotesPosition={block.beforeNotesPosition}
               afterRatio={block.afterRatio}
             />
-          </motion.div>
+          </div>
         ) : (
-          <motion.section
+          // A section with a label or heading opens in two columns on wider screens, like a magazine spread: the
+          // label and heading on the left, the writing beside them on the right. Plain text, with neither, keeps to
+          // a comfortable reading width at the column's left edge.
+          <section
             key={i}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
-            className={`mx-auto max-w-prose ${gap}`}
+            className={
+              block.label || block.heading
+                ? `${gap} grid gap-3 md:grid-cols-2 md:gap-x-10`
+                : `${gap} max-w-prose`
+            }
           >
-            {block.label && (
-              <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
-                {block.label}
-              </p>
+            {(block.label || block.heading) && (
+              <div>
+                {block.label && (
+                  <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
+                    {block.label}
+                  </p>
+                )}
+                {block.heading && (
+                  <h3
+                    className="text-xl font-medium leading-snug text-text-primary"
+                  >
+                    {block.heading}
+                  </h3>
+                )}
+              </div>
             )}
-            {block.heading && (
-              <h3
-                className={`text-xl font-medium leading-snug text-text-primary ${
-                  block.content ? "mb-3" : ""
-                }`}
-              >
-                {block.heading}
-              </h3>
-            )}
-            {(Array.isArray(block.content) ? block.content : block.content ? [block.content] : []).map((paragraph, j) => {
-              // A short line that is bold from start to end, with no full stop, is a sub-heading for the paragraph
-              // after it. (A bold sentence that ends in a full stop is just a bold paragraph.)
-              const subheading = (t: string) => /^\*\*[^*]+\*\*$/.test(t) && !/[.!?]\*\*$/.test(t);
-              const isSubheading = subheading(paragraph);
-              const heading = paragraph.slice(2, -2);
-              return isSubheading ? (
-                <h4 key={j} className={`text-base font-medium text-text-primary ${j > 0 ? "mt-3" : ""}`}>
-                  {/\d/.test(heading) ? <CountUpNumber text={heading} /> : heading}
-                </h4>
-              ) : (
-                <p
-                  key={j}
-                  className={`text-base text-text-secondary ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
-                >
-                  {paragraph.split("**").map((part, k) =>
-                    k % 2 === 1 ? (
-                      <strong key={k} className="font-semibold dark:text-text-primary">
-                        {/\d/.test(part) ? <CountUpNumber text={part} /> : part}
-                      </strong>
-                    ) : (
-                      part
-                    )
-                  )}
-                </p>
-              );
-            })}
-          </motion.section>
+            <div>
+              {(Array.isArray(block.content) ? block.content : block.content ? [block.content] : []).map((paragraph, j) => {
+                // A short line that is bold from start to end, with no full stop, is a sub-heading for the paragraph
+                // after it. (A bold sentence that ends in a full stop is just a bold paragraph.)
+                const subheading = (t: string) => /^\*\*[^*]+\*\*$/.test(t) && !/[.!?]\*\*$/.test(t);
+                const isSubheading = subheading(paragraph);
+                const heading = paragraph.slice(2, -2);
+                return isSubheading ? (
+                  <h4 key={j} className={`text-base font-medium text-text-primary ${j > 0 ? "mt-3" : ""}`}>
+                    {/\d/.test(heading) ? <CountUpNumber text={heading} /> : heading}
+                  </h4>
+                ) : (
+                  <p
+                    key={j}
+                    className={`text-base text-text-secondary ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
+                  >
+                    {paragraph.split("**").map((part, k) =>
+                      k % 2 === 1 ? (
+                        <strong key={k} className="font-semibold dark:text-text-primary">
+                          {/\d/.test(part) ? <CountUpNumber text={part} /> : part}
+                        </strong>
+                      ) : (
+                        part
+                      )
+                    )}
+                  </p>
+                );
+              })}
+            </div>
+          </section>
         );
       })}
+      </div>
     </div>
   );
 }
