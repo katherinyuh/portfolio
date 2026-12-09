@@ -90,6 +90,9 @@ export type Project = {
       when not set. `team` is one line per entry. */
   timeline?: string;
   team?: string[];
+  /** Space around the hero image inside its frame, as % of the frame, so the frame's background shows around a
+      mockup that would otherwise fill it. */
+  heroInset?: number;
   /** Shown under the title on the case study page. Defaults to the site role. */
   role?: string;
   /** No case study yet: the canvas card shows "Coming soon" instead of the link, and the card does not open. */
@@ -151,7 +154,9 @@ export const projects: Project[] = [
     featured: true,
     role: "Product Design Intern",
     slug: "route-optimization",
+    heroInset: 6,
     timeline: "Summer 2025",
+    team: ["1 developer"],
     caseStudy: [
       {
         type: "text",
@@ -293,7 +298,7 @@ export const projects: Project[] = [
     heroRatio: 1708 / 840,
     slug: "clubly",
     timeline: "January 2025 – Present",
-    team: ["5 engineers", "2 product managers", "1 product marketer"],
+    team: ["1 product manager", "2 marketers", "3 developers"],
     liveUrl: "https://clubly.org/events",
     caseStudy: [
       {
@@ -473,7 +478,7 @@ export const projects: Project[] = [
     featured: true,
     slug: "ibm",
     timeline: "Summer 2026 (7 weeks)",
-    team: ["Hetal, design mentor", "Saile & Subhayu, engineers", "Luis, product manager"],
+    team: ["1 mentor", "1 product manager", "2 developers"],
     caseStudy: [
       {
         type: "text",
