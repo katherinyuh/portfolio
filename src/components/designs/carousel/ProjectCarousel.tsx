@@ -672,7 +672,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         className="absolute inset-x-0 grid px-6 text-center"
         style={{ top: `calc(50% + ${CARD_HEIGHT} / 2 + 24px)` }}
       >
-        {projects.map((project, i) => (
+        {projects.map((project) => (
           <Link
             key={project.slug}
             href={project.comingSoon ? "" : `/work/${project.slug}`}
@@ -683,10 +683,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
           >
             <div className="flex items-baseline gap-3 text-sm text-text-muted">
-              <span className="font-mono tabular-nums">
-                {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
-              </span>
-              <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
               <CompanyName project={project} />
               <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
               <span className="font-mono">{project.year}</span>
