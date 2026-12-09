@@ -60,8 +60,9 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
 
   return (
     // Everything (title, text and pictures) sits in one column of a fixed width, so the pictures line up with the
-    // edges of the text.
-    <div className="w-full px-4 py-10 md:px-16">
+    // edges of the text. The hero mockup alone breaks out of it to the full width of the screen (the wrapper clips
+    // the sliver a scrollbar would otherwise push past the edge).
+    <div className="w-full overflow-x-clip px-4 py-10 md:px-16">
       <div className="mx-auto w-full max-w-[680px]">
       {/* Header */}
       <div
@@ -88,12 +89,12 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         </div>
       )}
 
-      {/* Hero image (placeholder until the project has one) */}
+      {/* Hero image (placeholder until the project has one), as wide as the screen */}
       <div
         className={
           project.hero
-            ? `relative ${GAP_TEXT_MEDIA} w-full bg-surface-200`
-            : `relative w-full aspect-video bg-surface-200 ${GAP_TEXT_MEDIA} flex items-center justify-center overflow-hidden`
+            ? `relative ${GAP_TEXT_MEDIA} mx-[calc(50%-50vw)] w-screen bg-surface-200`
+            : `relative mx-[calc(50%-50vw)] w-screen aspect-video bg-surface-200 ${GAP_TEXT_MEDIA} flex items-center justify-center overflow-hidden`
         }
         style={
           project.hero
@@ -122,7 +123,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             src={project.hero}
             alt={project.title}
             fill
-            sizes="(min-width: 1024px) 680px, 100vw"
+            sizes="100vw"
             {...zoom({ type: "image", src: project.hero!, alt: project.title })}
             className="object-contain cursor-zoom-in"
           />
