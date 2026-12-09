@@ -25,6 +25,13 @@ export const inOrder = (projects: Project[]) => [...projects].sort((a, b) => ran
 /** The picture a project's card shows in the Carousel and Wheel layouts. */
 export const coverOf = (project: Project): Picture => COVERS[project.slug] ?? galleryOf(project)[0];
 
+// A fine film grain to lay over a gradient: a tile of noise as see-through specks, light ones for light mode and dark
+// ones for dark mode.
+const grain = (rgb: string) =>
+  `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} 0 0 0 -1.1 .52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const GRAIN_LIGHT = grain("111");
+const GRAIN_DARK = grain("000");
+
 // A soft gradient behind each project's card in the Carousel, drawn from the project's own colours, with a deeper
 // version for dark mode.
 const GRADIENTS: Record<string, { light: string; dark: string }> = {
@@ -33,17 +40,23 @@ const GRADIENTS: Record<string, { light: string; dark: string }> = {
     dark: "linear-gradient(135deg, #14244A 0%, #1B1E2B 100%)",
   },
   clubly: {
-    // Clubly's periwinkle and peach as soft, hazy spots: periwinkle at the top, washing into glowing peach clouds
+    // A grainy blur in Clubly's periwinkle and peach: pale at the top, an orange band across the middle, and deep
+    // periwinkle pooling in the bottom-left corner
     light: [
-      "radial-gradient(55% 34% at 86% 54%, #FFF6EC 0%, rgb(255 246 236 / 0) 100%)",
-      "radial-gradient(60% 30% at 12% 74%, #FBD9B4 0%, rgb(251 217 180 / 0) 100%)",
-      "radial-gradient(45% 30% at 58% 4%, #C9C8F2 0%, rgb(201 200 242 / 0) 100%)",
-      "linear-gradient(180deg, #A9A7E6 0%, #CDCCF2 40%, #FBEBDC 66%, #F7D3AE 86%, #EDB383 100%)",
+      GRAIN_LIGHT,
+      "radial-gradient(60% 55% at 88% 8%, #FBEDE2 0%, rgb(251 237 226 / 0) 100%)",
+      "radial-gradient(45% 38% at 96% 92%, #F9DCC4 0%, rgb(249 220 196 / 0) 100%)",
+      "radial-gradient(55% 22% at 18% 34%, #D7D2F4 0%, rgb(215 210 244 / 0) 100%)",
+      "radial-gradient(90% 26% at 35% 55%, #EFA676 0%, rgb(239 166 118 / 0) 100%)",
+      "radial-gradient(65% 55% at 10% 100%, #3F318F 0%, rgb(63 49 143 / 0) 100%)",
+      "linear-gradient(165deg, #E7E2F6 0%, #CFC7EF 30%, #E9B48C 52%, #8F80D2 74%, #5C4DB3 100%)",
     ].join(", "),
     dark: [
-      "radial-gradient(55% 34% at 86% 54%, #4A3626 0%, rgb(74 54 38 / 0) 100%)",
-      "radial-gradient(60% 30% at 12% 74%, #3F2E22 0%, rgb(63 46 34 / 0) 100%)",
-      "linear-gradient(180deg, #23223F 0%, #302E52 42%, #3A2C2A 70%, #2A1F17 100%)",
+      GRAIN_DARK,
+      "radial-gradient(60% 55% at 88% 8%, #3A2E4E 0%, rgb(58 46 78 / 0) 100%)",
+      "radial-gradient(90% 26% at 35% 55%, #6A3E24 0%, rgb(106 62 36 / 0) 100%)",
+      "radial-gradient(65% 55% at 10% 100%, #140F33 0%, rgb(20 15 51 / 0) 100%)",
+      "linear-gradient(165deg, #2A2540 0%, #2C2550 35%, #4A3020 55%, #251E4A 78%, #15112E 100%)",
     ].join(", "),
   },
   "route-optimization": {
