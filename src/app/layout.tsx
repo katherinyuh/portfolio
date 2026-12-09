@@ -10,11 +10,28 @@ import { Footer } from "@/components/layout/Footer";
 import { siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: `${siteConfig.name} — ${siteConfig.role}`,
     template: `%s — ${siteConfig.name}`,
   },
-  description: siteConfig.bio,
+  description: siteConfig.description,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  alternates: { canonical: "/" },
+  // The link preview picture comes from app/opengraph-image.tsx; Next adds it to every page.
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "en_US",
+    url: "/",
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.role}`,
+    description: siteConfig.description,
+  },
 };
 
 // Lets the browser match its own UI (scrollbars, mobile address bar) to the visitor's theme.

@@ -101,6 +101,10 @@ export const siteConfig = {
   location: "San Francisco Bay Area",
   bio: "Product designer with B2B experience, technical knowledge, and an endless love for 🍚.",
   email: "katherinyuh@ucdavis.edu",
+  url: "https://katliu.design",
+  /** What search results and link previews say about the site: the bio's facts, without the emoji. */
+  description:
+    "Katherine Liu is a product designer with B2B experience and technical knowledge, studying Cognitive Science at UC Davis. Previously a product design intern on IBM's Z DevOps team.",
 };
 
 // Where /resume sends visitors (the page is there so the visit is counted in analytics).
