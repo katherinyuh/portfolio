@@ -127,6 +127,21 @@
   ::-webkit-scrollbar-thumb:hover { @apply bg-surface-400; }
 
   ::selection { @apply bg-red-muted text-red; }
+
+  /* Whatever has keyboard focus gets a clear red ring. Only for the keyboard (:focus-visible), so mouse clicks
+     don't leave one behind. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--red));
+    outline-offset: 3px;
+  }
+  /* On pages under the pinned header, tabbing down stops short of it, so what's focused is never hidden behind it. */
+  html:has(main#main.pt-28) {
+    scroll-padding-top: 8rem;
+  }
+  /* The enlarged-image view sits on a dark wash, so its ring is white there. */
+  [role="dialog"] :focus-visible {
+    outline-color: white;
+  }
 }
 
 @layer components {
