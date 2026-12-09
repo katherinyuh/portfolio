@@ -104,9 +104,10 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
 
       {/* Hero: the same picture and looping recording as the project's card on the homepage, on the card's gradient.
           Wider than the column: on bigger screens it stops 136px from each edge, clear of the name and the nav in the
-          pinned header (never narrower than the column); on phones it runs the full width of the screen. */}
+          pinned header (never narrower than the column); on phones it runs the full width of the screen. Inside, the
+          picture has 80px either side (24px on phones). */}
       <div
-        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "p-[4%]"}`}
+        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "px-6 py-[4%] min-[810px]:px-20"}`}
         style={gradientOf(project)}
       >
         <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
