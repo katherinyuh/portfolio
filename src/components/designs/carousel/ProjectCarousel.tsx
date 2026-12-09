@@ -683,6 +683,12 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
           >
             <div className="flex items-baseline gap-3 text-sm text-text-muted">
+              {project.comingSoon && (
+                <>
+                  <span>Coming soon</span>
+                  <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
+                </>
+              )}
               <CompanyName project={project} />
               <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
               <span className="font-mono">{project.year}</span>

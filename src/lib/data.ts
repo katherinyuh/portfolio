@@ -147,7 +147,7 @@ export const projects: Project[] = [
     featured: true,
     role: "Product Design Intern",
     slug: "route-optimization",
-    timeline: "Summer 2025",
+    timeline: "June – September 2025",
     team: ["1 developer"],
     caseStudy: [
       {
@@ -469,7 +469,7 @@ export const projects: Project[] = [
     heroRatio: 2000 / 983,
     featured: true,
     slug: "ibm",
-    timeline: "Summer 2026 (7 weeks)",
+    timeline: "June – September 2026",
     team: ["1 mentor", "1 product manager", "2 developers"],
     caseStudy: [
       {
