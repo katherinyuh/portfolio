@@ -27,13 +27,18 @@ export function Header() {
   // card fills the screen behind it (the carousel marks the page), it goes light to read on the dark rays.
   const over = "[:root[data-carousel-over]_&]:!text-white";
 
+  // On the Carousel's other pages (case studies, About) it stays pinned as the page scrolls, over a soft blur of
+  // whatever passes beneath, built like the homepage strip's edges.
+  const pinned = carousel && !clear;
+
   return (
-    <header className={`${carousel && !clear ? "absolute" : "fixed"} ${carousel ? "" : "lg:grid-cols-[1fr_1.4fr_1.2fr_1fr]"} ${clear ? "" : "bg-slate-50"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 pb-3 text-sm text-text-muted ${
+    <header className={`fixed ${carousel ? "" : "lg:grid-cols-[1fr_1.4fr_1.2fr_1fr] bg-slate-50"} inset-x-0 top-0 z-40 grid grid-cols-2 gap-6 pb-3 text-sm text-text-muted ${
         // The Carousel's spacing matches the live site's: 15px from the edges on phones and tablets, 30px from 810px.
         carousel
           ? "px-[15px] pt-[15px] min-[810px]:px-[30px] min-[810px]:pb-4 min-[810px]:pt-[30px]"
           : "px-6 pt-6 lg:px-12 lg:pb-4 lg:pt-8"
       }`}>
+      {pinned && <HeaderBlur />}
       <div>
         <Link
           href="/"
@@ -81,6 +86,35 @@ export function Header() {
         })}
       </nav>
     </header>
+  );
+}
+
+// Strongest at the very top and thinning out downwards, in layers like the homepage strip's edges (see FocusBlur).
+const HEADER_BLURS = [1, 3, 6, 12]; // px, from the layer nearest the bottom to the one at the very top
+
+/** The blur behind the pinned header. It reaches a little below the header so it fades out rather than ending in
+ * a line across the page. */
+function HeaderBlur() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+32px)]">
+      {HEADER_BLURS.map((blur, k) => {
+        const from = (k / HEADER_BLURS.length) * 100;
+        const to = ((k + 1) / HEADER_BLURS.length) * 100;
+        const mask = `linear-gradient(to top, transparent ${from}%, black ${to}%)`;
+        return (
+          <div
+            key={blur}
+            className="absolute inset-0"
+            style={{
+              backdropFilter: `blur(${blur}px)`,
+              WebkitBackdropFilter: `blur(${blur}px)`,
+              maskImage: mask,
+              WebkitMaskImage: mask,
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }
 
