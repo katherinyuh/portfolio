@@ -1,6 +1,6 @@
-import { Geometry } from "ogl";
+import { Geometry, type OGLRenderingContext } from "ogl";
 
-type GL = WebGLRenderingContext | WebGL2RenderingContext;
+type GL = OGLRenderingContext;
 
 // A flat grid, centered at the origin, spanning [-0.5, 0.5] on both axes. The bend happens in the vertex
 // shader, so it needs enough subdivisions to curve smoothly rather than hinge at a handful of corners.
