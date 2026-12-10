@@ -386,10 +386,10 @@ export const projects: Project[] = [
         beforeImage: "/images/Admin Card_ Initial.svg",
         afterImage: "/images/Admin Card_ Current.svg",
         beforeRatio: 816 / 208,
+        afterRatio: 892 / 240,
         beforeLabel: "Initial version",
         afterLabel: "Current version",
         beforeNotesPosition: "below",
-        matchHeights: true,
         beforeNotes: [
           { icon: "down", text: "UX Law of Proximity" },
           { icon: "down", text: "Users had trouble differentiating the buttons" },
