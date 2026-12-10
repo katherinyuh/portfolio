@@ -328,6 +328,12 @@ export const projects: Project[] = [
         ratio: 1920 / 1112,
       },
       {
+        type: "video",
+        src: "/videos/clubly-create-from-flyer.mp4",
+        alt: "A club admin creates an event from a flyer: uploading it fills in the event form, then publishing it shows the confirmation page",
+        ratio: 1440 / 836,
+      },
+      {
         type: "text",
         label: "Decisions",
         heading: "Converting findings and insights into features",
