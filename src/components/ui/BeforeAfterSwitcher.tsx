@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import type { BeforeNote } from "@/lib/data";
 import { useZoomable } from "@/components/ui/MediaLightbox";
 
@@ -42,14 +43,17 @@ interface BeforeAfterSwitcherProps {
   beforeNotes?: BeforeNote[];
   /** Inside the Initial version's frame. "right": beside the image, 24px away, on screens 1280px wide or more (below it on narrower ones). "below": 24px under the image. */
   beforeNotesPosition?: "right" | "below";
+  /** Make the Current version's picture box as tall as the Initial version's; the picture sits centred in it. */
+  matchHeights?: boolean;
 }
 
 type Zoom = ReturnType<typeof useZoomable>;
 
 /** One version's picture (or looping video), filling a box of its own shape. */
-function Media({ image, video, alt, ratio, zoom, className = "w-full" }: { image?: string; video?: string; alt: string; ratio: number; zoom: Zoom; className?: string }) {
+function Media({ image, video, alt, ratio, zoom, className = "w-full", height, boxRef }: { image?: string; video?: string; alt: string; ratio: number; zoom: Zoom; className?: string; height?: number; boxRef?: Ref<HTMLDivElement> }) {
+  const style: CSSProperties = height ? { height } : { aspectRatio: ratio };
   return (
-    <div className={`relative min-h-0 min-w-0 shrink ${className}`} style={{ aspectRatio: ratio }}>
+    <div ref={boxRef} className={`relative min-h-0 min-w-0 shrink ${className}`} style={style}>
       {video ? (
         <video
           src={video}
@@ -90,8 +94,19 @@ export default function BeforeAfterSwitcher({
   afterRatio = 16 / 9,
   beforeNotes,
   beforeNotesPosition = "below",
+  matchHeights = false,
 }: BeforeAfterSwitcherProps) {
   const zoom = useZoomable();
+  // With matchHeights, follow the Initial picture's rendered height (it changes with the screen width).
+  const beforeBox = useRef<HTMLDivElement>(null);
+  const [beforeHeight, setBeforeHeight] = useState<number>();
+  useEffect(() => {
+    const el = beforeBox.current;
+    if (!matchHeights || !el) return;
+    const ro = new ResizeObserver(() => setBeforeHeight(el.getBoundingClientRect().height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [matchHeights]);
   const hasNotes = !!beforeNotes && beforeNotes.length > 0;
   const notesRight = hasNotes && beforeNotesPosition === "right";
 
@@ -106,6 +121,7 @@ export default function BeforeAfterSwitcher({
             alt={beforeLabel}
             ratio={beforeRatio}
             zoom={zoom}
+            boxRef={beforeBox}
             className={notesRight ? "w-full xl:w-auto xl:flex-1" : "w-full"}
           />
           {hasNotes && (
@@ -124,7 +140,7 @@ export default function BeforeAfterSwitcher({
       <figure>
         <figcaption className="mb-3 text-sm text-text-muted">{afterLabel}</figcaption>
         <div className="bg-surface-200 p-6">
-          <Media image={afterImage} video={afterVideo} alt={afterLabel} ratio={afterRatio} zoom={zoom} />
+          <Media image={afterImage} video={afterVideo} alt={afterLabel} ratio={afterRatio} zoom={zoom} height={matchHeights ? beforeHeight : undefined} />
         </div>
       </figure>
 
