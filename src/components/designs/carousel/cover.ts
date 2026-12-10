@@ -10,7 +10,7 @@ type Picture = ReturnType<typeof galleryOf>[number];
 const COVERS: Record<string, Picture> = {
   // The walkthrough video has its own background round the window, so it fills the card edge to edge.
   ibm: { src: "/images/ibm-walkthrough-v2-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 800 / 500, cover: true },
-  clubly: { src: "/images/clubly-card-start.png", alt: "Clubly's Events page, with the Create button", ratio: 1378 / 798 },
+  clubly: { src: "/images/clubly-card-v2-start.png", alt: "Clubly's Events page, with the Create button", ratio: 800 / 500, cover: true },
 };
 
 // The order Carousel and Wheel list the projects in, by slug; any not named here follow in their usual order.
@@ -79,7 +79,7 @@ export const gradientOf = (project: Project) => {
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
   ibm: "/videos/ibm-walkthrough-v3.mp4",
-  clubly: "/videos/clubly-card.mp4",
+  clubly: "/videos/clubly-card-v2.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
 
