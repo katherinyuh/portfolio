@@ -4,7 +4,7 @@ import Image from "next/image";
  * the project's own page (Devpost) in a new tab. */
 const projects = [
   {
-    title: "Safer bike routes for Davis",
+    title: "Aggie Street Smart",
     detail: "Best Hack for Social Good @ HackDavis 2026",
     href: "https://devpost.com/software/aggie-street-smart",
     linkLabel: "View on Devpost",
