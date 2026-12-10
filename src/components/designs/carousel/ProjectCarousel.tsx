@@ -22,9 +22,11 @@ const CARD_HEIGHT_CLASSES =
   "[--card-h:clamp(240px,min(calc(min(44vh,68vw)_+_100px),calc(100svh_-_370px)),540px)] max-sm:[--card-h:clamp(200px,min(calc(68vw_+_20px),calc(100svh_-_425px)),460px)]";
 const GAP = 20; // px between cards
 // Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
-// the middle card. Each side is covered by layers of blur, each stronger than the last and starting further out, so
-// the softening builds up gradually rather than in one band.
-const FOCUS_BLURS = [1, 3, 6, 12]; // px, from the layer nearest the middle to the one at the very edge
+// the middle card. Each side is covered by the same progressive blur as the pinned header's (see Header.tsx): eight
+// layers, each blurring twice as much as the last, each showing only in its own overlapping band, so the softening
+// deepens smoothly and the cards' colours bleed out into the glow at the very edge.
+const FOCUS_BLURS = [0.5, 1, 2, 4, 8, 16, 32, 64]; // px, from the layer nearest the middle to the one at the very edge
+const FOCUS_BAND = 100 / FOCUS_BLURS.length; // each band's width, as a share of the blur's width (12.5%)
 // How far in from each side the blur reaches: the room beside a middle card (taken as 16:10), plus a little, so it
 // starts just inside the middle card's edge. A phone's middle card fills the screen, leaving only a thin edge.
 const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2 + 40px))`;
@@ -822,11 +824,15 @@ function FocusBlur({ side }: { side: "left" | "right" }) {
       style={{ width: FOCUS_WIDTH, opacity: "var(--focus-opacity, 1)" }}
     >
       {FOCUS_BLURS.map((blur, k) => {
-        // Each layer fades in over its own stretch, then stays on out to the edge, where they all overlap.
-        const from = (k / FOCUS_BLURS.length) * 100;
-        const to = ((k + 1) / FOCUS_BLURS.length) * 100;
+        // Measured out from the middle: fades in over one band, holds for two, fades out over the next. The heaviest
+        // layer, at the very edge, holds to the edge.
+        const start = k * FOCUS_BAND;
+        const across =
+          k === FOCUS_BLURS.length - 1
+            ? `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%)`
+            : `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%, black ${start + 2 * FOCUS_BAND}%, transparent ${start + 3 * FOCUS_BAND}%)`;
         // ...and fades out at the top and bottom too, so it never ends in an edge across the glow behind.
-        const mask = `linear-gradient(to ${side}, transparent ${from}%, black ${to}%), linear-gradient(transparent, black 40px, black calc(100% - 40px), transparent)`;
+        const mask = `${across}, linear-gradient(transparent, black 40px, black calc(100% - 40px), transparent)`;
         return (
           <div
             key={blur}
