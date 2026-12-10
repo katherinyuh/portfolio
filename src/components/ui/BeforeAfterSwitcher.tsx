@@ -1,10 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import type { BeforeNote } from "@/lib/data";
-import { EASE_OUT } from "@/lib/motion";
 import { useZoomable } from "@/components/ui/MediaLightbox";
 
 // Thumbs-up / thumbs-down icons, exactly as supplied (like-m.svg, dislike-m.svg): 24px, filled.
@@ -32,30 +29,55 @@ interface BeforeAfterSwitcherProps {
   /** Leave an image out until it is added: the beige frame shows on its own. */
   beforeImage?: string;
   afterImage?: string;
-  /** A looping video in place of the image. It restarts from the beginning each time that version is shown. */
+  /** A looping video in place of the image. */
   beforeVideo?: string;
   afterVideo?: string;
   beforeLabel?: string;
   afterLabel?: string;
   caption?: string;
-  /** Width / height of the Initial image itself, so it can be sized to its real shape and sit exactly 24px from the description. */
+  /** Width / height of each version, so each frame is sized to its picture's real shape. */
   beforeRatio?: number;
   afterRatio?: number;
   /** Pros / cons shown with the Initial version only. */
   beforeNotes?: BeforeNote[];
-  /** Inside the image container. "right": beside the image, 24px away, on screens 1280px wide or more (below it on narrower ones). "below": 24px under the image. */
+  /** Inside the Initial version's frame. "right": beside the image, 24px away, on screens 1280px wide or more (below it on narrower ones). "below": 24px under the image. */
   beforeNotesPosition?: "right" | "below";
 }
 
-// The two versions slide past each other like the highlight does: the new one comes in from the side
-// you are moving towards while the old one leaves the other way. `dir` is 1 going to Current, -1 back.
-const slide = {
-  enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%" }),
-  center: { x: 0 },
-  exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%" }),
-};
-const slideTransition = { duration: 0.4, ease: EASE_OUT };
+type Zoom = ReturnType<typeof useZoomable>;
 
+/** One version's picture (or looping video), filling a box of its own shape. */
+function Media({ image, video, alt, ratio, zoom, className = "w-full" }: { image?: string; video?: string; alt: string; ratio: number; zoom: Zoom; className?: string }) {
+  return (
+    <div className={`relative min-h-0 min-w-0 shrink ${className}`} style={{ aspectRatio: ratio }}>
+      {video ? (
+        <video
+          src={video}
+          autoPlay
+          loop
+          muted
+          playsInline
+          {...zoom({ type: "video", src: video, alt })}
+          className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
+        />
+      ) : (
+        image && (
+          <Image
+            src={image}
+            alt={alt}
+            fill
+            sizes="(min-width: 1024px) 70vw, 100vw"
+            {...zoom({ type: "image", src: image, alt })}
+            className="cursor-zoom-in object-contain"
+          />
+        )
+      )}
+    </div>
+  );
+}
+
+/** The Initial and Current versions of a design, one above the other, each labelled and in its own beige frame.
+    The Initial version's pros and cons sit inside its frame. Click either picture and it pops out life-size. */
 export default function BeforeAfterSwitcher({
   beforeImage,
   afterImage,
@@ -69,147 +91,44 @@ export default function BeforeAfterSwitcher({
   beforeNotes,
   beforeNotesPosition = "below",
 }: BeforeAfterSwitcherProps) {
-  const [isAfter, setIsAfter] = useState(false);
-  const [dir, setDir] = useState(1);
-  const choose = (after: boolean) => {
-    if (after === isAfter) return;
-    setDir(after ? 1 : -1);
-    setIsAfter(after);
-  };
-  const pillId = useId(); // one sliding highlight per switcher on the page
-  const showNotes = !isAfter && !!beforeNotes && beforeNotes.length > 0;
-  // Click the picture showing (or Tab to it and press Enter) and that version pops out.
   const zoom = useZoomable();
-
+  const hasNotes = !!beforeNotes && beforeNotes.length > 0;
+  const notesRight = hasNotes && beforeNotesPosition === "right";
 
   return (
-    <div className="w-full mb-12">
-      {/* Content switcher: two touching segments, 32px tall, hugging their labels. The selected one is
-          solid dark with light text; the other is plain muted text. The dark highlight slides between them. */}
-      <div className="mb-6 inline-flex items-stretch" role="group" aria-label="Version">
-        {[
-          { label: beforeLabel, selected: !isAfter, select: () => choose(false) },
-          { label: afterLabel, selected: isAfter, select: () => choose(true) },
-        ].map(({ label, selected, select }) => (
-          <button
-            key={label}
-            onClick={select}
-            aria-pressed={selected}
-            className={`relative rounded-none px-2 py-1 text-base transition-colors duration-300 ${
-              selected ? "text-slate-50" : "text-text-muted hover:text-text-primary"
-            }`}
-          >
-            {selected && (
-              <motion.span
-                layoutId={pillId}
-                aria-hidden
-                className="absolute inset-0 bg-slate-950"
-                transition={{ type: "spring", stiffness: 500, damping: 40 }}
-              />
-            )}
-            <span className="relative">{label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Image container. Both versions share one fixed-size box (the Current version's shape), so the
-          container never changes size when you switch. The Initial version's description lives inside
-          it, 24px from the image: below the image, or beside it on wide screens when asked. */}
-      <div className="p-6 bg-surface-200 rounded-none">
-        <div className="relative w-full overflow-hidden" style={{ aspectRatio: afterRatio }}>
-          <AnimatePresence initial={false} custom={dir}>
-            {isAfter ? (
-              <motion.div
-                key="after"
-                custom={dir}
-                variants={slide}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={slideTransition}
-                className="absolute inset-0"
-              >
-                {afterVideo ? (
-                  <video
-                    src={afterVideo}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    {...zoom({ type: "video", src: afterVideo, alt: afterLabel })}
-                    className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
-                  />
-                ) : afterImage && (
-                  <Image
-                    src={afterImage}
-                    alt={afterLabel}
-                    fill
-                    sizes="(min-width: 1024px) 70vw, 100vw"
-                    {...zoom({ type: "image", src: afterImage, alt: afterLabel })}
-                    className="cursor-zoom-in object-contain"
-                  />
-                  )}
-              </motion.div>
-            ) : (
-              <motion.div
-                key="before"
-                custom={dir}
-                variants={slide}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={slideTransition}
-                className={`absolute inset-0 flex flex-col justify-center gap-6 ${
-                  showNotes && beforeNotesPosition === "right" ? "xl:flex-row xl:items-center" : ""
-                }`}
-              >
-                {/* The image is sized to its own shape and the image + description are centred as one
-                    group, so the gap between the picture and the text is exactly 24px. */}
-                <div
-                  className={`relative min-h-0 min-w-0 shrink ${
-                    showNotes && beforeNotesPosition === "right" ? "w-full xl:h-full xl:w-auto" : "w-full"
-                  }`}
-                  style={{ aspectRatio: beforeRatio }}
-                >
-                  {beforeVideo ? (
-                    <video
-                      src={beforeVideo}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      {...zoom({ type: "video", src: beforeVideo, alt: beforeLabel })}
-                      className="absolute inset-0 h-full w-full cursor-zoom-in object-contain"
-                    />
-                  ) : beforeImage && (
-                    <Image
-                      src={beforeImage}
-                      alt={beforeLabel}
-                      fill
-                      sizes="(min-width: 1024px) 70vw, 100vw"
-                      {...zoom({ type: "image", src: beforeImage, alt: beforeLabel })}
-                      className="cursor-zoom-in object-contain"
-                    />
-                    )}
-                </div>
-
-                {showNotes && (
-                  <ul className="space-y-1 xl:w-max xl:shrink-0 xl:self-start">
-                    {beforeNotes.map((note) => (
-                      <li key={note.text} className="flex items-start gap-2 text-base text-text-secondary">
-                        <NoteIcon kind={note.icon} />
-                        <span>{note.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+    <div className="mb-12 flex w-full flex-col gap-8">
+      <figure>
+        <figcaption className="mb-3 text-sm text-text-muted">{beforeLabel}</figcaption>
+        <div className={`flex flex-col gap-6 bg-surface-200 p-6 ${notesRight ? "xl:flex-row xl:items-center" : ""}`}>
+          <Media
+            image={beforeImage}
+            video={beforeVideo}
+            alt={beforeLabel}
+            ratio={beforeRatio}
+            zoom={zoom}
+            className={notesRight ? "w-full xl:w-auto xl:flex-1" : "w-full"}
+          />
+          {hasNotes && (
+            <ul className="space-y-1 xl:w-max xl:shrink-0 xl:self-start">
+              {beforeNotes.map((note) => (
+                <li key={note.text} className="flex items-start gap-2 text-base text-text-secondary">
+                  <NoteIcon kind={note.icon} />
+                  <span>{note.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </div>
+      </figure>
 
-      {caption && <p className="mt-3 text-xs text-text-muted">{caption}</p>}
+      <figure>
+        <figcaption className="mb-3 text-sm text-text-muted">{afterLabel}</figcaption>
+        <div className="bg-surface-200 p-6">
+          <Media image={afterImage} video={afterVideo} alt={afterLabel} ratio={afterRatio} zoom={zoom} />
+        </div>
+      </figure>
+
+      {caption && <p className="-mt-5 text-xs text-text-muted">{caption}</p>}
     </div>
   );
 }
