@@ -231,7 +231,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     let frame = 0;
     let last = performance.now();
 
-    let lift = 0; // how far the cards and caption are lifted to centre them together, in px
     const loop = (now: number) => {
       const m = motion.current;
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -320,14 +319,12 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       indexRef.current = middle;
       setIndex(middle);
 
-      // A project's card and its caption are centred on the screen as one group: both lift by half of what the
-      // caption adds below the cards (its 24px gap and the tallest caption, so it doesn't shift between projects).
-      // The intro has no caption, so it sits in the middle on its own; the lift eases between the two, and stays off
-      // while the intro card is opening so it still fills the screen.
+      // The cards and the caption under them are centred on the screen as one group: the strip lifts by half of
+      // what the caption adds below the cards (its 24px gap and the tallest caption, so it doesn't shift between
+      // projects). The intro card stays on the same line as the rest, and the lift stays off while the intro card is
+      // opening so it still fills the screen.
       const captionH = captionRef.current?.offsetHeight ?? 0;
-      const liftGoal = set[mod(middle, set.length)].project ? ((captionH + 24) / 2) * (1 - grow) : 0;
-      lift = reduceMotion ? liftGoal : lift + (liftGoal - lift) * Math.min(1, dt * 8);
-      el.parentElement?.style.setProperty("--lift", `${lift}px`);
+      el.parentElement?.style.setProperty("--lift", `${((captionH + 24) / 2) * (1 - grow)}px`);
 
       const speed = Math.abs(m.offset - prev);
       m.bend += (Math.min(1, speed / SPEED_FOR_FULL_BEND) - m.bend) * 0.12;
