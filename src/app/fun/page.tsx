@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Image from "next/image";
 
 /** Hackathon and side projects: a grid of small tiles, each a picture with a title and a line under it, that opens
@@ -15,7 +16,11 @@ const projects = [
   },
 ];
 
+// Hidden for now: /fun shows the "not found" page until this is false (and the Fun nav link is back in data.ts).
+const FUN_HIDDEN = true;
+
 export default function FunPage() {
+  if (FUN_HIDDEN) notFound();
   return (
     <div className="bg-slate-50 px-6 pb-24 pt-32 lg:px-[7.5rem]">
       <h1 className="sr-only">Fun</h1>
