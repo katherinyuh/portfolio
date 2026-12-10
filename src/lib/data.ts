@@ -492,10 +492,10 @@ export const projects: Project[] = [
       },
       {
         type: "imageFrame",
-        src: "/videos/ibm-intro.gif",
+        src: "/videos/ibm-intro.mp4",
         alt: "IBM Z Open Editor opening in VS Code",
         width: 1480,
-        height: 925,
+        height: 926,
         padding: "p-0",
       },
       {
