@@ -118,6 +118,7 @@ export const resumeUrl =
 
 export const navLinks = [
   { label: "Work", href: "/", icon: "briefcase" },
+  { label: "Fun", href: "/fun", icon: "smile" },
   { label: "About", href: "/about", icon: "user" },
   { label: "Resume", href: "/resume", icon: "file-text", external: true },
 ];
