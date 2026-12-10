@@ -39,7 +39,7 @@ export type CaseStudyBlock =
       `tightY`: 24px of padding above and below the media at every width, instead of growing on sm screens and up.
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }
-  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose"; tightY?: boolean }
+  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose" }
   /** `padding` overrides the frame's default even inset on every side - pass Tailwind padding classes, e.g.
       "pt-6 pr-6" to drop the left/bottom inset and let the image sit flush against those two edges. */
   | { type: "imageFrame"; src: string; alt: string; width: number; height: number; padding?: string }
@@ -542,7 +542,6 @@ export const projects: Project[] = [
         alt: "Single unused variable",
         ratio: 2786 / 1718,
         width: "prose",
-        tightY: true,
       },
       {
         type: "text",
@@ -596,7 +595,6 @@ export const projects: Project[] = [
         alt: "Problems panel",
         ratio: 1630 / 488,
         width: "prose",
-        tightY: true,
       },
       {
         type: "text",
