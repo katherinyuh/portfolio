@@ -244,6 +244,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               beforeNotesPosition={block.beforeNotesPosition}
               afterRatio={block.afterRatio}
               matchHeights={block.matchHeights}
+              beforeHeight={block.beforeHeight}
             />
           </div>
         ) : (

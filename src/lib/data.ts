@@ -54,7 +54,7 @@ export type CaseStudyBlock =
       /** The platforms the design drew on. They wait off to `side` and slide in around the video on scroll. */
       references?: { src: string; alt: string; width: number; height: number; displayWidth: number; side: "left" | "right" }[];
     }
-  | { type: "beforeAfter"; beforeImage?: string; afterImage?: string; beforeVideo?: string; afterVideo?: string; beforeLabel?: string; afterLabel?: string; caption?: string; beforeRatio?: number; afterRatio?: number; beforeNotes?: BeforeNote[]; beforeNotesPosition?: "right" | "below"; /** The Current version's picture box is as tall as the Initial version's. */ matchHeights?: boolean };
+  | { type: "beforeAfter"; beforeImage?: string; afterImage?: string; beforeVideo?: string; afterVideo?: string; beforeLabel?: string; afterLabel?: string; caption?: string; beforeRatio?: number; afterRatio?: number; beforeNotes?: BeforeNote[]; beforeNotesPosition?: "right" | "below"; /** The Current version's picture box is as tall as the Initial version's. */ matchHeights?: boolean; /** Fixed height in px for the Initial version's picture; its width follows its shape. */ beforeHeight?: number };
 export type Project = {
   id: string;
   title: string;
@@ -404,6 +404,7 @@ export const projects: Project[] = [
         beforeImage: "/images/Student Card_ Initial.svg",
         afterImage: "/images/Student Card_ Current.svg",
         beforeRatio: 296 / 344,
+        beforeHeight: 300,
         beforeLabel: "Initial version",
         afterLabel: "Current version",
         beforeNotesPosition: "right",
