@@ -14,8 +14,12 @@ import { paintCard, prepareCard } from "./cardArt";
 import { CAROUSEL_TO_INTRO } from "./Header";
 
 // ---- Size ----
-// Cards share one height and take their width from their picture, so the strip reads as one even band.
-const CARD_HEIGHT = "clamp(340px, calc(min(44vh, 68vw) + 120px), 560px)";
+// Cards share one height and take their width from their picture, so the strip reads as one even band. The height is
+// set on the stage (CARD_HEIGHT_CLASSES) so phones can have their own: there it's also capped by the screen's height,
+// so a short phone still fits the card and its caption between the header and the footer line.
+const CARD_HEIGHT = "var(--card-h)";
+const CARD_HEIGHT_CLASSES =
+  "[--card-h:clamp(340px,calc(min(44vh,68vw)_+_120px),560px)] max-sm:[--card-h:clamp(260px,min(calc(68vw_+_120px),calc(100svh_-_365px)),560px)]";
 const GAP = 20; // px between cards
 // Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
 // the middle card. Each side is covered by layers of blur, each stronger than the last and starting further out, so
@@ -525,11 +529,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
 
   return (
     // The stage: a screen plus the opening's scroll and a run per project, with the strip pinned to the screen while
-    // the page scrolls through it. The strip sits dead centre on the screen; the caption hangs below it rather than
-    // pushing it up.
+    // the page scrolls through it. A project's card and the caption below it are centred on the screen together.
     <div
       ref={stage}
-      className="relative"
+      className={`relative ${CARD_HEIGHT_CLASSES}`}
       style={{
         height: reduceMotion || opened ? "100svh" : `calc(100svh + ${OPENING_SCROLL} * 100vh)`,
       }}
