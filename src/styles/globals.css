@@ -179,3 +179,12 @@ html[data-bending] [data-bend] video {
   opacity: 0 !important;
   transition: none;
 }
+
+/* One letter's hop in the name's hover wave (WaveText): up with a little tilt, a soft squash on landing. */
+@keyframes letter-hop {
+  0% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-0.45em) rotate(-8deg); }
+  70% { transform: translateY(0) rotate(0) scale(1.08, 0.9); }
+  85% { transform: translateY(-0.08em) scale(0.97, 1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
