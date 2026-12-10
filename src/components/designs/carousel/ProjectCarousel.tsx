@@ -15,7 +15,7 @@ import { CAROUSEL_TO_INTRO } from "./Header";
 
 // ---- Size ----
 // Cards share one height and take their width from their picture, so the strip reads as one even band.
-const CARD_HEIGHT = "clamp(260px, calc(min(44vh, 68vw) + 40px), 480px)";
+const CARD_HEIGHT = "clamp(340px, calc(min(44vh, 68vw) + 120px), 560px)";
 const GAP = 20; // px between cards
 // Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
 // the middle card. Each side is covered by layers of blur, each stronger than the last and starting further out, so
