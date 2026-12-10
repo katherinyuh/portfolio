@@ -355,6 +355,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           card.style.height = opened ? `${bigH}px` : CARD_HEIGHT;
           // The intro's spacing and type ease between its opened and resting looks along with its size.
           card.style.setProperty("--grow", opened ? String(grow) : "0");
+          // The opened hero's line break after "knowledge," only fits once the card is mostly open.
+          card.toggleAttribute("data-open", opened && grow > 0.5);
           if (opened) w = bigW;
         }
         if (k !== big && extra > 0) x += Math.sign(x) * extra;
@@ -739,7 +741,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="text-balance [--full-fs:41.6px] [--rest-fs:20px] [--rest-lh:1.4] sm:[--rest-fs:24px] sm:[--rest-lh:1.333] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="text-balance [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
@@ -749,14 +751,19 @@ function IntroCard({ still }: { still: boolean }) {
             const [lead, rest] = siteConfig.bio.replace(/\.$/, "").split(/, (?=and )/);
             return rest ? (
               <>
-                {lead},<br className="hidden min-[1180px]:inline" /> {rest}
+                {lead},<br className="hidden min-[1180px]:[[data-open]_&]:inline" /> {rest}
               </>
             ) : (
               lead
             );
           })()}
         </p>
-        <div className="flex flex-col text-base leading-7 text-white/70">
+        {/* 18px on a resting card wider than a phone's (where "@ UC Davis" would wrap), easing to the live site's
+            16px as it opens. */}
+        <div
+          className="flex flex-col leading-7 text-white/70 [--rest-sub:16px] sm:[--rest-sub:18px]"
+          style={{ fontSize: "calc(var(--rest-sub) + (16px - var(--rest-sub)) * var(--grow, 0))" }}
+        >
           <p className="flex items-center gap-x-[0.3em]">
             Prev. product design intern @
             <span
