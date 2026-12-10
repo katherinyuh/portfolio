@@ -54,7 +54,7 @@ export type CaseStudyBlock =
       /** The platforms the design drew on. They wait off to `side` and slide in around the video on scroll. */
       references?: { src: string; alt: string; width: number; height: number; displayWidth: number; side: "left" | "right" }[];
     }
-  | { type: "beforeAfter"; beforeImage?: string; afterImage?: string; beforeVideo?: string; afterVideo?: string; beforeLabel?: string; afterLabel?: string; caption?: string; beforeRatio?: number; afterRatio?: number; beforeNotes?: BeforeNote[]; beforeNotesPosition?: "right" | "below" };
+  | { type: "beforeAfter"; beforeImage?: string; afterImage?: string; beforeVideo?: string; afterVideo?: string; beforeLabel?: string; afterLabel?: string; caption?: string; beforeRatio?: number; afterRatio?: number; beforeNotes?: BeforeNote[]; beforeNotesPosition?: "right" | "below"; /** The Current version's picture box is as tall as the Initial version's. */ matchHeights?: boolean };
 export type Project = {
   id: string;
   title: string;
@@ -389,6 +389,7 @@ export const projects: Project[] = [
         beforeLabel: "Initial version",
         afterLabel: "Current version",
         beforeNotesPosition: "below",
+        matchHeights: true,
         beforeNotes: [
           { icon: "down", text: "UX Law of Proximity" },
           { icon: "down", text: "Users had trouble differentiating the buttons" },
@@ -406,6 +407,7 @@ export const projects: Project[] = [
         beforeLabel: "Initial version",
         afterLabel: "Current version",
         beforeNotesPosition: "right",
+        matchHeights: true,
         beforeNotes: [
           { icon: "up", text: "Date and time first" },
           { icon: "up", text: "Similar to current cards" },
