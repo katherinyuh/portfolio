@@ -19,7 +19,7 @@ import { CAROUSEL_TO_INTRO } from "./Header";
 // short screen still fits the card and its caption between the header and the footer line.
 const CARD_HEIGHT = "var(--card-h)";
 const CARD_HEIGHT_CLASSES =
-  "[--card-h:clamp(260px,min(calc(min(44vh,68vw)_+_120px),calc(100svh_-_350px)),560px)] max-sm:[--card-h:clamp(220px,min(calc(68vw_+_40px),calc(100svh_-_405px)),480px)]";
+  "[--card-h:clamp(240px,min(calc(min(44vh,68vw)_+_100px),calc(100svh_-_370px)),540px)] max-sm:[--card-h:clamp(200px,min(calc(68vw_+_20px),calc(100svh_-_425px)),460px)]";
 const GAP = 20; // px between cards
 // Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
 // the middle card. Each side is covered by layers of blur, each stronger than the last and starting further out, so
