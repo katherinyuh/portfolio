@@ -93,18 +93,25 @@ export function Header() {
   );
 }
 
-// Strongest at the very top and thinning out downwards, in layers like the homepage strip's edges (see FocusBlur).
-const HEADER_BLURS = [1, 3, 6, 12]; // px, from the layer nearest the bottom to the one at the very top
+// A progressive blur: eight layers, each blurring twice as much as the one below it, from barely-there at the bottom
+// edge to very heavy at the top of the window. Each layer shows only in its own overlapping band, so the blur deepens
+// smoothly instead of in steps.
+const HEADER_BLURS = [0.5, 1, 2, 4, 8, 16, 32, 64]; // px, from the layer nearest the bottom to the one at the very top
+const BAND = 100 / HEADER_BLURS.length; // each band's height, as a share of the blur's height (12.5%)
 
-/** The blur behind the pinned header. It reaches a little below the header so it fades out rather than ending in
- * a line across the page. */
+/** The blur behind the pinned header: a 140px band across the top of the window that blurs whatever scrolls up
+ * under it, strongest at the very top and fading to nothing at its bottom edge. */
 function HeaderBlur() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[calc(100%+32px)]">
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[140px]">
       {HEADER_BLURS.map((blur, k) => {
-        const from = (k / HEADER_BLURS.length) * 100;
-        const to = ((k + 1) / HEADER_BLURS.length) * 100;
-        const mask = `linear-gradient(to top, transparent ${from}%, black ${to}%)`;
+        // Measured up from the bottom edge: fades in over one band, holds for two, fades out over the next. The
+        // heaviest layer, at the top, holds to the very edge.
+        const start = k * BAND;
+        const mask =
+          k === HEADER_BLURS.length - 1
+            ? `linear-gradient(to top, transparent ${start}%, black ${start + BAND}%)`
+            : `linear-gradient(to top, transparent ${start}%, black ${start + BAND}%, black ${start + 2 * BAND}%, transparent ${start + 3 * BAND}%)`;
         return (
           <div
             key={blur}
