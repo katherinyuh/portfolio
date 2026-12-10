@@ -109,6 +109,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const viewport = useRef<HTMLDivElement>(null);
   const cardEls = useRef<(HTMLDivElement | null)[]>([]);
   const stripRef = useRef<HTMLDivElement>(null);
+  const captionRef = useRef<HTMLDivElement>(null);
   const [copies, setCopies] = useState(MIN_COPIES);
   // Which card is in the middle. It counts up or down without wrapping, so the strip always moves the short way.
   const [index, setIndex] = useState(0);
@@ -226,6 +227,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     let frame = 0;
     let last = performance.now();
 
+    let lift = 0; // how far the cards and caption are lifted to centre them together, in px
     const loop = (now: number) => {
       const m = motion.current;
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -313,6 +315,15 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       const middle = m.mode === "glide" ? m.goal : nearest;
       indexRef.current = middle;
       setIndex(middle);
+
+      // A project's card and its caption are centred on the screen as one group: both lift by half of what the
+      // caption adds below the cards (its 24px gap and the tallest caption, so it doesn't shift between projects).
+      // The intro has no caption, so it sits in the middle on its own; the lift eases between the two, and stays off
+      // while the intro card is opening so it still fills the screen.
+      const captionH = captionRef.current?.offsetHeight ?? 0;
+      const liftGoal = set[mod(middle, set.length)].project ? ((captionH + 24) / 2) * (1 - grow) : 0;
+      lift = reduceMotion ? liftGoal : lift + (liftGoal - lift) * Math.min(1, dt * 8);
+      el.parentElement?.style.setProperty("--lift", `${lift}px`);
 
       const speed = Math.abs(m.offset - prev);
       m.bend += (Math.min(1, speed / SPEED_FOR_FULL_BEND) - m.bend) * 0.12;
@@ -588,6 +599,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         style={{
           height: CURVED ? `calc(${CARD_HEIGHT} * 1.5)` : CARD_HEIGHT,
           perspective: `${PERSPECTIVE}px`,
+          top: "calc(-1 * var(--lift, 0px))",
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -668,9 +680,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       {/* Every project's caption sits in the same spot under the cards and only the current one shows. It's part of
           the card: clicking it opens the case study too (the card itself is the stop for the Tab key). */}
       <div
+        ref={captionRef}
         aria-live="polite"
         className="absolute inset-x-0 grid px-6 text-center"
-        style={{ top: `calc(50% + ${CARD_HEIGHT} / 2 + 24px)` }}
+        style={{ top: `calc(50% - var(--lift, 0px) + ${CARD_HEIGHT} / 2 + 24px)` }}
       >
         {projects.map((project) => (
           <Link
