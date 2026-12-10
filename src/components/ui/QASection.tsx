@@ -8,9 +8,8 @@ export interface QAItem {
   answer: string[];
 }
 
-// Chevrons exactly as supplied (chevron-up-r.svg, chevron-down-r.svg): 24px, filled. Down when a
-// row is closed, up when it is open.
-const CHEVRON_UP = "M12 6.93936L3.93933 15L4.99999 16.0607L12 9.06068L19 16.0607L20.0606 15L12 6.93936Z";
+// Chevron exactly as supplied (chevron-down-r.svg): 24px, filled. It points down when a row is closed and turns
+// to point up as the row opens, in step with the answer sliding open.
 const CHEVRON_DOWN = "M12 14.9394L4.99999 7.93935L3.93933 9.00002L12 17.0607L20.0606 9.00002L19 7.93935L12 14.9394Z";
 
 function Answer({ text }: { text: string }) {
@@ -40,7 +39,7 @@ export default function QASection({ items }: { items: QAItem[] }) {
         {items.map((item, i) => {
           const isOpen = !!open[i];
           return (
-            <div key={item.question} className="bg-card rounded-none">
+            <div key={item.question} className="bg-slate-100 rounded-none">
               <button
                 type="button"
                 onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
@@ -49,11 +48,15 @@ export default function QASection({ items }: { items: QAItem[] }) {
                 className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-base font-sans text-text-muted transition-colors hover:text-text-primary"
               >
                 <span>{item.question}</span>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-6 w-6 shrink-0">
-                  <path
-                    d={isOpen ? CHEVRON_UP : CHEVRON_DOWN}
-                    fill="currentColor"
-                  />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden
+                  className={`h-6 w-6 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  <path d={CHEVRON_DOWN} fill="currentColor" />
                 </svg>
               </button>
               <div

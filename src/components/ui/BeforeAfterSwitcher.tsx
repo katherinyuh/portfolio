@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { BeforeNote } from "@/lib/data";
+import { EASE_OUT } from "@/lib/motion";
 import { useZoomable } from "@/components/ui/MediaLightbox";
 
 // Thumbs-up / thumbs-down icons, exactly as supplied (like-m.svg, dislike-m.svg): 24px, filled.
@@ -53,7 +54,7 @@ const slide = {
   center: { x: 0 },
   exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%" }),
 };
-const slideTransition = { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const };
+const slideTransition = { duration: 0.4, ease: EASE_OUT };
 
 export default function BeforeAfterSwitcher({
   beforeImage,

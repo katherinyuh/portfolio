@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import CommunitiesSection from "@/components/ui/CommunitiesSection";
 import QASection, { type QAItem } from "@/components/ui/QASection";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 const qa: QAItem[] = [
   {
@@ -35,17 +36,19 @@ export default function AboutPage() {
   const [imageError, setImageError] = useState(false);
 
   return (
-    <div className="bg-slate-50 pb-16 pt-10">
-      <div className="px-6 lg:px-[7.5rem]">
+    // Same column as the case studies (680px, centred, same side padding), so About lines up with the rest of the
+    // site. The pinboard alone breaks out wider, like a case study's hero picture.
+    <div className="w-full overflow-x-clip bg-slate-50 px-4 pb-16 pt-10 md:px-16">
+      <div className="mx-auto w-full max-w-[680px]">
         {/* Intro */}
         <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col md:flex-row items-center justify-center gap-12 mb-14 md:mb-24"
+        transition={{ duration: DURATION.reveal, ease: EASE_OUT }}
+        className="mb-14 flex flex-col items-start gap-8 sm:flex-row sm:items-center md:mb-24"
       >
         {/* Left column: photo */}
-        <div className="w-full md:w-[17.5rem] shrink-0">
+        <div className="w-full max-w-[17.5rem] shrink-0 sm:w-[12.5rem]">
           <div className="relative aspect-[3/4] w-full overflow-hidden bg-surface-200">
             {imageError ? (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-text-muted">
@@ -56,6 +59,7 @@ export default function AboutPage() {
                 src="/images/katherine.png"
                 alt="Katherine"
                 fill
+                sizes="(min-width: 640px) 200px, 280px"
                 className="object-cover"
                 onError={() => setImageError(true)}
               />
@@ -64,11 +68,11 @@ export default function AboutPage() {
         </div>
 
         {/* Right column: intro text */}
-        <div className="flex-1 max-w-prose">
-          <h2 className="text-3xl font-serif font-medium text-text-primary mb-6">
+        <div className="flex-1">
+          <h2 className="mb-4 text-3xl font-serif font-medium text-text-primary">
             Hello!
           </h2>
-          <p className="text-base font-sans text-text-secondary leading-relaxed mb-3">
+          <p className="text-base font-sans leading-relaxed text-text-secondary">
             {
               "I’m an ex-pharmaceutical chemistry major (and chronic emoji user) who wishes she had bought a better laptop if she’d known how much she’d end up using it…. But since becoming a designer, I've come very far, and I'm always looking ahead to what comes next for me and my career (personally, I want to beat Candy Crush Saga)."
             }
@@ -80,17 +84,17 @@ export default function AboutPage() {
         <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.05 }}
+        transition={{ duration: DURATION.reveal, ease: EASE_OUT, delay: 0.05 }}
         className="mb-14 md:mb-24"
       >
         <QASection items={qa} />
         </motion.div>
 
-        {/* Love letter to communities — same 7.5rem (120px) side padding as the intro */}
+        {/* Love letter to communities */}
         <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
+        transition={{ duration: DURATION.reveal, ease: EASE_OUT, delay: 0.1 }}
       >
         <CommunitiesSection />
         </motion.div>

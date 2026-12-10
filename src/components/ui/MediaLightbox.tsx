@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 export type LightboxMedia = { type: "image" | "video"; src: string; alt: string };
 
@@ -60,8 +61,8 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
                 key="lightbox"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                exit={{ opacity: 0, transition: { duration: DURATION.exit, ease: EASE_OUT } }}
+                transition={{ duration: DURATION.enter, ease: EASE_OUT }}
                 role="dialog"
                 aria-modal="true"
                 aria-label={media.alt}
@@ -80,8 +81,8 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.2 }}
+                  exit={{ opacity: 0, scale: 0.96, transition: { duration: DURATION.exit, ease: EASE_OUT } }}
+                  transition={{ duration: DURATION.enter, ease: EASE_OUT }}
                   className="relative max-h-full max-w-full"
                   // The media itself doesn't close the view, only the dimmed background around it does.
                   onClick={(e) => e.stopPropagation()}
