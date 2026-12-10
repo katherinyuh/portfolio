@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import { DesignProvider } from "@/components/designs/DesignContext";
 import { SiteShell } from "@/components/designs/SiteShell";
+import { MotionProvider } from "@/components/MotionProvider";
 import { Footer } from "@/components/layout/Footer";
 // import { IntroScreen } from "@/components/ui/IntroScreen";
 import { OrbLoader } from "@/components/ui/OrbLoader";
@@ -58,6 +59,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: orbLoaderScript }} />
         {/* The loading screen: the footer's orbs, first. */}
         <OrbLoader />
+        <MotionProvider>
         <DesignProvider>
           {/* Loading-screen grid switched off for now - uncomment to bring it back. */}
           {/* <IntroScreen /> */}
@@ -69,6 +71,7 @@ export default function RootLayout({
           </div>
           <Footer />
         </DesignProvider>
+        </MotionProvider>
         <Analytics />
       </body>
     </html>
