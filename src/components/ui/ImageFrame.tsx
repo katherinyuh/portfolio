@@ -26,6 +26,8 @@ export default function ImageFrame({
         width={width}
         height={height}
         sizes="(min-width: 1024px) 70vw, 100vw"
+        // a GIF goes out as it is, so it keeps animating at full size
+        unoptimized={src.endsWith(".gif")}
         {...zoom({ type: "image", src, alt })}
         className="block h-auto w-full cursor-zoom-in"
       />
