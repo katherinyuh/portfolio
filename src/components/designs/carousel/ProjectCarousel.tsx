@@ -65,8 +65,9 @@ const BENDING = false;
 
 // ---- Movement ----
 // Scrolling moves the strip exactly as far as the trackpad or mouse says - the system's own speed, acceleration and
-// momentum, with nothing added - and it stops wherever the scroll does, between cards or not. Dragging moves it under
-// the pointer; let go, it coasts on at the speed it was going and slows to a stop. The arrow keys glide a card at a time.
+// momentum, with nothing added - and it stops wherever the scroll does, between cards or not. On a touch screen a swipe
+// moves it under the finger; let go, it coasts on and slows to a stop. A mouse can't drag it: it scrolls, and a click
+// opens a card. The arrow keys glide a card at a time.
 const GLIDE = 6; // how firmly the arrow keys draw it onto a card (a critically damped spring, per second)
 const COAST = 3.5; // how quickly a flung strip slows to a stop, per second
 const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting go
@@ -106,7 +107,7 @@ let openedThisVisit = false;
 
 /**
  * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
- * direction) or drag to glide it along, or use the arrow keys to move a card at a time.
+ * direction) or swipe on a touch screen to glide it along, or use the arrow keys to move a card at a time.
  * The project of the card in the middle is named underneath. Clicking any card opens its case study.
  */
 export function ProjectCarousel({ projects }: { projects: Project[] }) {
@@ -488,6 +489,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== "touch") return; // only a finger drags the strip; a mouse scrolls it and clicks cards
     drag.current = { down: true, startX: e.clientX, startTarget: 0, moved: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -596,9 +598,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       <div
         ref={viewport}
         role="region"
-        aria-label="Projects - scroll, drag, or use the arrow keys"
+        aria-label="Projects - scroll or use the arrow keys"
         // Once the strip scrolls on its own, a swipe in any direction on a phone is a drag of the strip.
-        className={`relative w-full cursor-grab select-none active:cursor-grabbing ${reduceMotion || opened ? "touch-none" : "touch-pan-y"}`}
+        className={`relative w-full select-none ${reduceMotion || opened ? "touch-none" : "touch-pan-y"}`}
         // Curved, the cards out at the sides come forward and grow, so the strip leaves room above and below them.
         style={{
           height: CURVED ? `calc(${CARD_HEIGHT} * 1.5)` : CARD_HEIGHT,
@@ -641,7 +643,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
+                className={`absolute left-0 top-0 ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
