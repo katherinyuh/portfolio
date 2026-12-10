@@ -9,7 +9,7 @@ type Picture = ReturnType<typeof galleryOf>[number];
 // over it, the two line up exactly in shape and colour.
 const COVERS: Record<string, Picture> = {
   // The walkthrough video has its own background round the window, so it fills the card edge to edge.
-  ibm: { src: "/images/ibm-walkthrough-v2-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 800 / 500, cover: true },
+  ibm: { src: "/images/ibm-walkthrough-v4-start.png", alt: "IBM Z Open Editor in VS Code", ratio: 1600 / 928, cover: true },
   clubly: { src: "/images/clubly-card-v7-start.png", alt: "Clubly's Events page, with the Create button", ratio: 1600 / 928, cover: true },
 };
 
@@ -78,8 +78,8 @@ export const gradientOf = (project: Project) => {
 
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
-  ibm: "/videos/ibm-walkthrough-v3.mp4",
-  clubly: "/videos/clubly-card-v7.mp4",
+  ibm: "/videos/ibm-walkthrough-v4.mp4",
+  clubly: "/videos/clubly-card-v8.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
 
