@@ -11,7 +11,7 @@ export default function CommunitiesSection() {
       </h2>
       <p className="text-base font-sans text-text-muted mb-5 md:mb-8">Here are things I love</p>
 
-      {/* The board breaks out of the 680px text column, up to 1040px wide, staying centred on the page. It is pulled
+      {/* The board breaks out of the 800px text column, up to 1040px wide, staying centred on the page. It is pulled
           wide with margins rather than a transform, so the board's fixed-position hover labels still place correctly. */}
       <div className="mx-[calc((100%-var(--bw))/2)] w-[var(--bw)] [--bw:max(100%,min(1040px,calc(100vw-2rem)))] md:[--bw:max(100%,min(1040px,calc(100vw-8rem)))]">
         <PinnedBoard />

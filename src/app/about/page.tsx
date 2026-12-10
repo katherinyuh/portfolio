@@ -36,10 +36,10 @@ export default function AboutPage() {
   const [imageError, setImageError] = useState(false);
 
   return (
-    // Same column as the case studies (680px, centred, same side padding), so About lines up with the rest of the
-    // site. The pinboard alone breaks out wider, like a case study's hero picture.
+    // An 800px column, centred, with the case studies' side padding. The pinboard alone breaks out wider, like a case
+    // study's hero picture.
     <div className="w-full overflow-x-clip bg-slate-50 px-4 pb-16 pt-10 md:px-16">
-      <div className="mx-auto w-full max-w-[680px]">
+      <div className="mx-auto w-full max-w-[800px]">
         {/* Intro */}
         <motion.div
         initial={{ opacity: 0, y: 12 }}
