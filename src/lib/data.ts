@@ -118,7 +118,8 @@ export const resumeUrl =
 
 export const navLinks = [
   { label: "Work", href: "/", icon: "briefcase" },
-  { label: "Fun", href: "/fun", icon: "smile" },
+  // Fun (/fun) is hidden for now: put this line back to show it again, and flip FUN_HIDDEN in src/app/fun/page.tsx.
+  // { label: "Fun", href: "/fun", icon: "smile" },
   { label: "About", href: "/about", icon: "user" },
   { label: "Resume", href: "/resume", icon: "file-text", external: true },
 ];
