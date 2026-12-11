@@ -357,11 +357,10 @@ export const projects: Project[] = [
           "Some events, like Design Interactive’s annual Davis Design Fest, spanned multiple days. To accommodate these, I designed an “add another day” option, letting admins customize times for each day.",
       },
       {
-        type: "imageFrame",
-        src: "/images/Multi-day Current.svg",
-        alt: "The event form's Date and Time section, with an Add another day option under the first day",
-        width: 1440,
-        height: 836,
+        type: "video",
+        src: "/videos/clubly-multi-day.mp4",
+        alt: "Adding another day to an event: clicking Add another day, entering its date and times, then removing it",
+        ratio: 1440 / 836,
       },
       {
         type: "text",
