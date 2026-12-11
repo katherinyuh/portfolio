@@ -74,6 +74,7 @@ const WHEEL_SETTLE_MS = 80; // a pause in scrolling this long counts as letting 
 const DRAG_THRESHOLD = 5; // px moved before a press counts as a drag rather than a click
 const MIN_COPIES = 2; // the set of cards repeats at least this often, so the loop never shows a seam
 const INTRO_RATIO = 16 / 10; // the intro card, ahead of the projects
+const CLEAR_SLACK = 12; // px: however wide the card, it counts as out of the blur this close to dead centre
 const VIDEO_DELAY_MS = 300; // the middle card starts its recording once the strip has rested on it this long
 
 // ---- Opening ----
@@ -123,12 +124,17 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   // The card playing its recording: the one in the middle, once the strip has rested there for a moment, so a
   // flick through several cards doesn't start (and load) each one's video on the way past.
   const [playing, setPlaying] = useState<number | null>(null);
+  // Whether the middle card has come out from under the side blur (see the loop). Its recording waits for that, so it
+  // doesn't start while the card is still soft at one edge; once started, it keeps playing until another card is in
+  // the middle.
+  const [clear, setClear] = useState(false);
+  const clearRef = useRef(false);
+  useEffect(() => setPlaying(null), [index]);
   useEffect(() => {
-    setPlaying(null);
-    if (reduceMotion) return;
+    if (reduceMotion || !clear) return;
     const timer = window.setTimeout(() => setPlaying(index), VIDEO_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [index, reduceMotion]);
+  }, [index, clear, reduceMotion]);
 
   const set = useMemo<Tile[]>(
     () => [
@@ -321,6 +327,17 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       const middle = m.mode === "glide" ? m.goal : nearest;
       indexRef.current = middle;
       setIndex(middle);
+
+      // Out of the blur: the middle card's edges sit no deeper into the side blur than its two faintest bands (0.5
+      // and 1px), which a 16:10 card resting in the middle already reaches. Measured as how far the card may be off
+      // centre; a card too wide for that must be all but dead centre.
+      const blurW = Math.max(24, (width - cardHeight * 1.6) / 2 + 40); // FOCUS_WIDTH, in px
+      const slack = Math.max(CLEAR_SLACK, width / 2 - blurW * (1 - 2 / FOCUS_BLURS.length) - (widths[mod(nearest, set.length)] ?? 0) / 2);
+      const isClear = free && grow === 0 && Math.abs(centreOf(nearest) - m.offset) <= slack;
+      if (isClear !== clearRef.current) {
+        clearRef.current = isClear;
+        setClear(isClear);
+      }
 
       // The cards and the caption under them are centred on the screen as one group: the strip lifts by half of
       // what the caption adds below the cards (its 24px gap and the tallest caption, so it doesn't shift between
