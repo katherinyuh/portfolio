@@ -358,7 +358,7 @@ export const projects: Project[] = [
       },
       {
         type: "video",
-        src: "/videos/clubly-multi-day.mp4",
+        src: "/videos/clubly-multi-day-v2.mp4",
         alt: "Adding another day to an event: clicking Add another day, entering its date and times, then removing it",
         ratio: 1440 / 836,
       },
