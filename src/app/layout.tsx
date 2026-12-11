@@ -8,8 +8,6 @@ import { SiteShell } from "@/components/designs/SiteShell";
 import { MotionProvider } from "@/components/MotionProvider";
 import { Footer } from "@/components/layout/Footer";
 // import { IntroScreen } from "@/components/ui/IntroScreen";
-import { OrbLoader } from "@/components/ui/OrbLoader";
-import { orbLoaderScript } from "@/lib/orbLoader";
 import { siteConfig } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -55,10 +53,6 @@ export default function RootLayout({
     // Marked as the Carousel from the server render, so its pure-white background is there on first paint.
     <html lang="en" data-design="carousel" suppressHydrationWarning>
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans`}>
-        {/* Marks the page before it paints when the orb loading screen has already played this visit. */}
-        <script dangerouslySetInnerHTML={{ __html: orbLoaderScript }} />
-        {/* The loading screen: the footer's orbs, first. */}
-        <OrbLoader />
         <MotionProvider>
         <DesignProvider>
           {/* Loading-screen grid switched off for now - uncomment to bring it back. */}
