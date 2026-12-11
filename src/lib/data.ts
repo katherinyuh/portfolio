@@ -51,7 +51,7 @@ export type CaseStudyBlock =
       type: "mentalModels";
       video?: string;
       videoRatio?: number;
-      /** The platforms the design drew on. They wait off to `side` and slide in around the video on scroll. */
+      /** The platforms the design drew on, on `side` of the video. They stay in view as you scroll. */
       references?: { src: string; alt: string; width: number; height: number; displayWidth: number; side: "left" | "right" }[];
     }
   | { type: "beforeAfter"; beforeImage?: string; afterImage?: string; beforeVideo?: string; afterVideo?: string; beforeLabel?: string; afterLabel?: string; caption?: string; beforeRatio?: number; afterRatio?: number; beforeNotes?: BeforeNote[]; beforeNotesPosition?: "right" | "below"; /** The Current version's picture box is as tall as the Initial version's. */ matchHeights?: boolean; /** Fixed height in px for the Initial version's picture; its width follows its shape. */ beforeHeight?: number };
