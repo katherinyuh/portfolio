@@ -56,8 +56,8 @@ export default function AboutPage() {
               </div>
             ) : (
               <Image
-                src="/images/katherine.png"
-                alt="Katherine"
+                src="/images/about/katherine-dc.jpg"
+                alt="Katherine on a street in Washington, D.C."
                 fill
                 sizes="(min-width: 640px) 200px, 280px"
                 className="object-cover"
