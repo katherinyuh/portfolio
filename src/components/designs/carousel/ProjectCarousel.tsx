@@ -779,12 +779,8 @@ function IntroCard({ still }: { still: boolean }) {
             );
           })()}
         </p>
-        {/* 18px on a resting card wider than a phone's (where "@ UC Davis" would wrap), easing to the live site's
-            16px as it opens. */}
-        <div
-          className="flex flex-col leading-7 text-white/70 [--rest-sub:16px] sm:[--rest-sub:18px]"
-          style={{ fontSize: "calc(var(--rest-sub) + (16px - var(--rest-sub)) * var(--grow, 0))" }}
-        >
+        {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
+        <div className="flex flex-col text-base leading-7 text-white/70">
           <p className="flex items-center gap-x-[0.3em]">
             Prev. product design intern @
             <span
