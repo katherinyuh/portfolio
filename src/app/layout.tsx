@@ -6,6 +6,7 @@ import "@/styles/globals.css";
 import { DesignProvider } from "@/components/designs/DesignContext";
 import { SiteShell } from "@/components/designs/SiteShell";
 import { MotionProvider } from "@/components/MotionProvider";
+import { Clarity } from "@/components/Clarity";
 import { Footer } from "@/components/layout/Footer";
 // import { IntroScreen } from "@/components/ui/IntroScreen";
 import { siteConfig } from "@/lib/data";
@@ -67,6 +68,7 @@ export default function RootLayout({
         </DesignProvider>
         </MotionProvider>
         <Analytics />
+        <Clarity />
       </body>
     </html>
   );
