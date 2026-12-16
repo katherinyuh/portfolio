@@ -21,6 +21,9 @@ export type PhotoGalleryItem = {
 };
 
 /** One card in a CardRow: a bold title with a few short lines under it. */
+/** One persona card: avatar and name on top, then what gets in their way and what they need. */
+export type Persona = { name: string; role: string; avatar: string; painPoint: string; need: string };
+
 export type CardRowItem = {
   title: string;
   points: string[];
@@ -40,6 +43,7 @@ export type CaseStudyBlock =
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }
   | { type: "video"; src: string; alt: string; ratio: number; width?: "prose" }
+  | { type: "personas"; items: Persona[] }
   /** `padding` overrides the frame's default even inset on every side - pass Tailwind padding classes, e.g.
       "pt-6 pr-6" to drop the left/bottom inset and let the image sit flush against those two edges. */
   | { type: "imageFrame"; src: string; alt: string; width: number; height: number; padding?: string }
@@ -498,6 +502,25 @@ export const projects: Project[] = [
         heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
         content: [
           "After decades of changes and handoffs, IBM's mainframe programs are full of variables nobody is sure they still need. An unused variable is like a color style in a Figma file that no layer uses anymore: it doesn't break anything, but it clutters the file, and without feedback nobody can tell if it's a leftover or something someone meant to apply and missed.",
+        ],
+      },
+      {
+        type: "personas",
+        items: [
+          {
+            name: "Kathleen",
+            role: "Experienced developer",
+            avatar: "/images/ibm/avatar-kathleen.png",
+            painPoint: "Switches back to Eclipse, where highlighting unused variables takes 4 actions and has to be re-run after every edit.",
+            need: "Efficiency and continuity.",
+          },
+          {
+            name: "Deb",
+            role: "Early-tenure developer",
+            avatar: "/images/ibm/avatar-deb.png",
+            painPoint: "Gets no visual indicator in VS Code, so she only finds unused variables in code review.",
+            need: "Visibility and actionability.",
+          },
         ],
       },
       {
