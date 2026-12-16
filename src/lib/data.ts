@@ -81,7 +81,7 @@ export type Project = {
   /** Short demo clip (in /public/videos) that plays when the project card is hovered. */
   video?: string;
   /** Company logo shown on the project cards instead of the name. `dark` is the dark-theme version; leave it out and the light one is shown as a white silhouette in dark mode. */
-  logo?: { light: string; dark?: string };
+  logo?: { light: string; dark?: string; /** px added to the logo's height in the Carousel's caption, centred on the year's digits. */ extra?: number };
   /** Width / height of the thumbnail, so cards can show it uncropped. Defaults to 4:3. */
   thumbnailRatio?: number;
   /** Width / height of the hero image on the case study page. Defaults to thumbnailRatio. */
@@ -289,7 +289,7 @@ export const projects: Project[] = [
     ],
     hero: "/images/clubly.webp",
     heroVideo: { src: "/videos/clubly-hero.mp4", box: { x: (164 / 1708) * 100, y: (20 / 840) * 100, w: (1378 / 1708) * 100, h: (798 / 840) * 100 } },
-    logo: { light: "/images/logos/clubly-light.svg", dark: "/images/logos/clubly-dark.svg" },
+    logo: { light: "/images/logos/clubly-light.svg", dark: "/images/logos/clubly-dark.svg", extra: 4 },
     video: "/videos/clubly-create-event.mp4",
     thumbnailRatio: 2000 / 1160,
     heroRatio: 1708 / 840,
