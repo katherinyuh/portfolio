@@ -7,9 +7,10 @@ import type { Project } from "@/lib/data";
  * It has a light-theme and a dark-theme version (or, if only a light one is given, a white silhouette of it
  * in dark mode); the one matching the visitor's system theme shows.
  */
-export function CompanyName({ project }: { project: Project }) {
+export function CompanyName({ project, extra = 0 }: { project: Project; /** px to add to the logo's height, split evenly above and below. */ extra?: number }) {
   if (!project.logo) return <span>{project.company}</span>;
   const { light, dark } = project.logo;
+  const size = extra ? { height: `calc(0.73em + ${extra}px)`, marginTop: -extra, position: "relative" as const, top: extra / 2 } : undefined;
 
   // No dark-theme file: use the light one for both themes, turned into a white silhouette in dark mode.
   if (!dark) {
@@ -21,6 +22,7 @@ export function CompanyName({ project }: { project: Project }) {
           alt={project.company}
           draggable={false}
           className="block h-[0.73em] w-auto select-none dark:[filter:brightness(0)_invert(1)]"
+          style={size}
         />
       </span>
     );
@@ -34,6 +36,7 @@ export function CompanyName({ project }: { project: Project }) {
         alt={project.company}
         draggable={false}
         className="block h-[0.73em] w-auto select-none dark:hidden"
+        style={size}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -41,6 +44,7 @@ export function CompanyName({ project }: { project: Project }) {
         alt={project.company}
         draggable={false}
         className="hidden h-[0.73em] w-auto select-none dark:block"
+        style={size}
       />
     </span>
   );

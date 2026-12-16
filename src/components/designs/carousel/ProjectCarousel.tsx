@@ -725,7 +725,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                   <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
                 </>
               )}
-              <CompanyName project={project} />
+              <CompanyName project={project} extra={project.logo?.extra} />
               <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
               <span className="font-mono">{project.year}</span>
             </div>
