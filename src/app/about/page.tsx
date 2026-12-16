@@ -48,8 +48,8 @@ export default function AboutPage() {
         className="mb-14 flex flex-col items-start gap-8 sm:flex-row sm:items-center md:mb-24"
       >
         {/* Left column: photo */}
-        <div className="w-full max-w-[17.5rem] shrink-0 sm:w-[12.5rem]">
-          <div className="relative aspect-[3/4] w-full overflow-hidden bg-surface-200">
+        <div className="w-full max-w-[25rem] shrink-0 sm:w-[20rem]">
+          <div className="relative aspect-[3/2] w-full overflow-hidden bg-surface-200">
             {imageError ? (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-text-muted">
                 Photo
@@ -59,8 +59,9 @@ export default function AboutPage() {
                 src="/images/about/katherine-dc.jpg"
                 alt="Katherine on a street in Washington, D.C."
                 fill
-                sizes="(min-width: 640px) 200px, 280px"
-                className="object-cover object-[67%_50%]"
+                sizes="(min-width: 640px) 320px, 400px"
+                quality={95}
+                className="object-cover"
                 onError={() => setImageError(true)}
               />
             )}
