@@ -485,7 +485,7 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "IBM Z Open Editor",
+        label: "Overview",
         content: [
           "Many experienced developers at IBM still work in Eclipse, an older development tool, while new hires work in VS Code. IBM wants to move to VS Code as part of a bigger push to modernize development. As experienced developers retire, the newer developers replacing them expect to keep using the tools they know, so they can work more independently and start contributing sooner. But for experienced developers to make the switch, VS Code needs to do what Eclipse already does.",
           "**Business goal: drive VS Code adoption to modernize development and help new developers become productive faster.**",
