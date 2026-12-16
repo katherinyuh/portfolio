@@ -498,27 +498,6 @@ export const projects: Project[] = [
         heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
         content: [
           "After decades of changes and handoffs, IBM's mainframe programs are full of variables nobody is sure they still need. An unused variable is like a color style in a Figma file that no layer uses anymore: it doesn't break anything, but it clutters the file, and without feedback nobody can tell if it's a leftover or something someone meant to apply and missed.",
-          "**Kathleen, experienced developer**",
-          "Kathleen has 10+ years of institutional knowledge. VS Code can't detect unused variables, so she switches back to Eclipse, where it takes 4 actions to highlight them. The highlights don't update as she codes, so after more edits she has to run the check all over again. She knows to check, but checking pulls her out of VS Code. She needs efficiency and continuity.",
-          "**Deb, early-tenure developer**",
-          "Deb works mainly in VS Code. In other languages she's used, the editor flags unused variables automatically, but in this one there's no visual indicator. So she reasonably assumes her code is clean, until she finds out in code review that it's not. She can't fix what she's never told about. She needs visibility and actionability.",
-        ],
-      },
-      {
-        type: "imageFrame",
-        src: "/images/ibm-card-v2.png",
-        alt: "A COBOL file in VS Code with four unused tax and deduction variables, none of them flagged in the Problems panel",
-        width: 1379,
-        height: 800,
-        padding: "pt-6 pr-6",
-      },
-      {
-        type: "text",
-        content: [
-          "I drafted Deb's and Kathleen's as-is journeys with Bob, IBM's AI assistant, refined them, and turned their pain points into how might we statements across three themes:",
-          "**Visibility:** How might we make developers aware of unused variables while they are actively coding?",
-          "**Efficiency:** How might we save developers time by removing the need to switch to Eclipse, and keep feedback current and automated as developers edit?",
-          "**Actionability:** How might we give a lasting view of unused variables developers can act on?",
         ],
       },
       {
