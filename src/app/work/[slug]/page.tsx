@@ -9,6 +9,7 @@ import BeforeAfterSwitcher from "@/components/ui/BeforeAfterSwitcher";
 import PhotoGallery from "@/components/ui/PhotoGallery";
 import ImageFrame from "@/components/ui/ImageFrame";
 import CardRow from "@/components/ui/CardRow";
+import PersonaCards from "@/components/ui/PersonaCards";
 import VideoFrame from "@/components/ui/VideoFrame";
 import MediaRow from "@/components/ui/MediaRow";
 import MentalModels from "@/components/ui/MentalModels";
@@ -211,6 +212,10 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           // The cards animate themselves when scrolled into view, so this wrapper stays still.
           <div key={i} className={`${gap} w-full`}>
             <CardRow items={block.items} />
+          </div>
+        ) : block.type === "personas" ? (
+          <div key={i} className={`${gap} w-full`}>
+            <PersonaCards items={block.items} />
           </div>
         ) : block.type === "video" ? (
           <div
