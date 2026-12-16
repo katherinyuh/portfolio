@@ -289,7 +289,7 @@ export const projects: Project[] = [
     ],
     hero: "/images/clubly.webp",
     heroVideo: { src: "/videos/clubly-hero.mp4", box: { x: (164 / 1708) * 100, y: (20 / 840) * 100, w: (1378 / 1708) * 100, h: (798 / 840) * 100 } },
-    logo: { light: "/images/logos/clubly-light.svg", dark: "/images/logos/clubly-dark.svg", extra: 4 },
+    logo: { light: "/images/logos/clubly-light.svg", dark: "/images/logos/clubly-dark.svg", extra: 2 },
     video: "/videos/clubly-create-event.mp4",
     thumbnailRatio: 2000 / 1160,
     heroRatio: 1708 / 840,
