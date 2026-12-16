@@ -453,7 +453,7 @@ export const projects: Project[] = [
   },
   {
     id: "3",
-    title: "VS Code tooling for IBM Z mainframe development",
+    title: "VS Code tooling for IBM Z development",
     company: "IBM",
     year: "2026",
     category: "Product",
