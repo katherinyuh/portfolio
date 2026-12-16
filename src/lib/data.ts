@@ -493,14 +493,6 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: "imageFrame",
-        src: "/videos/ibm-intro.mp4",
-        alt: "IBM Z Open Editor opening in VS Code",
-        width: 1480,
-        height: 926,
-        padding: "p-0",
-      },
-      {
         type: "text",
         label: "Problem",
         heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
