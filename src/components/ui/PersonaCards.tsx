@@ -12,7 +12,7 @@ export default function PersonaCards({ items }: { items: Persona[] }) {
         <div key={p.name} className="flex flex-col gap-2">
           <div className="flex gap-2">
             <div className="bg-surface-200 flex items-center justify-center p-4 shrink-0">
-              <Image src={p.avatar} alt="" width={80} height={80} className="w-14 h-14" />
+              <Image src={p.avatar} alt="" width={240} height={240} quality={95} className="w-14 h-14" />
             </div>
             <div className="bg-surface-200 flex-1 flex flex-col justify-center px-5 py-4">
               <h4 className="text-base font-medium text-text-primary">{p.name}</h4>
