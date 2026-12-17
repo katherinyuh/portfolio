@@ -126,7 +126,7 @@ export default function AnnotatedImage({
                 viewport={{ once: true, amount: 0.6 }}
                 transition={{ duration: 0.35, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
-                <Badge n={i + 1} active={active === i} className="shadow-[0_2px_8px_rgba(0,0,0,0.18)] ring-2 ring-white" />
+                <Badge n={i + 1} active={active === i} className="shadow-[0_2px_8px_rgba(0,0,0,0.18)]" />
               </motion.div>
               <AnimatePresence>{active === i && a.references?.length ? <ReferenceCard a={a} /> : null}</AnimatePresence>
             </div>
