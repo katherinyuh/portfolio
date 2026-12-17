@@ -555,6 +555,31 @@ export const projects: Project[] = [
       },
       {
         type: "text",
+        label: "Design decisions",
+        heading: "A quiet signal, plus a list developers can come back to",
+        content: [
+          "**Dimming instead of a squiggly underline**",
+          "My research showed that how loudly an editor flags unused variables matches how strict the language is. COBOL still runs with unused variables, so I dimmed them, the same quiet signal Python and TypeScript use. A squiggly underline is more visible, but it can read like an error and gets noisy in large files, and IBM's programs are full of variables nobody is sure they still need.",
+        ],
+      },
+      {
+        type: "imageFrame",
+        src: "/images/ibm/dimmed-unused-variable.svg",
+        alt: "Dimmed unused variable",
+        width: 813,
+        height: 486,
+      },
+      {
+        type: "text",
+        content: [
+          "**Adding the Problems panel**",
+          "Dimming alone can be easy to miss, and it doesn't give Kathleen a full picture. Without a list of unused variables in the file, she would still have a reason to go back to Eclipse.",
+          "The Problems panel lists them live and updates as she edits, so she never has to re-run a check. It also sits where Eclipse's error log does, so it feels familiar. For Deb, it adds more signals: if she misses the dimming, she can still notice the panel or the status bar count.",
+          "The underline on its own would have been simpler to build, and dimming with the Problems panel meant more to design and build. The team decided it was worth it to support both users and reduce long-term workflow friction.",
+        ],
+      },
+      {
+        type: "text",
         label: "Iterations",
         heading: "Refining with engineering",
         content: [
