@@ -102,8 +102,9 @@ const wrap = (x: number, length: number) => ((((x + length / 2) % length) + leng
 const mod = (n: number, length: number) => ((n % length) + length) % length;
 
 // Whether the intro card has already shrunk into the strip on this visit, so coming back to the homepage from a case
-// study finds the strip as it was left rather than opening again. A fresh page load starts over.
-let openedThisVisit = false;
+// study finds the strip as it was left rather than opening again. The full-screen opening is switched off for now:
+// the homepage starts on the strip and loads in instead (see IntroCard). Set this to false to bring the opening back.
+let openedThisVisit = true;
 
 /**
  * Carousel: one card per project (its cover picture) in a horizontal strip that loops forever. Scroll (either
@@ -589,7 +590,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
           gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
           a brightened blur of its picture. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div aria-hidden className="intro-in pointer-events-none absolute inset-0 [--intro-delay:0.9s]">
         {set.map((tile, item) => {
           const gradient = tile.project && gradientOf(tile.project);
           return (
@@ -676,7 +677,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
+                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:0.9s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
@@ -750,7 +751,7 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 /** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
  * homepage hero's - only light, to read on the dark rays. */
 /** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
-const INTRO_IN_MS = 2100;
+const INTRO_IN_MS = 1900;
 
 function IntroCard({ still }: { still: boolean }) {
   // The load-in plays once per page load; afterwards the page is marked so the intro card shows straight away.
@@ -760,8 +761,9 @@ function IntroCard({ still }: { still: boolean }) {
   }, []);
   return (
     <div className="relative h-full w-full overflow-hidden bg-black text-white">
-      {/* Loading in: the rays first, then the headline, then each line under it (and the scroll note, in Header). */}
-      <div className="intro-in absolute inset-0" style={{ "--intro-delay": "0s" } as React.CSSProperties}>
+      {/* Loading in: the headline first, then each line under it, then the rays behind them, with the glow and the
+          other cards. Until then the card is plain black, so the white text reads. */}
+      <div className="intro-in absolute inset-0 [--intro-delay:0.9s]">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
       </div>
       {/* A light black wash over the rays, to calm them down behind the text. */}
@@ -779,7 +781,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="intro-in text-balance [--intro-delay:0.35s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="intro-in text-balance [--intro-delay:0.1s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
@@ -798,7 +800,7 @@ function IntroCard({ still }: { still: boolean }) {
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
         <div className="flex flex-col text-base leading-7 text-white/70">
-          <p className="intro-in flex items-center gap-x-[0.3em] [--intro-delay:0.65s]">
+          <p className="intro-in flex items-center gap-x-[0.3em] [--intro-delay:0.4s]">
             Prev. product design intern @
             <span
               role="img"
@@ -807,7 +809,7 @@ function IntroCard({ still }: { still: boolean }) {
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
-          <p className="intro-in [--intro-delay:0.85s]">Fourth-year cognitive science @ UC Davis</p>
+          <p className="intro-in [--intro-delay:0.6s]">Fourth-year cognitive science @ UC Davis</p>
         </div>
       </div>
     </div>
