@@ -14,6 +14,7 @@ import VideoFrame from "@/components/ui/VideoFrame";
 import MediaRow from "@/components/ui/MediaRow";
 import MentalModels from "@/components/ui/MentalModels";
 import AnnotatedImage from "@/components/ui/AnnotatedImage";
+import ClublyFilters from "@/components/ui/ClublyFilters";
 import { LightboxProvider, useZoomable } from "@/components/ui/MediaLightbox";
 import CountUpNumber from "@/components/ui/CountUpNumber";
 
@@ -186,6 +187,10 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               videoRatio={block.videoRatio}
               references={block.references}
             />
+          </div>
+        ) : block.type === "clublyFilters" ? (
+          <div key={i} className={`${gap} w-full`}>
+            <ClublyFilters />
           </div>
         ) : block.type === "annotatedImage" ? (
           <div key={i} className={`${gap} w-full`}>
