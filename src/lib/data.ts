@@ -493,18 +493,10 @@ export const projects: Project[] = [
     caseStudy: [
       {
         type: "text",
-        callout: true,
-        heading: "Case study in progress!",
-        content:
-          "I'm still working on putting this case study together, but I wanted to share my work in the meantime. There are a few things I'm still refining and documenting, but I hope this gives you a glimpse into the project and my design process.",
-      },
-      {
-        type: "text",
         label: "Overview",
         content: [
-          "Many experienced developers at IBM still work in Eclipse, an older development tool, while new hires work in VS Code. IBM wants to move to VS Code as part of a bigger push to modernize development. As experienced developers retire, the newer developers replacing them expect to keep using the tools they know, so they can work more independently and start contributing sooner. But for experienced developers to make the switch, VS Code needs to do what Eclipse already does.",
-          "**Business goal: drive VS Code adoption to modernize development and help new developers become productive faster.**",
-          "I was the sole designer on a feature for IBM Z Open Editor that closes one of those gaps: telling developers when a variable they declared is no longer used. I worked on it over 7 weeks alongside other projects and took it from zero to one, with guidance from my mentor, Hetal. Saile and Subhayu, the engineers, had already built the logic and were waiting on design, and Luis, our PM, gave me the business context.",
+          "Many experienced developers at IBM still work in Eclipse, an older development tool, while new hires work in VS Code. **To modernize how its teams build software, IBM wants everyone on VS Code.** That matters more as experienced developers retire: the newer developers who replace them want to keep using the tools they know, so they can work on their own and start contributing sooner. But experienced developers won't switch until VS Code can do everything Eclipse already does.",
+          "As the **sole designer** on a feature for IBM Z Open Editor, I helped close one of those gaps by letting developers know when a variable they set up is no longer being used.",
         ],
       },
       {
@@ -513,6 +505,7 @@ export const projects: Project[] = [
         heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
         content: [
           "After decades of changes and handoffs, IBM's mainframe programs are full of variables nobody is sure they still need. An unused variable is like a color style in a Figma file that no layer uses anymore: it doesn't break anything, but it clutters the file, and without feedback nobody can tell if it's a leftover or something someone meant to apply and missed.",
+          "What that costs depends on who you are. Experienced developers know to look for unused variables, but checking for them interrupts their work. Newer developers often don't know to look at all.",
         ],
       },
       {
@@ -555,7 +548,7 @@ export const projects: Project[] = [
         heading: "Learning the mental models developers already have",
         content: [
           "Before ideating, I compared how Python, Java, TypeScript, C/C++, Rust, and Go handle unused variables in VS Code: their visual signals, explanations, and actions. How loudly an editor flags unused variables matched how strict the language is. Python and TypeScript just dim them, since the code still runs. COBOL runs with unused variables too, so a subtle signal fits.",
-          "I used Bob and Copilot to find the most popular languages and their extensions, and asked for sources so I could verify. Bob also drafted sample code, but its description of the warnings didn't look right to me, so I ran the code in VS Code myself. Bob turned out to be wrong, so I based the analysis on what VS Code actually does.",
+          "I used AI to find the most popular languages and their extensions, and asked it for sources so I could check its answers. It also drafted sample code, but its description of the warnings didn't look right to me, so I ran the code in VS Code myself. The AI turned out to be wrong, so I based my analysis on what VS Code actually does.",
         ],
       },
       {
@@ -598,7 +591,7 @@ export const projects: Project[] = [
         type: "text",
         label: "Key learnings",
         content: [
-          "**Use AI to move fast, but review every output**",
+          "**Review outputs from AI**",
           "Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear.",
           "**Understand the problem before jumping into solutions**",
           "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
