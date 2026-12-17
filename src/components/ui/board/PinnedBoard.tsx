@@ -262,7 +262,7 @@ export function PinnedBoard() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/board/to-do-list.svg"
-            alt="A yellow to-do note: run half marathon (done), sky dive, do 8 pull ups, bake rat cookies (done)"
+            alt="A yellow to-do note: run a half marathon (done), bake rat cookies (done), sky dive"
             draggable={false}
             className="h-full w-full select-none"
           />
