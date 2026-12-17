@@ -34,8 +34,9 @@ const fallbackCaseStudy: CaseStudyBlock[] = [
 //   a big headline to a button, 1rem → 1.5rem; the button to the picture below it is the text-to-picture gap
 const GAP_TEXT_MEDIA = "mb-5 md:mb-8";
 // Padding round the hero picture on its gradient: 6% of the hero's width on every side, except where a project
-// needs its own. Laminar's Insights mockup sits 3% from the top, the same as Clubly's window in its recording.
-const HERO_PADDING: Record<string, string> = { "route-optimization": "px-[6%] pt-[3%] pb-[6%]" };
+// needs its own. Laminar's Insights mockup sits 3% from the top (the same as Clubly's window in its recording) and
+// 3% from the bottom.
+const HERO_PADDING: Record<string, string> = { "route-optimization": "px-[6%] py-[3%]" };
 const GAP_SECTION = "mb-14 md:mb-24";
 
 // The gap under a block, from what comes next.
