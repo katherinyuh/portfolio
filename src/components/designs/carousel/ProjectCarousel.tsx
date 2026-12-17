@@ -677,7 +677,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:0.9s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden"}`}
+                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:0.9s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
@@ -760,14 +760,14 @@ function IntroCard({ still }: { still: boolean }) {
     return () => window.clearTimeout(t);
   }, []);
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black text-white">
-      {/* Loading in: the headline first, then each line under it, then the rays behind them, with the glow and the
-          other cards. Until then the card is plain black, so the white text reads. */}
-      <div className="intro-in absolute inset-0 [--intro-delay:0.9s]">
+    <div className="relative h-full w-full overflow-hidden text-white">
+      {/* Loading in: the headline first, then each line under it, in dark ink straight on the page; then the card's
+          dark background and rays behind them, as the words turn white, along with the glow and the other cards. */}
+      <div className="intro-in absolute inset-0 bg-black [--intro-delay:0.9s]">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
+        {/* A light black wash over the rays, to calm them down behind the text. */}
+        <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
       </div>
-      {/* A light black wash over the rays, to calm them down behind the text. */}
-      <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
       {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
           to 1, set by the strip): opened, the headline is 41.6px, and the text sits where it does on the live site -
           22-30px in on a phone or tablet, and in a wide centred column on a wider screen. A phone's card grows wider than the screen as it settles,
@@ -781,7 +781,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="intro-in text-balance [--intro-delay:0.1s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="intro-in intro-ink-primary text-balance [--intro-delay:0.1s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
@@ -800,16 +800,16 @@ function IntroCard({ still }: { still: boolean }) {
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
         <div className="flex flex-col text-base leading-7 text-white/70">
-          <p className="intro-in flex items-center gap-x-[0.3em] [--intro-delay:0.4s]">
+          <p className="intro-in intro-ink-secondary flex items-center gap-x-[0.3em] [--intro-delay:0.4s]">
             Prev. product design intern @
             <span
               role="img"
               aria-label="IBM"
-              className="block h-[1.05em] bg-white/70 [aspect-ratio:61/24]"
+              className="intro-ink-fill block h-[1.05em] bg-white/70 [aspect-ratio:61/24]"
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
-          <p className="intro-in [--intro-delay:0.6s]">Fourth-year cognitive science @ UC Davis</p>
+          <p className="intro-in intro-ink-secondary [--intro-delay:0.6s]">Fourth-year cognitive science @ UC Davis</p>
         </div>
       </div>
     </div>

@@ -199,9 +199,28 @@ html[data-bending] [data-bend] video {
 .intro-in {
   animation: intro-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both;
 }
-:root[data-intro-seen] .intro-in {
+/* The intro card's words first show in the page's own ink on the page, then turn to their colour on the card as its
+   dark background loads in behind them (at --ink-delay). Only a start colour is given, so each ends on its own. */
+@keyframes intro-ink-primary { from { color: rgb(var(--text-primary)); } }
+@keyframes intro-ink-secondary { from { color: rgb(var(--text-secondary)); } }
+@keyframes intro-ink-fill { from { background-color: rgb(var(--text-secondary)); } }
+.intro-in.intro-ink-primary {
+  animation:
+    intro-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both,
+    intro-ink-primary 0.9s ease-in-out var(--ink-delay, 0.9s) both;
+}
+.intro-in.intro-ink-secondary {
+  animation:
+    intro-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both,
+    intro-ink-secondary 0.9s ease-in-out var(--ink-delay, 0.9s) both;
+}
+.intro-ink-fill {
+  animation: intro-ink-fill 0.9s ease-in-out var(--ink-delay, 0.9s) both;
+}
+:root[data-intro-seen] .intro-in,
+:root[data-intro-seen] .intro-ink-fill {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-in { animation: none; }
+  .intro-in, .intro-ink-fill { animation: none; }
 }
