@@ -505,26 +505,6 @@ export const projects: Project[] = [
         heading: "Without feedback on unused variables, developers struggle to identify unnecessary code and potential mistakes",
         content: [
           "After decades of changes and handoffs, IBM's mainframe programs are full of variables nobody is sure they still need. An unused variable is like a color style in a Figma file that no layer uses anymore: it doesn't break anything, but it clutters the file, and without feedback nobody can tell if it's a leftover or something someone meant to apply and missed.",
-          "What that costs depends on who you are. Experienced developers know to look for unused variables, but checking for them interrupts their work. Newer developers often don't know to look at all.",
-        ],
-      },
-      {
-        type: "personas",
-        items: [
-          {
-            name: "Kathleen",
-            role: "Experienced developer",
-            avatar: "/images/ibm/avatar-kathleen.png",
-            painPoint: "Switches back to Eclipse, where highlighting unused variables takes 4 actions and has to be re-run after every edit.",
-            need: "Efficiency and continuity.",
-          },
-          {
-            name: "Deb",
-            role: "Early-tenure developer",
-            avatar: "/images/ibm/avatar-deb.png",
-            painPoint: "Gets no visual indicator in VS Code, so she only finds unused variables in code review.",
-            need: "Visibility and actionability.",
-          },
         ],
       },
       {
@@ -578,7 +558,7 @@ export const projects: Project[] = [
       },
       {
         type: "video",
-        src: "/videos/ibm-kathleen-workflow-delete.mp4",
+        src: "/videos/ibm-workflow-delete.mp4",
         alt: "Deleting code leaves four unused variables, which appear in the Problems panel and are removed with one Quick Fix",
         ratio: 3804 / 2350,
         width: "prose",
