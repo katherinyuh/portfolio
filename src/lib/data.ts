@@ -590,8 +590,9 @@ export const projects: Project[] = [
         ratio: 3804 / 2350,
         width: "prose",
         windowCorners: true,
-        // In on the Problems panel once it fills in (5.4s), out again once the Quick Fix has emptied it (11.1s).
-        zoom: { from: 5.6, to: 11.6, x: 0.27, y: 0.5, scale: 2 },
+        // Trimmed to start just before the code is highlighted. In on the Problems panel once it fills in (2.0s),
+        // out again once the Quick Fix has emptied it (7.7s).
+        zoom: { from: 2.2, to: 8.2, x: 0.27, y: 0.5, scale: 2 },
       },
       {
         type: "text",
