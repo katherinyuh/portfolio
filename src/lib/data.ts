@@ -21,6 +21,10 @@ export type PhotoGalleryItem = {
 };
 
 /** One card in a CardRow: a bold title with a few short lines under it. */
+/** Zoom in on part of a video between two moments of it (in seconds). The box shown starts at x, y (shares of the
+    video's width and height, from the top left) and is 1/scale of the video wide and tall. */
+export type VideoZoom = { from: number; to: number; x: number; y: number; scale: number };
+
 /** One persona card: avatar and name on top, then what gets in their way and what they need. */
 export type Persona = { name: string; role: string; avatar: string; painPoint: string; need: string };
 
@@ -42,7 +46,7 @@ export type CaseStudyBlock =
       `tightY`: 24px of padding above and below the media at every width, instead of growing on sm screens and up.
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }
-  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose"; /** The video is a whole app window: round its corners like a macOS window, as on the home page card mock-ups. */ windowCorners?: boolean }
+  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose"; /** The video is a whole app window: round its corners like a macOS window, as on the home page card mock-ups. */ windowCorners?: boolean; zoom?: VideoZoom }
   | { type: "personas"; items: Persona[] }
   /** `padding` overrides the frame's default even inset on every side - pass Tailwind padding classes, e.g.
       "pt-6 pr-6" to drop the left/bottom inset and let the image sit flush against those two edges. */
@@ -578,6 +582,16 @@ export const projects: Project[] = [
           "The Problems panel lists them live and updates as she edits, so she never has to re-run a check. It also sits where Eclipse's error log does, so it feels familiar. For Deb, it adds more signals: if she misses the dimming, she can still notice the panel or the status bar count.",
           "The underline on its own would have been simpler to build, and dimming with the Problems panel meant more to design and build. The team decided it was worth it to support both users and reduce long-term workflow friction.",
         ],
+      },
+      {
+        type: "video",
+        src: "/videos/ibm-kathleen-workflow-delete.mp4",
+        alt: "Deleting code leaves four unused variables, which appear in the Problems panel and are removed with one Quick Fix",
+        ratio: 3804 / 2350,
+        width: "prose",
+        windowCorners: true,
+        // In on the Problems panel once it fills in (5.4s), out again once the Quick Fix has emptied it (11.1s).
+        zoom: { from: 5.6, to: 11.6, x: 0.27, y: 0.5, scale: 2 },
       },
       {
         type: "text",
