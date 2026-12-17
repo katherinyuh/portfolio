@@ -53,7 +53,7 @@ export default function CaseStudyToc({ labels }: { labels: string[] }) {
   return (
     <nav
       aria-label="On this page"
-      className="fixed left-12 top-[108px] z-30 hidden w-[180px] transition-opacity duration-300 min-[1200px]:block"
+      className="fixed left-12 top-[114px] z-30 hidden w-[180px] transition-opacity duration-300 min-[1200px]:block"
       style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? "auto" : "none" }}
     >
       <Link
