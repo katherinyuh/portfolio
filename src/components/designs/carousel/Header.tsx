@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { navLinks, siteConfig } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { RollText } from "@/components/RollText";
-import { WaveText } from "@/components/WaveText";
 import { useDesign } from "../DesignContext";
 
 /** Sent when the name is clicked on the Carousel's homepage, for the strip to come back round to the intro card. */
@@ -53,8 +52,7 @@ export function Header() {
           }}
           className={cn("group block w-fit text-text-primary transition-colors duration-200", clear && over)}
         >
-          {/* Hovered, its letters hop up one after another. */}
-          <WaveText text={siteConfig.name} />
+          {siteConfig.name}
         </Link>
       </div>
       {!carousel && (
