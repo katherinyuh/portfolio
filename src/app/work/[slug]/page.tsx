@@ -33,6 +33,9 @@ const fallbackCaseStudy: CaseStudyBlock[] = [
 //   between sections  3.5rem  → 6rem   (a section starts at a text block with a label)
 //   a big headline to a button, 1rem → 1.5rem; the button to the picture below it is the text-to-picture gap
 const GAP_TEXT_MEDIA = "mb-5 md:mb-8";
+// Padding round the hero picture on its gradient: 6% of the hero's width on every side, except where a project
+// needs its own. Laminar's Insights mockup sits 3% from the top, the same as Clubly's window in its recording.
+const HERO_PADDING: Record<string, string> = { "route-optimization": "px-[6%] pt-[3%] pb-[6%]" };
 const GAP_SECTION = "mb-14 md:mb-24";
 
 // The gap under a block, from what comes next.
@@ -120,7 +123,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           up it stays in the column, clear of the table of contents in the left margin. Inside, the picture sits
           the same distance (6% of the hero's width) from every edge of the gradient. */}
       <div
-        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] min-[1200px]:[--hw:100%] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "p-[6%]"}`}
+        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] min-[1200px]:[--hw:100%] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : HERO_PADDING[project.slug] ?? "p-[6%]"}`}
         style={gradientOf(project)}
       >
         <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
