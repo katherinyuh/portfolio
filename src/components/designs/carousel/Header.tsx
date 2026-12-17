@@ -40,7 +40,7 @@ export function Header() {
           ? "px-[15px] pt-[15px] min-[810px]:px-[30px] min-[810px]:pb-4 min-[810px]:pt-[30px]"
           : "px-6 pt-6 lg:px-12 lg:pb-4 lg:pt-8"
       }`}>
-      {pinned && <HeaderBlur />}
+      {pinned && <HeaderBlur short={pathname.startsWith("/work/")} />}
       <div>
         <Link
           href="/"
@@ -98,10 +98,11 @@ const HEADER_BLURS = [0.5, 1, 2, 4, 8, 16, 32, 64]; // px, from the layer neares
 const BAND = 100 / HEADER_BLURS.length; // each band's height, as a share of the blur's height (12.5%)
 
 /** The blur behind the pinned header: a 140px band across the top of the window that blurs whatever scrolls up
- * under it, strongest at the very top and fading to nothing at its bottom edge. */
-function HeaderBlur() {
+ * under it, strongest at the very top and fading to nothing at its bottom edge. On a case study it's 132px, so it
+ * clears the top of "Back to works" and the title. */
+function HeaderBlur({ short = false }: { short?: boolean }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[140px]">
+    <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 -z-10 ${short ? "h-[132px]" : "h-[140px]"}`}>
       {HEADER_BLURS.map((blur, k) => {
         // Measured up from the bottom edge: fades in over one band, holds for two, fades out over the next. The
         // heaviest layer, at the top, holds to the very edge.
