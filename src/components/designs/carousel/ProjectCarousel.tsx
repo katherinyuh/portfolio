@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { siteConfig, type Project } from "@/lib/data";
 import { coverOf, gradientOf, isGif, videoOf } from "./cover";
-import { CompanyName } from "@/components/ui/CompanyName";
 import { GodRays } from "./GodRays";
 import { CardBend, type Placement } from "./CardBend";
 import { paintCard, prepareCard } from "./cardArt";
@@ -735,15 +734,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             data-cursor-label={project.comingSoon ? "Coming soon" : "View"}
             className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
           >
-            <div className="flex items-baseline gap-3 text-sm text-text-muted">
-              {project.comingSoon && (
-                <>
-                  <span className="font-mono">Coming soon</span>
-                  <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
-                </>
-              )}
-              <CompanyName project={project} extra={project.logo?.extra} />
-            </div>
+            {project.comingSoon && <span className="font-mono text-sm text-text-muted">Coming soon</span>}
             <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{project.title}</p>
             <p className="mx-auto max-w-xl text-base text-text-muted">{project.description}</p>
           </Link>
