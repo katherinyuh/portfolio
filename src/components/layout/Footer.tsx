@@ -7,6 +7,21 @@ import { OrbDrop } from "@/components/ui/OrbDrop";
 import { RollText } from "@/components/RollText";
 import { useDesign } from "@/components/designs/DesignContext";
 
+// When the site was last built, in the visitor's own time zone. The time zone is only known in the browser, so it is
+// filled in after the page loads.
+const BUILT_AT = process.env.NEXT_PUBLIC_BUILD_TIME;
+const formatLocal = (iso: string) => {
+  const date = new Date(iso);
+  const datePart = new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }).format(date);
+  const timePart = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(date);
+  return `${datePart} @ ${timePart}`;
+};
+
 // How much of the screen the footer takes up (the layout leaves the same amount of room under the page).
 const FOOTER_HEIGHT = 1;
 
@@ -18,6 +33,10 @@ const FOOTER_HEIGHT = 1;
 export function Footer() {
   const root = useRef<HTMLElement>(null);
   const [showing, setShowing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  useEffect(() => {
+    if (BUILT_AT) setLastUpdated(formatLocal(BUILT_AT));
+  }, []);
 
   // How much of the footer has been uncovered: the page's bottom edge has moved up this far.
   useEffect(() => {
@@ -65,6 +84,9 @@ export function Footer() {
           <h2 className="text-3xl font-serif font-medium leading-snug">Thank you for being here!</h2>
           <p className="mt-3 text-base text-surface-50/80">Move your mouse through the orbs.</p>
           <p className="mt-8 text-sm text-surface-50/70">Supposed to be finished months ago by {siteConfig.name}</p>
+          {lastUpdated && (
+            <p className="mt-2 font-mono text-xs uppercase tabular-nums text-surface-50/70">Last updated: {lastUpdated}</p>
+          )}
         </div>
 
         <div className="flex gap-12 text-base lg:gap-16">

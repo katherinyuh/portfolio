@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks, siteConfig } from "@/lib/data";
@@ -128,28 +127,10 @@ function HeaderBlur() {
   );
 }
 
-// When the site was last built, in the visitor's own time zone. The time zone is only known in the browser, so it is
-// filled in after the page loads.
-const BUILT_AT = process.env.NEXT_PUBLIC_BUILD_TIME;
-const formatLocal = (iso: string) => {
-  const date = new Date(iso);
-  const datePart = new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }).format(date);
-  const timePart = new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  }).format(date);
-  return `${datePart} @ ${timePart}`;
-};
-
-/** Carousel: when the site was last updated, in the bottom right of the homepage's first screen. */
+/** Carousel: the homepage's bottom bar, with the scroll note for the full-screen opening. ("Last updated" is in the
+ * site footer now.) */
 export function Footer() {
   const { design } = useDesign();
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
-  useEffect(() => {
-    if (BUILT_AT) setLastUpdated(formatLocal(BUILT_AT));
-  }, []);
 
   return (
     <footer
@@ -165,7 +146,6 @@ export function Footer() {
       >
         <span className="intro-in [--intro-delay:1.15s]">Scroll to view work</span>
       </span>
-      {lastUpdated && <span className="tabular-nums">Last updated: {lastUpdated}</span>}
     </footer>
   );
 }
