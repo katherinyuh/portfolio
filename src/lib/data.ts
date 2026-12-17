@@ -539,9 +539,9 @@ export const projects: Project[] = [
       },
       {
         type: "video",
-        src: "/videos/ibm-single-unused-variable.mp4",
-        alt: "Single unused variable",
-        ratio: 2786 / 1718,
+        src: "/videos/ibm-unused-variable-dimming.mp4",
+        alt: "Typing a COBOL variable in VS Code that is dimmed and flagged as unused",
+        ratio: 3804 / 2350,
         width: "prose",
       },
       {
