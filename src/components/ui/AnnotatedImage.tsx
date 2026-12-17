@@ -100,7 +100,7 @@ export default function AnnotatedImage({
 
   return (
     <div className="w-full">
-      <div className="bg-surface-200 p-6 sm:p-10">
+      <div className="bg-surface-200 p-6">
         <div className="relative">
           <Image
             src={src}
