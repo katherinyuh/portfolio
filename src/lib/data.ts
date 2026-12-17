@@ -537,7 +537,7 @@ export const projects: Project[] = [
       {
         type: "text",
         label: "Solution",
-        heading: "Unused variables flagged automatically, from first signal to fix, inside VS Code",
+        heading: "Unused variables flagged automatically inside VS Code",
         content:
           "Unused variables are dimmed in the editor, with a hover that explains why, a Quick Fix that removes them, and a Problems panel list that updates on its own as developers edit. No switching to Eclipse, no 4-step process, and no re-running the check after every edit. The feature is now live.",
       },
@@ -561,10 +561,10 @@ export const projects: Project[] = [
       {
         type: "text",
         label: "Design decisions",
-        heading: "A quiet signal, plus a list developers can come back to",
+        heading: "Appropriate signaling",
         content: [
           "**Dimming instead of a squiggly underline**",
-          "My research showed that how loudly an editor flags unused variables matches how strict the language is. COBOL still runs with unused variables, so I dimmed them, the same quiet signal Python and TypeScript use. A squiggly underline is more visible, but it can read like an error and gets noisy in large files, and IBM's programs are full of variables nobody is sure they still need.",
+          "COBOL still runs with unused variables, so dimming is the right level of signal: it shows a variable isn't used without treating it like an error. It's also less noisy than underlining, or dimming and underlining together, in files full of variables nobody is sure they still need.",
         ],
       },
       {
@@ -577,10 +577,8 @@ export const projects: Project[] = [
       {
         type: "text",
         content: [
-          "**Adding the Problems panel**",
-          "Dimming alone can be easy to miss, and it doesn't give Kathleen a full picture. Without a list of unused variables in the file, she would still have a reason to go back to Eclipse.",
-          "The Problems panel lists them live and updates as she edits, so she never has to re-run a check. It also sits where Eclipse's error log does, so it feels familiar. For Deb, it adds more signals: if she misses the dimming, she can still notice the panel or the status bar count.",
-          "The underline on its own would have been simpler to build, and dimming with the Problems panel meant more to design and build. The team decided it was worth it to support both users and reduce long-term workflow friction.",
+          "**Comprehensive and persistent list of unused variables**",
+          "I added the Problems panel because it lists every unused variable in the file in one view, and it updates automatically as developers edit, so there's no check to re-run.",
         ],
       },
       {
@@ -593,49 +591,6 @@ export const projects: Project[] = [
         // Trimmed to start just before the code is highlighted. In on the Problems panel once it fills in (2.0s),
         // out again once the Quick Fix has emptied it (7.7s).
         zoom: { from: 2.2, to: 8.2, x: 0.27, y: 0.5, scale: 2 },
-      },
-      {
-        type: "text",
-        label: "Iterations",
-        heading: "Refining with engineering",
-        content: [
-          "During our call, Saile asked whether developers could fix all unused variables at once. I hadn't considered that, so I asked where developers would expect to find it before deciding where to put it. Based on his answer, I added \"Remove all unused variables in file\" to the Quick Fix menu.",
-          "I also fleshed out the Problems panel. Each entry now explains why the variable is flagged, and developers can use Quick Fix straight from the panel, a pattern I saw across a few other languages when I revisited my competitive analysis.",
-        ],
-      },
-      {
-        type: "video",
-        src: "/videos/ibm-problems-panel.mp4",
-        alt: "Problems panel",
-        ratio: 1630 / 488,
-        width: "prose",
-      },
-      {
-        type: "text",
-        content: [
-          "When Saile reviewed the additions, I learned not everything from other languages carried over. My hover and Quick Fix menus let developers suppress the warning or mark a variable as intentionally unused, but that wasn't possible. The only way to remove the dimming is turning the feature off, so I replaced those options with one that leads to settings.",
-          "He also flagged the Problems panel copy. Details about where the variable was created were hard to provide and redundant, since the line number is already shown, and the extra words might make developers complain. I cut it down.",
-          "For the final designs, I switched to Figma. I tried AI here too, but it couldn't get the details right, so I designed them myself to make sure everything was accurate.",
-        ],
-      },
-      {
-        type: "mediaRow",
-        width: "prose",
-        tightY: true,
-        stacked: true,
-        items: [
-          { kind: "video", src: "/videos/ibm-inline-hover.mp4", alt: "In line hover", ratio: 1632 / 688 },
-          { kind: "video", src: "/videos/ibm-quick-fix.mp4", alt: "Quick fix", ratio: 1632 / 688 },
-        ],
-      },
-      {
-        type: "text",
-        label: "Outcome",
-        heading: "Shipped, and complete for both developers",
-        content: [
-          "Deb now sees a signal while reviewing code, hovers to understand why it's flagged, and removes the unused variable in 2 clicks. For Kathleen, the Problems panel lists any unused variables her edits leave behind, without her running a check or remembering to look again.",
-          "I handed off to Saile and Subhayu before the release, and the feature is now live. When I reviewed it with Luis, he said it covered both single and multiple unused variables and looked complete. Z Open Editor runs on customers' own systems, so IBM doesn't track usage.",
-        ],
       },
       {
         type: "text",
