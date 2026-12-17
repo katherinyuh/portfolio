@@ -23,6 +23,8 @@ export interface Annotation {
   text: string;
   /** Shown beside the number while it (or its explanation) is hovered. */
   references?: AnnotationReference[];
+  /** Which side of the number the screenshots open on. Defaults to the side with more room. */
+  cardSide?: "left" | "right";
 }
 
 /** The number badge, used both on the picture and beside each explanation. */
@@ -40,7 +42,7 @@ function Badge({ n, active, className = "" }: { n: number; active: boolean; clas
 
 /** The platform screenshots for one number. Opens on the side of the number with more room. */
 function ReferenceCard({ a }: { a: Annotation }) {
-  const toLeft = a.x > 50;
+  const toLeft = a.cardSide ? a.cardSide === "left" : a.x > 50;
   const fromTop = a.y < 35;
   return (
     // The outer div places the card; the inner one animates (its transform would undo the centring).
