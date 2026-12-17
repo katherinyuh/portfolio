@@ -78,7 +78,7 @@ export const gradientOf = (project: Project) => {
 
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
-  ibm: "/videos/ibm-walkthrough-v5.mp4", // v4 without the Quick Fix: zooms back out after the banner closes
+  ibm: "/videos/ibm-walkthrough-v6.mp4", // v4 without the Quick Fix: zooms back out as soon as the banner closes
   clubly: "/videos/clubly-card-v8.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
