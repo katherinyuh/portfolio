@@ -170,6 +170,7 @@ export const projects: Project[] = [
     caseStudy: [
       {
         type: "text",
+        label: "Overview",
         content: [
           "**As the team’s official designer, I led the effort by synthesizing user interviews and past customer feedback into a flexible navigation system that aligned with facility managers’ workflows and accommodated diverse user needs.** The project’s goal was to drive higher adoption and customer retention rates.",
           "During this memorable summer, I was a product design intern at Laminar, a clean-tech startup that uses patented inline sensors and AI to modernize fluid systems in manufacturing. My favorite (hence the case study dedication 🌟) of the four projects I worked on was redesigning the summary page of Insights, a platform where customers view industrial process analytics.",
