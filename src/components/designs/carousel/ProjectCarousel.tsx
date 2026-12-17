@@ -29,7 +29,7 @@ const FOCUS_BLURS = [0.5, 1, 2, 4, 8, 16, 32, 64]; // px, from the layer nearest
 const FOCUS_BAND = 100 / FOCUS_BLURS.length; // each band's width, as a share of the blur's width (12.5%)
 // How far in from each side the blur reaches: the room beside a middle card (taken as 16:10), plus a little, so it
 // starts just inside the middle card's edge. A phone's middle card fills the screen, leaving only a thin edge.
-const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2 + 40px))`;
+const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2 + 16px))`;
 // Ambient glow: a heavily blurred wash of the middle card's colours, filling the page behind the strip and caption,
 // fading over to the next card's as the strip moves on.
 const GLOW_BLUR = 90; // px
@@ -331,7 +331,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       // Out of the blur: the middle card's edges sit no deeper into the side blur than its two faintest bands (0.5
       // and 1px), which a 16:10 card resting in the middle already reaches. Measured as how far the card may be off
       // centre; a card too wide for that must be all but dead centre.
-      const blurW = Math.max(24, (width - cardHeight * 1.6) / 2 + 40); // FOCUS_WIDTH, in px
+      const blurW = Math.max(24, (width - cardHeight * 1.6) / 2 + 16); // FOCUS_WIDTH, in px
       const slack = Math.max(CLEAR_SLACK, width / 2 - blurW * (1 - 2 / FOCUS_BLURS.length) - (widths[mod(nearest, set.length)] ?? 0) / 2);
       const isClear = free && grow === 0 && Math.abs(centreOf(nearest) - m.offset) <= slack;
       if (isClear !== clearRef.current) {
