@@ -185,6 +185,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     const strip = stripRef.current;
     if (!el) return;
 
+    // Back from a case study ("/?project=<slug>"): start with that project's card in the middle, the intro card already
+    // in the strip. The query is dropped from the address once the card is there, so a reload starts the homepage over.
+    const wanted = new URLSearchParams(window.location.search).get("project");
+    let snapTo = wanted ? set.findIndex((tile) => tile.project?.slug === wanted) : -1;
+
     // The paper bend (left out for visitors who prefer less motion), drawn on a canvas over the strip. The cards
     // only bend sideways, so it needn't be any taller than they are.
     const bend = reduceMotion || !BENDING ? null : new CardBend(el);
@@ -236,6 +241,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       window.scrollTo(0, m.stageTop);
       setOpened(true);
     };
+    if (snapTo > 0 && !openedRef.current) {
+      const top = stage.current?.getBoundingClientRect().top;
+      if (top !== undefined) motion.current.stageTop = top + window.scrollY;
+      finishOpening();
+    }
 
     let frame = 0;
     let last = performance.now();
@@ -283,6 +293,13 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       });
       const centreOf = (i: number) => Math.floor(i / set.length) * setLength + (centres[mod(i, set.length)] ?? 0);
       const pitch = setLength / set.length || 1; // an average card plus its gap
+
+      if (snapTo > 0 && cardHeight > 0) {
+        const at = centreOf(snapTo);
+        Object.assign(m, { offset: at, target: at, velocity: 0, goal: snapTo, mode: "rest" });
+        snapTo = -1;
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+      }
 
       const prev = m.offset;
       if (!free) {

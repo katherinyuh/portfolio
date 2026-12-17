@@ -20,7 +20,7 @@ export const sectionId = (label: string) =>
  * from above the title on these screens), and stays there as you scroll. It fades out when the end of the case
  * study (`data-toc-end`) comes up, so it never sits on top of the footer.
  */
-export default function CaseStudyToc({ labels }: { labels: string[] }) {
+export default function CaseStudyToc({ labels, slug }: { labels: string[]; slug: string }) {
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(true);
 
@@ -56,8 +56,9 @@ export default function CaseStudyToc({ labels }: { labels: string[] }) {
       className="fixed left-12 top-[114px] z-30 hidden w-[180px] transition-opacity duration-300 min-[1200px]:block"
       style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? "auto" : "none" }}
     >
+      {/* Back to this project's card in the homepage carousel. */}
       <Link
-        href="/"
+        href={`/?project=${slug}`}
         className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary"
       >
         <span aria-hidden>←</span> Back to works
