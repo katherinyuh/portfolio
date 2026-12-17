@@ -74,7 +74,7 @@ export default function CaseStudyToc({ labels, slug }: { labels: string[]; slug:
                 document.getElementById(sectionId(label))?.scrollIntoView({ behavior: "smooth", block: "start" });
                 history.replaceState(null, "", `#${sectionId(label)}`);
               }}
-              className={`block py-2 text-base leading-6 transition-colors duration-200 hover:text-text-primary ${
+              className={`block py-2 text-sm transition-colors duration-200 hover:text-text-primary ${
                 i === active ? "text-text-primary" : "text-text-muted"
               }`}
             >
