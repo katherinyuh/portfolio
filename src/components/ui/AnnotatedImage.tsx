@@ -68,7 +68,7 @@ function ReferenceCard({ a }: { a: Annotation }) {
           height={r.height}
           sizes={`${r.displayWidth}px`}
           style={{ width: r.displayWidth }}
-          className="block h-auto max-w-none shadow-[0_2px_6px_rgba(0,0,0,0.16)]"
+          className="box-content block h-auto max-w-none bg-card p-[6px]"
         />
       ))}
     </motion.div>
