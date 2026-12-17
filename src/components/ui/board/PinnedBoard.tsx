@@ -407,10 +407,12 @@ export function PinnedBoard() {
           </FollowCaption>
         </Pin>
         <Pin label="Strange Pictures" x={525} y={163} w={108} h={166} rotate={1} z={3} hover={{ y: -80, rotate: 0, scale: 1.03, zIndex: 4 }}>
-          <Photo src="/images/board/strange-pictures.jpg" alt="Strange Pictures" sizes="12vw" />
+          <FollowCaption text="My next read!">
+            <Photo src="/images/board/strange-pictures.jpg" alt="Strange Pictures" sizes="12vw" />
+          </FollowCaption>
         </Pin>
 
-        {/* clear folder, with Hawaii and a sun pin on it */}
+        {/* clear folder, with Hawaii on it */}
         <Pin label="Clear folder" x={443} y={260} w={271} h={74} z={6} flat hover={{ scale: 1 }}>
           <div
             className="h-full w-full"
@@ -425,9 +427,6 @@ export function PinnedBoard() {
         </Pin>
         <Pin label="Hawaii photo" x={468.9} y={269.9} w={46.2} h={56.2} z={7} proportional hover={{ scale: 1 }}>
           <Art name="hawaii-polaroid" alt="Hawaii" className="inset-0 h-full w-full" />
-        </Pin>
-        <Pin label="Sun" x={605} y={265} w={70} h={70} z={7} flat proportional hover={{ scale: 1 }}>
-          <Art name="sun" alt="A gold sun pin" className="inset-0 w-full" />
         </Pin>
 
         {/* cookies, with a clip */}
