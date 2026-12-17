@@ -16,7 +16,7 @@ export interface Annotation {
 function Badge({ n, active, className = "" }: { n: number; active: boolean; className?: string }) {
   return (
     <span
-      className={`flex h-7 w-7 shrink-0 items-center justify-center bg-red-700 font-sans text-sm font-medium text-white transition-transform duration-200 sm:h-8 sm:w-8 ${
+      className={`flex h-6 w-6 shrink-0 items-center justify-center bg-red-700 font-sans text-sm font-medium text-white transition-transform duration-200 sm:h-7 sm:w-7 ${
         active ? "scale-125" : ""
       } ${className}`}
     >
@@ -92,7 +92,7 @@ export default function AnnotatedImage({
             onMouseLeave={() => setActive(null)}
           >
             <Badge n={i + 1} active={active === i} />
-            <span className="pt-0.5 text-base leading-7 text-text-secondary sm:pt-1">{a.text}</span>
+            <span className="text-base leading-6 text-text-secondary sm:leading-7">{a.text}</span>
           </li>
         ))}
       </ol>
