@@ -581,7 +581,7 @@ export const projects: Project[] = [
         type: "photoGallery",
         items: [
           { src: "/images/ibm/sf-office.jpg", alt: "Katherine standing beside the eye, cable car and M version of the IBM logo at the San Francisco office", caption: "At the San Francisco office", ratio: 1600 / 1200 },
-          { src: "/images/ibm/intern-group.jpg", alt: "Katherine with designers from other IBM teams, posing in front of the IBM logo", caption: "Designers from other teams I sat with, who helped me a lot", ratio: 1600 / 1200 },
+          { src: "/images/ibm/intern-group.jpg", alt: "Katherine with designers from other IBM teams, posing in front of the IBM logo", caption: "My unofficial second team. Not technically my team, but they adopted me anyway", ratio: 1600 / 1200 },
         ],
       },
       { type: "closing", text: "Thank you for checking this out!" },
