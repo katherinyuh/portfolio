@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * The Clubly filters (Days, Categories, Extras), rebuilt from the Figma prototype and played on their own: in each
@@ -129,68 +129,144 @@ function Pointer({ pressing }: { pressing: boolean }) {
   );
 }
 
+/** How long after the visitor leaves a panel before its demo starts again. */
+const RESUME_AFTER = 3000; // ms
+
+const HOVER_BG = "linear-gradient(90deg, #DEDEF7 0%, #E4DBF5 100%)";
+
+/**
+ * One filter panel. It plays the demo until a visitor points at it, taps it or tabs into it; then the pointer goes
+ * away and the list is theirs to scroll and tick. A few seconds after they leave, the demo starts over.
+ */
 function Panel({ f, time }: { f: Filter; time: number }) {
   const n = f.items.length;
   const listH = n * ROW_H;
   const maxScroll = Math.max(0, listH - VIEW_H);
   const pass = passLength(f);
   const cycle = pass + RESET;
-  const local = time % cycle;
-  const resetting = local >= pass;
 
-  const state = resetting ? { y: ROW_H / 2, checked: new Set<number>(), pressing: false } : at(f, local);
+  const [live, setLive] = useState(false); // the visitor is using it
+  const [mine, setMine] = useState<Set<number>>(new Set()); // what they ticked
+  const [over, setOver] = useState(-1); // the row under their mouse
+  const start = useRef(0); // the demo's clock restarts from here after a visit
+  const resume = useRef<ReturnType<typeof setTimeout>>();
+  const list = useRef<HTMLDivElement>(null);
+
+  const local = (((time - start.current) % cycle) + cycle) % cycle;
+  const resetting = local >= pass;
+  const demo = resetting ? { y: ROW_H / 2, checked: new Set<number>(), pressing: false } : at(f, local);
   // Scroll once the pointer passes 60% of the way down the list's window.
-  const scroll = Math.min(maxScroll, Math.max(0, state.y - VIEW_H * 0.6));
-  const hovered = resetting ? -1 : Math.min(n - 1, Math.floor(state.y / ROW_H));
+  const autoScroll = Math.min(maxScroll, Math.max(0, demo.y - VIEW_H * 0.6));
+  const autoHover = resetting ? -1 : Math.min(n - 1, Math.floor(demo.y / ROW_H));
+
+  // Hand over: keep what the demo had ticked and where it had scrolled to.
+  const takeOver = () => {
+    clearTimeout(resume.current);
+    if (live) return;
+    setMine(new Set(demo.checked));
+    setLive(true);
+  };
+  const leave = () => {
+    clearTimeout(resume.current);
+    resume.current = setTimeout(() => {
+      setLive(false);
+      setOver(-1);
+      start.current = timeRef.current; // start the demo from the top
+    }, RESUME_AFTER);
+  };
+  const timeRef = useRef(time);
+  timeRef.current = time;
+  useEffect(() => () => clearTimeout(resume.current), []);
+
+  // When the visitor takes over, the list becomes a real scrolling list, starting where the demo left it.
+  const handoffScroll = useRef(0);
+  if (!live) handoffScroll.current = autoScroll;
+  useLayoutEffect(() => {
+    if (live && list.current) list.current.scrollTop = handoffScroll.current;
+  }, [live]);
+
+  const toggle = (i: number) =>
+    setMine((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+
+  const checked = live ? mine : demo.checked;
+  const hovered = live ? over : autoHover;
 
   return (
     <div
+      role="group"
+      aria-label={`${f.title} filter`}
       className="relative overflow-hidden"
       style={{ width: PANEL_W, height: PANEL_H, background: BG, padding: PAD, fontFamily: FONT }}
+      onPointerEnter={takeOver}
+      onPointerLeave={leave}
+      onFocus={takeOver}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) leave();
+      }}
     >
       <div className="flex items-center justify-between" style={{ height: HEAD_H, paddingLeft: 9.956 }}>
         <span style={{ fontSize: 17.422, fontWeight: 500, color: TEXT }}>{f.title}</span>
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size icon from the Figma file */}
         <img src="/images/clubly-filters/chevron-up.svg" alt="" width={49.7778} height={49.7778} />
       </div>
-      <div className="relative overflow-hidden" style={{ height: VIEW_H }}>
+      <div
+        ref={list}
+        className={`relative ${live ? "overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "overflow-hidden"}`}
+        style={{ height: VIEW_H }}
+      >
         <div
-          style={{
-            transform: `translateY(${-scroll}px)`,
-            transition: resetting ? `transform ${RESET}s cubic-bezier(0.22, 1, 0.36, 1)` : "none",
-          }}
+          style={
+            live
+              ? undefined
+              : {
+                  transform: `translateY(${-autoScroll}px)`,
+                  transition: resetting ? `transform ${RESET}s cubic-bezier(0.22, 1, 0.36, 1)` : "none",
+                }
+          }
         >
           {f.items.map(([label, count], i) => (
-            <div
+            <button
               key={label}
-              className="flex items-center justify-between transition-[background-color,background-image] duration-300"
+              type="button"
+              role="checkbox"
+              aria-checked={checked.has(i)}
+              tabIndex={0}
+              onClick={() => toggle(i)}
+              onMouseEnter={() => setOver(i)}
+              onMouseLeave={() => setOver((o) => (o === i ? -1 : o))}
+              className="flex w-full cursor-pointer items-center justify-between text-left outline-none transition-[background-color,background-image] duration-300 focus-visible:ring-2 focus-visible:ring-[#9348FE]"
               style={{
                 height: ROW_H,
                 paddingLeft: 9.956,
                 borderRadius: 9.956,
-                backgroundImage: hovered === i ? "linear-gradient(90deg, #DEDEF7 0%, #E4DBF5 100%)" : "none",
+                backgroundImage: hovered === i ? HOVER_BG : "none",
               }}
             >
               <span style={{ fontSize: 17.422, lineHeight: 1.5, color: TEXT, whiteSpace: "nowrap" }}>
                 {label} <span style={{ color: MUTED }}>({count})</span>
               </span>
               <span className="flex shrink-0 items-center justify-center" style={{ width: ROW_H, height: ROW_H }}>
-                <Checkbox checked={state.checked.has(i)} />
+                <Checkbox checked={checked.has(i)} />
               </span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
-      {/* The pointer, over the checkbox column. Its tip sits on the row it's hovering. */}
+      {/* The demo's pointer, over the checkbox column. Its tip sits on the row it's hovering. */}
       <div
         className="pointer-events-none absolute left-0 top-0"
         style={{
-          transform: `translate(${CHECK_X - 2}px, ${PAD + HEAD_H + state.y - scroll - 2}px)`,
-          opacity: resetting ? 0 : 1,
+          transform: `translate(${CHECK_X - 2}px, ${PAD + HEAD_H + demo.y - autoScroll - 2}px)`,
+          opacity: resetting || live ? 0 : 1,
           transition: "opacity 0.3s",
         }}
       >
-        <Pointer pressing={state.pressing} />
+        <Pointer pressing={!live && demo.pressing} />
       </div>
     </div>
   );
@@ -253,8 +329,8 @@ export default function ClublyFilters() {
     <div className="bg-surface-200 p-6">
       <div
         ref={box}
-        role="img"
-        aria-label="Clubly's Days, Categories and Extras filters: a pointer moves down each list, highlighting the row under it and ticking a few checkboxes"
+        role="group"
+        aria-label="Clubly's Days, Categories and Extras filters. Point at one to scroll it and tick filters yourself."
         className="flex w-full justify-between"
         style={{ height: PANEL_H * scale }}
       >
