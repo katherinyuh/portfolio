@@ -86,29 +86,50 @@ function passLength(f: Filter) {
   return ((n - 1) * ROW_H) / SPEED + f.picks.length * CLICK_PAUSE + END_HOLD;
 }
 
-function Checkbox({ checked }: { checked: boolean }) {
+// The six states (unchecked / checked × default / hover / active) come from the "dropdown checkbox item" component
+// in the Clubly design system. It is drawn at 14px type; the panels here are 1.244× that, so every size is scaled.
+const K = 1.2444;
+const TEXT_HOVER = "#373753";
+const ACCENT = "#6060FF";
+const FADE = "150ms ease-out"; // Figma: dissolve, ease out, 150ms
+
+type RowState = "default" | "hover" | "active";
+
+function Checkbox({ checked, state }: { checked: boolean; state: RowState }) {
+  const size = 24 * K;
   return (
-    <span
-      className="relative flex items-center justify-center transition-colors duration-200"
-      style={{
-        width: 29.867,
-        height: 29.867,
-        borderRadius: 4.978,
-        border: `1.244px solid ${checked ? "transparent" : BORDER}`,
-        background: checked ? "linear-gradient(90deg, #5B4CF3 0%, #8B41FC 100%)" : "transparent",
-      }}
-    >
-      <svg
-        width="29.867"
-        height="29.867"
-        viewBox="0 0 30 30"
-        fill="none"
-        className="absolute inset-[-1.244px] transition-opacity duration-200"
-        style={{ opacity: checked ? 1 : 0 }}
-        aria-hidden
-      >
-        <path d="M4.5 17.8l6.3 4.5L24.9 8.3" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+    <span className="relative block shrink-0" style={{ width: size, height: size }}>
+      {/* unchecked */}
+      <span
+        className="absolute inset-0"
+        style={{
+          borderRadius: 4 * K,
+          border: `${K}px solid ${state === "default" ? BORDER : ACCENT}`,
+          background: state === "active" ? "rgba(217, 217, 217, 0.15)" : "transparent",
+          opacity: checked ? 0 : 1,
+          transition: `opacity ${FADE}, border-color ${FADE}, background-color ${FADE}`,
+        }}
+      />
+      {/* checked */}
+      <span
+        className="absolute inset-0"
+        style={{
+          borderRadius: 4 * K,
+          border: `${(state === "active" ? 1.5 : 1) * K}px solid #5A5AF2`,
+          background: "linear-gradient(90deg, #5A5AF2 0%, #9747FF 100%)",
+          opacity: checked ? 1 : 0,
+          transition: `opacity ${FADE}`,
+        }}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- the check icon from the Figma component */}
+      <img
+        src="/images/clubly-filters/check.svg"
+        alt=""
+        width={size}
+        height={size}
+        className="absolute inset-0"
+        style={{ opacity: checked ? 1 : 0, transition: `opacity ${FADE}` }}
+      />
     </span>
   );
 }
@@ -132,7 +153,10 @@ function Pointer({ pressing }: { pressing: boolean }) {
 /** How long after the visitor leaves a panel before its demo starts again. */
 const RESUME_AFTER = 3000; // ms
 
-const HOVER_BG = "linear-gradient(90deg, #DEDEF7 0%, #E4DBF5 100%)";
+/** The row's tint, multiplied over the panel: 15% on hover, 25% while pressed. One 25% layer, faded to 0.6 for
+    hover, so it can cross-fade (a gradient itself can't). */
+const ROW_TINT = "linear-gradient(90deg, rgba(96, 96, 255, 0.25) 0%, rgba(151, 71, 255, 0.25) 100%)";
+const TINT_OPACITY: Record<RowState, number> = { default: 0, hover: 0.6, active: 1 };
 
 /**
  * One filter panel. It plays the demo until a visitor points at it, taps it or tabs into it; then the pointer goes
@@ -148,6 +172,7 @@ function Panel({ f, time }: { f: Filter; time: number }) {
   const [live, setLive] = useState(false); // the visitor is using it
   const [mine, setMine] = useState<Set<number>>(new Set()); // what they ticked
   const [over, setOver] = useState(-1); // the row under their mouse
+  const [down, setDown] = useState(-1); // the row they're pressing
   const start = useRef(0); // the demo's clock restarts from here after a visit
   const resume = useRef<ReturnType<typeof setTimeout>>();
   const list = useRef<HTMLDivElement>(null);
@@ -195,6 +220,8 @@ function Panel({ f, time }: { f: Filter; time: number }) {
 
   const checked = live ? mine : demo.checked;
   const hovered = live ? over : autoHover;
+  const pressed = live ? down : demo.pressing ? autoHover : -1;
+  const stateOf = (i: number): RowState => (pressed === i ? "active" : hovered === i ? "hover" : "default");
 
   return (
     <div
@@ -229,32 +256,49 @@ function Panel({ f, time }: { f: Filter; time: number }) {
                 }
           }
         >
-          {f.items.map(([label, count], i) => (
-            <button
-              key={label}
-              type="button"
-              role="checkbox"
-              aria-checked={checked.has(i)}
-              tabIndex={0}
-              onClick={() => toggle(i)}
-              onMouseEnter={() => setOver(i)}
-              onMouseLeave={() => setOver((o) => (o === i ? -1 : o))}
-              className="flex w-full cursor-pointer items-center justify-between text-left outline-none transition-[background-color,background-image] duration-300 focus-visible:ring-2 focus-visible:ring-[#9348FE]"
-              style={{
-                height: ROW_H,
-                paddingLeft: 9.956,
-                borderRadius: 9.956,
-                backgroundImage: hovered === i ? HOVER_BG : "none",
-              }}
-            >
-              <span style={{ fontSize: 17.422, lineHeight: 1.5, color: TEXT, whiteSpace: "nowrap" }}>
-                {label} <span style={{ color: MUTED }}>({count})</span>
-              </span>
-              <span className="flex shrink-0 items-center justify-center" style={{ width: ROW_H, height: ROW_H }}>
-                <Checkbox checked={checked.has(i)} />
-              </span>
-            </button>
-          ))}
+          {f.items.map(([label, count], i) => {
+            const state = stateOf(i);
+            return (
+              <button
+                key={label}
+                type="button"
+                role="checkbox"
+                aria-checked={checked.has(i)}
+                onClick={() => toggle(i)}
+                onMouseEnter={() => setOver(i)}
+                onMouseLeave={() => {
+                  setOver((o) => (o === i ? -1 : o));
+                  setDown((d) => (d === i ? -1 : d));
+                }}
+                onPointerDown={() => setDown(i)}
+                onPointerUp={() => setDown(-1)}
+                onPointerCancel={() => setDown(-1)}
+                className="relative flex w-full cursor-pointer items-center justify-between text-left outline-none focus-visible:ring-2 focus-visible:ring-[#6060FF]"
+                style={{ height: ROW_H, paddingLeft: 8 * K, borderRadius: 12 * K }}
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 mix-blend-multiply"
+                  style={{ borderRadius: 12 * K, backgroundImage: ROW_TINT, opacity: TINT_OPACITY[state], transition: `opacity ${FADE}` }}
+                />
+                <span
+                  className="relative"
+                  style={{
+                    fontSize: 14 * K,
+                    lineHeight: 1.5,
+                    color: state === "default" ? TEXT : TEXT_HOVER,
+                    whiteSpace: "nowrap",
+                    transition: `color ${FADE}`,
+                  }}
+                >
+                  {label} <span style={{ color: MUTED }}>({count})</span>
+                </span>
+                <span className="relative flex shrink-0 items-center justify-center" style={{ width: ROW_H, height: ROW_H }}>
+                  <Checkbox checked={checked.has(i)} state={state} />
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
       {/* The demo's pointer, over the checkbox column. Its tip sits on the row it's hovering. */}
