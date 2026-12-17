@@ -345,7 +345,7 @@ export const projects: Project[] = [
         type: "text",
         heading: "Designing around familiar mental models",
         content:
-          "The tools club admins already use (such as social media, Canva, and Google Workspace) informed how I structured interactions. By matching familiar patterns such as button order and layout, I aimed to reduce friction and make the new flow feel intuitive.",
+          "The tools club admins already use informed how I structured interactions. By matching familiar patterns such as button order and layout, I aimed to reduce friction and make the new flow feel intuitive.",
       },
       {
         type: "annotatedImage",
@@ -383,7 +383,7 @@ export const projects: Project[] = [
         type: "text",
         heading: "Expanding awareness with filters",
         content:
-          "Club admins struggled to attract members outside their immediate networks (e.g., it’s difficult to get non-tech students to attend events by tech clubs). Students also worried about missing out on interesting events they didn’t know about. To address both, I integrated filters by category, date, and “extras” (free food, merch, rides, raffles) to improve discovery and attendance.",
+          "Club admins struggled to attract members outside their immediate networks (e.g., it’s difficult to get non-tech students to attend events by tech clubs). Students also worried about missing out on interesting events they didn’t know about. To address both, I integrated filters by category, date, and “extras” to improve discovery and attendance.",
       },
       { type: "clublyFilters" },
       {
