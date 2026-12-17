@@ -20,7 +20,7 @@ const CARD_HEIGHT = "var(--card-h)";
 const CARD_HEIGHT_CLASSES =
   "[--card-h:clamp(264px,min(calc(min(44vh,68vw)_+_124px),calc(100svh_-_346px)),564px)] max-sm:[--card-h:clamp(224px,min(calc(68vw_+_44px),calc(100svh_-_401px)),484px)]";
 const GAP = 20; // px between cards
-const LIFT_WITH_CAPTION = false; // true centres the cards and their caption together; false centres the cards alone
+const LIFT_WITH_CAPTION = true; // true centres the cards and their caption together; false centres the cards alone
 // Depth of field: the strip is in focus in the middle and goes softer towards each side, like a camera focused on
 // the middle card. Each side is covered by the same progressive blur as the pinned header's (see Header.tsx): eight
 // layers, each blurring twice as much as the last, each showing only in its own overlapping band, so the softening
@@ -357,9 +357,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         setClear(isClear);
       }
 
-      // The cards sit dead centre between the top and bottom of the screen, with the caption hanging below them.
-      // (LIFT_WITH_CAPTION centres the cards and caption as one group instead: the strip lifts by half of what the
-      // caption adds below the cards. The lift stays off while the intro card is opening so it still fills the screen.)
+      // The cards and the caption under them are centred on the screen as one group: the strip lifts by half of
+      // what the caption adds below the cards (its 24px gap and the tallest caption, so it doesn't shift between
+      // projects). With LIFT_WITH_CAPTION off, the cards sit dead centre instead, the caption hanging below. The lift
+      // stays off while the intro card is opening so it still fills the screen.
       const captionH = captionRef.current?.offsetHeight ?? 0;
       el.parentElement?.style.setProperty("--lift", `${LIFT_WITH_CAPTION ? ((captionH + 24) / 2) * (1 - grow) : 0}px`);
 
