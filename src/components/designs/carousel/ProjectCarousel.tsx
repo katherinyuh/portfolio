@@ -54,8 +54,8 @@ const GLOW_OPACITY = {
   light: { intro: 0.5, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// Behind the intro card the page is a light beige in light mode: the About page's and media frames' #F2EDE6 at half
-// strength over the white page (about #F9F6F3). It shows from the first frame and stays the same throughout.
+// Behind the intro card the page is a light beige: the About page's and media frames' #F2EDE6 at half strength over
+// the white page (about #F9F6F3).
 const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
 // ---- The curve ----
@@ -599,8 +599,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
           gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
           a brightened blur of its picture. */}
-      {/* The intro's beige is there from the first frame, so the page is the same light beige before, during and after
-          the load-in; the projects' glows load in with their cards. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {set.map((tile, item) => {
           const gradient = tile.project && gradientOf(tile.project);
@@ -624,21 +622,17 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             >
               {!tile.project ? (
                 <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
+              ) : gradient ? (
+                <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient} />
               ) : (
-                <div className="intro-in absolute inset-0 [--intro-delay:2.1s]">
-                  {gradient ? (
-                    <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient} />
-                  ) : (
-                    <Image
-                      src={tile.src}
-                      alt=""
-                      fill
-                      sizes="600px"
-                      draggable={false}
-                      className="object-cover brightness-[1.35]"
-                    />
-                  )}
-                </div>
+                <Image
+                  src={tile.src}
+                  alt=""
+                  fill
+                  sizes="600px"
+                  draggable={false}
+                  className="object-cover brightness-[1.35]"
+                />
               )}
             </div>
           );
@@ -692,7 +686,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:2.1s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
+                className={`absolute left-0 top-0 ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
@@ -763,28 +757,15 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
 
 const IBM_LOGO = "/images/logos/ibm-light.svg";
 
-/** The intro card: the headline and the two lines about me, over slowly turning rays of colour: softened to
- * pastels under near-black type in light mode, and dark under white type in dark mode. The type
- * matches the homepage hero's. */
-/** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
-const INTRO_IN_MS = 3400;
-
+/** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
+ * homepage hero's - only light, to read on the dark rays. */
 function IntroCard({ still }: { still: boolean }) {
-  // The load-in plays once per page load; afterwards the page is marked so the intro card shows straight away.
-  useEffect(() => {
-    const t = window.setTimeout(() => document.documentElement.setAttribute("data-intro-seen", ""), INTRO_IN_MS);
-    return () => window.clearTimeout(t);
-  }, []);
   return (
-    <div className="relative h-full w-full overflow-hidden text-[#111] dark:text-white">
-      {/* Loading in: the headline first, then each line under it, in ink straight on the page; then the card's rays
-          and their wash behind them, along with the glow and the other cards. */}
-      <div className="intro-in absolute inset-0 bg-black [--intro-delay:2.1s]">
+    <div className="relative h-full w-full overflow-hidden text-white">
+      <div className="absolute inset-0 bg-black">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
-        {/* Light mode: a white wash over the rays, turning them to pastels light enough for near-black text (the
-            rays' darkest spots come out around mid-grey or lighter). Dark mode: a light black wash, to calm them down
-            behind white text. */}
-        <div aria-hidden className="absolute inset-0 bg-white/[0.48] dark:bg-[#1E1E1E]/[0.24]" />
+        {/* A light black wash over the rays, to calm them down behind the text. */}
+        <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
       </div>
       {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
           to 1, set by the strip): opened, the headline is 41.6px, and the text sits where it does on the live site -
@@ -799,7 +780,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="intro-in intro-ink-primary text-balance [--intro-delay:0.15s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="text-balance [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
@@ -817,17 +798,17 @@ function IntroCard({ still }: { still: boolean }) {
           })()}
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
-        <div className="flex flex-col text-base leading-7 text-[#111]/75 dark:text-white/70">
-          <p className="intro-in intro-ink-secondary flex items-center gap-x-[0.3em] [--intro-delay:0.6s]">
+        <div className="flex flex-col text-base leading-7 text-white/70">
+          <p className="flex items-center gap-x-[0.3em]">
             Prev. product design intern @
             <span
               role="img"
               aria-label="IBM"
-              className="intro-ink-fill block h-[1.05em] bg-[#111]/75 [aspect-ratio:61/24] dark:bg-white/70"
+              className="block h-[1.05em] bg-white/70 [aspect-ratio:61/24]"
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
-          <p className="intro-in intro-ink-secondary [--intro-delay:0.9s]">Fourth-year cognitive science @ UC Davis</p>
+          <p>Fourth-year cognitive science @ UC Davis</p>
         </div>
       </div>
     </div>
