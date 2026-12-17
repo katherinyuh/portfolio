@@ -52,7 +52,7 @@ export type CaseStudyBlock =
   | { type: "closing"; text: string }
   | { type: "photoGallery"; items: PhotoGalleryItem[] }
   /** A design with numbered markers on it and an explanation for each number underneath. `x`/`y` are % of the picture. */
-  | { type: "annotatedImage"; src: string; alt: string; width: number; height: number; title?: string; annotations: { x: number; y: number; text: string; /** Platform screenshots shown while the number is hovered. */ references?: { src: string; alt: string; width: number; height: number; displayWidth: number }[] }[] }
+  | { type: "annotatedImage"; src: string; alt: string; width: number; height: number; title?: string; annotations: { x: number; y: number; text: string; /** Platform screenshots shown while the number is hovered. */ references?: { src: string; alt: string; width: number; height: number; displayWidth: number }[]; cardSide?: "left" | "right" }[] }
   | {
       type: "mentalModels";
       video?: string;
@@ -355,8 +355,10 @@ export const projects: Project[] = [
           { x: 43, y: 20.1, text: "A Drafts tab beside Published, like Instagram's drafts",
             references: [{ src: "/images/familiar/instagram.png", alt: "Instagram's new post screen, with Recents and Drafts boxed in red", width: 172, height: 222, displayWidth: 150 }] },
           { x: 28.1, y: 43, text: "Events listed as rows in a table, like files in Google Drive",
+            cardSide: "left",
             references: [{ src: "/images/familiar/drive.png", alt: "Google Drive's file list, with every item in the same row and boxed in red", width: 461, height: 243, displayWidth: 300 }] },
           { x: 91.2, y: 50, text: "Delete sits at the bottom of the buttons, like the menus in Canva and Discord",
+            cardSide: "right",
             references: [
               { src: "/images/familiar/canva.png", alt: "Canva's menu, with Move to Trash last and boxed in red", width: 268, height: 344, displayWidth: 150 },
               { src: "/images/familiar/discord.png", alt: "Discord's menu, with Delete Message last and boxed in red", width: 259, height: 339, displayWidth: 150 },
