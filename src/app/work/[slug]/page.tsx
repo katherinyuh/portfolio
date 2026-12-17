@@ -249,7 +249,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             key={i}
             className={`${gap} w-full`}
           >
-            <VideoFrame src={block.src} alt={block.alt} ratio={block.ratio} />
+            <VideoFrame src={block.src} alt={block.alt} ratio={block.ratio} windowCorners={block.windowCorners} />
           </div>
         ) : block.type === "mediaRow" ? (
           <div
