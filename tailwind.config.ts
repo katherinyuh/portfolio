@@ -4,7 +4,7 @@ import type { Config } from "tailwindcss";
 const themed = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
-  darkMode: "media", // follow the visitor's system light/dark setting
+  darkMode: "class", // dark mode paused: nothing adds the class, so the site is light-only. "media" brings it back
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
