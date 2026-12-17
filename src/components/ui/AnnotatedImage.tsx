@@ -56,7 +56,7 @@ function ReferenceCard({ a }: { a: Annotation }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="flex gap-3 bg-card p-3 shadow-[0_8px_30px_rgba(0,0,0,0.16)]"
+      className="flex gap-3"
       style={{ transformOrigin: `${toLeft ? "right" : "left"} ${fromTop ? "top" : "center"}` }}
     >
       {a.references!.map((r) => (
@@ -68,7 +68,7 @@ function ReferenceCard({ a }: { a: Annotation }) {
           height={r.height}
           sizes={`${r.displayWidth}px`}
           style={{ width: r.displayWidth }}
-          className="block h-auto max-w-none"
+          className="block h-auto max-w-none shadow-[0_8px_30px_rgba(0,0,0,0.16)]"
         />
       ))}
     </motion.div>
