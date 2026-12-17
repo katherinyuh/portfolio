@@ -51,10 +51,11 @@ const GLOW_FADE_MS = 700;
 // colour instead of staying almost black; a little of a pale colour goes a long way there. The intro card has no glow
 // in dark mode: the page stays plain black behind its rays.
 const GLOW_OPACITY = {
-  light: { intro: 0.6, gradient: 0.55, picture: 0.4 },
+  light: { intro: 1, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// The intro card has no picture. In light mode it's a solid beige (the media frames' #F2EDE6), so it glows in that.
+// Behind the intro card the page is a solid beige in light mode (the media frames' #F2EDE6), shown at full strength
+// so it covers the page; muted grey text still reads at 4.5:1 on it.
 const INTRO_GLOW_LIGHT = "rgb(242 237 230)";
 
 // ---- The curve ----
@@ -756,8 +757,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
 
 const IBM_LOGO = "/images/logos/ibm-light.svg";
 
-/** The intro card: the headline and the two lines about me, in near-black on solid beige in light mode, and in
- * white over slowly turning rays of colour in dark mode. The type
+/** The intro card: the headline and the two lines about me, over slowly turning rays of colour: softened to
+ * pastels under near-black type in light mode, and dark under white type in dark mode. The type
  * matches the homepage hero's. */
 /** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
 const INTRO_IN_MS = 3400;
@@ -770,14 +771,14 @@ function IntroCard({ still }: { still: boolean }) {
   }, []);
   return (
     <div className="relative h-full w-full overflow-hidden text-[#111] dark:text-white">
-      {/* Loading in: the headline first, then each line under it, in ink straight on the page; then the card's
-          background behind them (solid beige in light mode, the rays in dark), along with the glow and the other cards. */}
-      <div className="intro-in absolute inset-0 bg-[#F2EDE6] [--intro-delay:2.1s] dark:bg-black">
-        {/* The rays show only in dark mode. Hidden by opacity rather than display, so they keep their size and are
-            ready on a switch to dark. */}
-        <GodRays still={still} className="absolute inset-0 h-full w-full opacity-0 dark:opacity-100" />
-        {/* Dark mode: a light black wash over the rays, to calm them down behind the white text. */}
-        <div aria-hidden className="absolute inset-0 hidden bg-[#1E1E1E]/[0.24] dark:block" />
+      {/* Loading in: the headline first, then each line under it, in ink straight on the page; then the card's rays
+          and their wash behind them, along with the glow and the other cards. */}
+      <div className="intro-in absolute inset-0 bg-black [--intro-delay:2.1s]">
+        <GodRays still={still} className="absolute inset-0 h-full w-full" />
+        {/* Light mode: a white wash over the rays, turning them to pastels light enough for near-black text (the
+            rays' darkest spots come out around mid-grey or lighter). Dark mode: a light black wash, to calm them down
+            behind white text. */}
+        <div aria-hidden className="absolute inset-0 bg-white/[0.48] dark:bg-[#1E1E1E]/[0.24]" />
       </div>
       {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
           to 1, set by the strip): opened, the headline is 41.6px, and the text sits where it does on the live site -
