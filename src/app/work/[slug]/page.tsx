@@ -17,6 +17,8 @@ import AnnotatedImage from "@/components/ui/AnnotatedImage";
 import ClublyFilters from "@/components/ui/ClublyFilters";
 import { LightboxProvider, useZoomable } from "@/components/ui/MediaLightbox";
 import CountUpNumber from "@/components/ui/CountUpNumber";
+import CaseStudyToc, { sectionId } from "@/components/ui/CaseStudyToc";
+import { useMemo } from "react";
 
 const fallbackCaseStudy: CaseStudyBlock[] = [
   { type: "text", label: "Overview", content: "What was the problem? Who were you designing for?" },
@@ -60,6 +62,12 @@ export default function CaseStudyPage({
 function CaseStudyContent({ params }: { params: { slug: string } }) {
   const project = projects.find((p) => p.slug === params.slug);
   const zoom = useZoomable();
+  // The eyebrow labels, for the table of contents in the left margin.
+  const tocLabels = useMemo(
+    () =>
+      (project?.caseStudy ?? fallbackCaseStudy).flatMap((b) => (b.type === "text" && b.label ? [b.label] : [])),
+    [project]
+  );
 
   if (!project) notFound();
   // The hero shows what the project's card on the homepage shows.
@@ -71,7 +79,8 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
     // edges of the text. The hero mockup alone breaks out of it (the wrapper clips the sliver a scrollbar would
     // otherwise push past the edge).
     <div className="w-full overflow-x-clip px-4 py-10 md:px-16">
-      <div className="mx-auto w-full max-w-[680px]">
+      <CaseStudyToc labels={tocLabels} />
+      <div className="mx-auto w-full max-w-[680px]" data-toc-end>
       {/* Back to the projects on the homepage */}
       <Link
         href="/"
@@ -148,7 +157,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
       </div>
 
       {/* Timeline, role and team, side by side under the mockup (stacked on phones). */}
-      <dl className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${GAP_TEXT_MEDIA}`}>
+      <dl data-toc-start className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${GAP_TEXT_MEDIA}`}>
         {[
           { label: "Timeline", lines: project.timeline ? [project.timeline] : [] },
           { label: "Role", lines: ["Product Designer"] },
@@ -271,7 +280,11 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           </div>
         ) : (
           // Label, heading and writing stacked, the full width of the column, so the text lines up with the pictures.
-          <section key={i} className={`${gap} ${block.callout ? "bg-red-muted p-5 rounded-none" : ""}`}>
+          <section
+            key={i}
+            id={block.label ? sectionId(block.label) : undefined}
+            className={`${gap} scroll-mt-[calc(var(--topbar-height)+2rem)] ${block.callout ? "bg-red-muted p-5 rounded-none" : ""}`}
+          >
             {block.label && (
               <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
                 {block.label}
