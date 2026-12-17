@@ -543,9 +543,9 @@ export const projects: Project[] = [
       },
       {
         type: "video",
-        src: "/videos/ibm-unused-variable-dimming.mp4",
+        src: "/videos/ibm-solution.mp4",
         windowCorners: true,
-        alt: "Typing a COBOL variable in VS Code that is dimmed and flagged as unused",
+        alt: "An unused COBOL variable in VS Code, flagged and fixed without leaving the editor",
         ratio: 3804 / 2350,
         width: "prose",
       },
@@ -567,11 +567,14 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: "imageFrame",
-        src: "/images/ibm/dimmed-unused-variable.svg",
-        alt: "Dimmed unused variable",
-        width: 813,
-        height: 486,
+        type: "video",
+        src: "/videos/ibm-unused-variable-dimming.mp4",
+        alt: "A newly typed COBOL variable turns dim once VS Code finds it is unused",
+        ratio: 3804 / 2350,
+        width: "prose",
+        windowCorners: true,
+        // The earlier Solution video, in close on the line being typed (from 1.3s) until a beat after it dims (5.0s).
+        zoom: { from: 1.3, to: 6.4, x: 0.22, y: 0.03, scale: 2.2 },
       },
       {
         type: "text",
