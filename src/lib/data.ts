@@ -51,6 +51,8 @@ export type CaseStudyBlock =
   /** A closing line at the end of a case study, in the same type as the case study title. */
   | { type: "closing"; text: string }
   | { type: "photoGallery"; items: PhotoGalleryItem[] }
+  /** A design with numbered markers on it and an explanation for each number underneath. `x`/`y` are % of the picture. */
+  | { type: "annotatedImage"; src: string; alt: string; width: number; height: number; title?: string; annotations: { x: number; y: number; text: string }[] }
   | {
       type: "mentalModels";
       video?: string;
@@ -344,14 +346,15 @@ export const projects: Project[] = [
           "The tools club admins already use (such as social media, Canva, and Google Workspace) informed how I structured interactions. By matching familiar patterns such as button order and layout, I aimed to reduce friction and make the new flow feel intuitive.",
       },
       {
-        type: "mentalModels",
-        video: "/videos/familiar-mental-models.mp4",
-        videoRatio: 1280 / 744,
-        references: [
-          { src: "/images/familiar/canva.png", alt: "Canva's menu, with Move to Trash last and boxed in red", width: 268, height: 344, displayWidth: 170, side: "left" },
-          { src: "/images/familiar/discord.png", alt: "Discord's menu, with Delete Message last and boxed in red", width: 259, height: 339, displayWidth: 170, side: "right" },
-          { src: "/images/familiar/instagram.png", alt: "Instagram's new post screen, with Recents and Drafts boxed in red", width: 172, height: 222, displayWidth: 110, side: "left" },
-          { src: "/images/familiar/drive.png", alt: "Google Drive's file list, with every item in the same row and boxed in red", width: 461, height: 243, displayWidth: 260, side: "right" },
+        type: "annotatedImage",
+        src: "/images/clubly-events-annotated.png",
+        alt: "The Clubly admin events page: Published and Drafts tabs, and event cards with Edit, Registration and Delete buttons",
+        width: 1280,
+        height: 744,
+        annotations: [
+          { x: 41.5, y: 20, text: "A Drafts tab beside Published, like Instagram's drafts" },
+          { x: 28, y: 42, text: "Events listed as rows in a table, like files in Google Drive" },
+          { x: 91.5, y: 50.3, text: "Delete sits at the bottom of the buttons, like the menus in Canva and Discord" },
         ],
       },
       {

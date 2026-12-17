@@ -13,6 +13,7 @@ import PersonaCards from "@/components/ui/PersonaCards";
 import VideoFrame from "@/components/ui/VideoFrame";
 import MediaRow from "@/components/ui/MediaRow";
 import MentalModels from "@/components/ui/MentalModels";
+import AnnotatedImage from "@/components/ui/AnnotatedImage";
 import { LightboxProvider, useZoomable } from "@/components/ui/MediaLightbox";
 import CountUpNumber from "@/components/ui/CountUpNumber";
 
@@ -184,6 +185,17 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               video={block.video}
               videoRatio={block.videoRatio}
               references={block.references}
+            />
+          </div>
+        ) : block.type === "annotatedImage" ? (
+          <div key={i} className={`${gap} w-full`}>
+            <AnnotatedImage
+              src={block.src}
+              alt={block.alt}
+              width={block.width}
+              height={block.height}
+              title={block.title}
+              annotations={block.annotations}
             />
           </div>
         ) : block.type === "photoGallery" ? (
