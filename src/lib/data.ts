@@ -349,12 +349,12 @@ export const projects: Project[] = [
         type: "annotatedImage",
         src: "/images/clubly-events-annotated.png",
         alt: "The Clubly admin events page: Published and Drafts tabs, and event cards with Edit, Registration and Delete buttons",
-        width: 1280,
-        height: 744,
+        width: 1440,
+        height: 836,
         annotations: [
-          { x: 41.5, y: 20, text: "A Drafts tab beside Published, like Instagram's drafts" },
-          { x: 28, y: 42, text: "Events listed as rows in a table, like files in Google Drive" },
-          { x: 91.5, y: 50.3, text: "Delete sits at the bottom of the buttons, like the menus in Canva and Discord" },
+          { x: 43, y: 20.1, text: "A Drafts tab beside Published, like Instagram's drafts" },
+          { x: 28.1, y: 43, text: "Events listed as rows in a table, like files in Google Drive" },
+          { x: 91.2, y: 50, text: "Delete sits at the bottom of the buttons, like the menus in Canva and Discord" },
         ],
       },
       {
