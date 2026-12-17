@@ -79,11 +79,11 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
     // edges of the text. The hero mockup alone breaks out of it (the wrapper clips the sliver a scrollbar would
     // otherwise push past the edge).
     <div className="w-full overflow-x-clip px-4 pb-10 md:px-16">
-      <CaseStudyToc labels={tocLabels} />
+      <CaseStudyToc labels={tocLabels} slug={project.slug} />
       <div className="mx-auto w-full max-w-[680px]" data-toc-end>
       {/* Back to the projects on the homepage */}
       <Link
-        href="/"
+        href={`/?project=${project.slug}`}
         className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary min-[1200px]:hidden"
       >
         <span aria-hidden>←</span> Back to works
