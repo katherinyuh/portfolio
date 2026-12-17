@@ -749,10 +749,21 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 
 /** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
  * homepage hero's - only light, to read on the dark rays. */
+/** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
+const INTRO_IN_MS = 2100;
+
 function IntroCard({ still }: { still: boolean }) {
+  // The load-in plays once per page load; afterwards the page is marked so the intro card shows straight away.
+  useEffect(() => {
+    const t = window.setTimeout(() => document.documentElement.setAttribute("data-intro-seen", ""), INTRO_IN_MS);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <div className="relative h-full w-full overflow-hidden bg-black text-white">
-      <GodRays still={still} className="absolute inset-0 h-full w-full" />
+      {/* Loading in: the rays first, then the headline, then each line under it (and the scroll note, in Header). */}
+      <div className="intro-in absolute inset-0" style={{ "--intro-delay": "0s" } as React.CSSProperties}>
+        <GodRays still={still} className="absolute inset-0 h-full w-full" />
+      </div>
       {/* A light black wash over the rays, to calm them down behind the text. */}
       <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
       {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
@@ -768,7 +779,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="text-balance [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="intro-in text-balance [--intro-delay:0.35s] [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
@@ -787,7 +798,7 @@ function IntroCard({ still }: { still: boolean }) {
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
         <div className="flex flex-col text-base leading-7 text-white/70">
-          <p className="flex items-center gap-x-[0.3em]">
+          <p className="intro-in flex items-center gap-x-[0.3em] [--intro-delay:0.65s]">
             Prev. product design intern @
             <span
               role="img"
@@ -796,7 +807,7 @@ function IntroCard({ still }: { still: boolean }) {
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
-          <p>Fourth-year cognitive science @ UC Davis</p>
+          <p className="intro-in [--intro-delay:0.85s]">Fourth-year cognitive science @ UC Davis</p>
         </div>
       </div>
     </div>

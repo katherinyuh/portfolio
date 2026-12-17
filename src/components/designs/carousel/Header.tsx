@@ -163,7 +163,7 @@ export function Footer() {
       <span
         className="pointer-events-none fixed inset-x-0 bottom-[48px] text-center text-white/70 opacity-0 transition-opacity duration-300 min-[810px]:bottom-[30px] [:root[data-carousel-over]_&]:opacity-100"
       >
-        Scroll to view work
+        <span className="intro-in [--intro-delay:1.15s]">Scroll to view work</span>
       </span>
       {lastUpdated && <span className="tabular-nums">Last updated: {lastUpdated}</span>}
     </footer>
