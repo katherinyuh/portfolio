@@ -548,34 +548,6 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "Concepts",
-        heading: "Four concepts in a few hours, narrowed to two that night",
-        content: [
-          "I gave Bob my earlier research as context, had it generate rough concepts, then edited them based on what I knew about Deb and Kathleen:",
-          "**Dimmed code:** a quiet signal with a hover and Quick Fix, and fewer clicks than Eclipse. But dimming alone can be easy to miss.",
-          "**Squiggly underline:** more visible and accessible, but it can read like an error and gets noisy in large files.",
-          "**Problems panel:** a live list that updates without a refresh and sits where Eclipse's error log does, so it feels familiar. But it's at the bottom of the screen.",
-          "**Edit alert banner:** the most visible, but interruptive. Hetal encouraged me to keep that visibility in a less disruptive way.",
-          "The same day, engineering told us they planned to ship in 9 days. I set up a call with Hetal that night and we narrowed the concepts to two directions: dimmed code with the Problems panel, and the squiggly underline on its own.",
-        ],
-      },
-      {
-        type: "imageFrame",
-        src: "/images/ibm/dimmed-unused-variable.svg",
-        alt: "Dimmed unused variable",
-        width: 813,
-        height: 486,
-      },
-      {
-        type: "text",
-        heading: "Recommending dimmed code with the Problems panel",
-        content: [
-          "The squiggly underline was simpler to build and fully supported Deb, but without a list of unused variables in the file, Kathleen would still have a reason to go back to Eclipse.",
-          "Combining dimmed code with the Problems panel gives Deb several signals, so if she misses the dimming she can still notice the panel or the status bar count. Kathleen gets an always up-to-date list without leaving VS Code. It meant more to design and build, but the team decided it was worth it to support both users and reduce long-term workflow friction. Before meeting with Saile, I used AI to explore technical feasibility within our timeline, then checked those assumptions with him.",
-        ],
-      },
-      {
-        type: "text",
         label: "Iterations",
         heading: "Refining with engineering",
         content: [
@@ -620,11 +592,18 @@ export const projects: Project[] = [
       {
         type: "text",
         label: "Key learnings",
-        content: [
-          "**Use AI to move fast, but review every output**",
-          "Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear.",
-          "**Understand the problem before jumping into solutions**",
-          "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
+      },
+      {
+        type: "cards",
+        items: [
+          {
+            title: "Use AI to move fast, but review every output",
+            points: ["Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear."],
+          },
+          {
+            title: "Understand the problem before jumping into solutions",
+            points: ["When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief."],
+          },
         ],
       },
       { type: "closing", text: "Thank you for checking this out!" },
