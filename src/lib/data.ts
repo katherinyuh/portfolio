@@ -599,18 +599,11 @@ export const projects: Project[] = [
       {
         type: "text",
         label: "Key learnings",
-      },
-      {
-        type: "cards",
-        items: [
-          {
-            title: "Use AI to move fast, but review every output",
-            points: ["Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear."],
-          },
-          {
-            title: "Understand the problem before jumping into solutions",
-            points: ["When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief."],
-          },
+        content: [
+          "**Use AI to move fast, but review every output**",
+          "Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear.",
+          "**Understand the problem before jumping into solutions**",
+          "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
         ],
       },
       { type: "closing", text: "Thank you for checking this out!" },
