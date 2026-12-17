@@ -42,7 +42,7 @@ export type CaseStudyBlock =
       `tightY`: 24px of padding above and below the media at every width, instead of growing on sm screens and up.
       `stacked`: the items sit one above the other instead of side by side. */
   | { type: "mediaRow"; items: MediaRowItem[]; width?: "prose"; tightY?: boolean; stacked?: boolean }
-  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose" }
+  | { type: "video"; src: string; alt: string; ratio: number; width?: "prose"; /** The video is a whole app window: round its corners like a macOS window, as on the home page card mock-ups. */ windowCorners?: boolean }
   | { type: "personas"; items: Persona[] }
   /** `padding` overrides the frame's default even inset on every side - pass Tailwind padding classes, e.g.
       "pt-6 pr-6" to drop the left/bottom inset and let the image sit flush against those two edges. */
@@ -540,6 +540,7 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/videos/ibm-unused-variable-dimming.mp4",
+        windowCorners: true,
         alt: "Typing a COBOL variable in VS Code that is dimmed and flagged as unused",
         ratio: 3804 / 2350,
         width: "prose",
