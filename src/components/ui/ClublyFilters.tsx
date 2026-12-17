@@ -138,7 +138,7 @@ const HOVER_BG = "linear-gradient(90deg, #DEDEF7 0%, #E4DBF5 100%)";
  * One filter panel. It plays the demo until a visitor points at it, taps it or tabs into it; then the pointer goes
  * away and the list is theirs to scroll and tick. A few seconds after they leave, the demo starts over.
  */
-function Panel({ f, time }: { f: Filter; time: number }) {
+function Panel({ f, time, onUse }: { f: Filter; time: number; /** called the first time a visitor takes it over */ onUse: () => void }) {
   const n = f.items.length;
   const listH = n * ROW_H;
   const maxScroll = Math.max(0, listH - VIEW_H);
@@ -165,6 +165,7 @@ function Panel({ f, time }: { f: Filter; time: number }) {
     if (live) return;
     setMine(new Set(demo.checked));
     setLive(true);
+    onUse();
   };
   const leave = () => {
     clearTimeout(resume.current);
@@ -276,6 +277,7 @@ export default function ClublyFilters() {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.6);
   const [time, setTime] = useState(0);
+  const [used, setUsed] = useState(false); // fades the hint once someone has tried the filters
 
   // Fit the three Figma-size panels to the column.
   useEffect(() => {
@@ -337,11 +339,19 @@ export default function ClublyFilters() {
         {FILTERS.map((f) => (
           <div key={f.title} style={{ width: PANEL_W * scale, height: PANEL_H * scale }}>
             <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-              <Panel f={f} time={time} />
+              <Panel f={f} time={time} onUse={() => setUsed(true)} />
             </div>
           </div>
         ))}
       </div>
+      {/* The hint, until a visitor has tried the filters. It keeps its space so nothing moves when it fades. */}
+      <p
+        aria-hidden={used}
+        className="mt-4 text-center text-sm text-text-muted transition-opacity duration-500"
+        style={{ opacity: used ? 0 : 1 }}
+      >
+        Try it: scroll the lists and tick a filter
+      </p>
     </div>
   );
 }
