@@ -577,6 +577,13 @@ export const projects: Project[] = [
           "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
         ],
       },
+      {
+        type: "photoGallery",
+        items: [
+          { src: "/images/ibm/sf-office.jpg", alt: "Katherine standing beside the eye, cable car and M version of the IBM logo at the San Francisco office", caption: "At the San Francisco office", ratio: 1600 / 1200 },
+          { src: "/images/ibm/intern-group.jpg", alt: "Seven interns posing together in front of the IBM logo", caption: "Group", ratio: 1600 / 1200 },
+        ],
+      },
       { type: "closing", text: "Thank you for checking this out!" },
     ],
   },
