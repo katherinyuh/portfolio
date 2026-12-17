@@ -78,7 +78,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
     // Everything (title, text and pictures) sits in one column of a fixed width, so the pictures line up with the
     // edges of the text. The hero mockup alone breaks out of it (the wrapper clips the sliver a scrollbar would
     // otherwise push past the edge).
-    <div className="w-full overflow-x-clip px-4 py-10 md:px-16">
+    <div className="w-full overflow-x-clip px-4 pb-10 md:px-16">
       <CaseStudyToc labels={tocLabels} />
       <div className="mx-auto w-full max-w-[680px]" data-toc-end>
       {/* Back to the projects on the homepage */}
