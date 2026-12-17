@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 /** The id a case study section gets from its eyebrow label, so the table of contents can link to it. */
 export const sectionId = (label: string) =>
@@ -15,22 +16,20 @@ export const sectionId = (label: string) =>
  * Table of contents for a case study: its eyebrow labels, fixed in the left margin on wide screens. The section
  * being read is dark, the rest muted; click one to jump to it.
  *
- * It fades in once the hero (which spans the margin) has scrolled away - from the element marked
- * `data-toc-start` - and out again when the end of the case study (`data-toc-end`) comes up, so it never sits on
- * top of the hero or the footer.
+ * It sits at the top of the left column, level with the title, under the "Back to works" link (which moves here
+ * from above the title on these screens), and stays there as you scroll. It fades out when the end of the case
+ * study (`data-toc-end`) comes up, so it never sits on top of the footer.
  */
 export default function CaseStudyToc({ labels }: { labels: string[] }) {
   const [active, setActive] = useState(0);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(true);
 
   useEffect(() => {
     const update = () => {
       const vh = window.innerHeight;
-      const start = document.querySelector("[data-toc-start]");
       const end = document.querySelector("[data-toc-end]");
-      const startTop = start ? start.getBoundingClientRect().top : 0;
       const endBottom = end ? end.getBoundingClientRect().bottom : Infinity;
-      setShown(startTop < vh * 0.5 && endBottom > vh * 0.6);
+      setShown(endBottom > vh * 0.6);
 
       // The current section is the last one whose top has passed 35% of the way down the screen.
       let current = 0;
@@ -54,9 +53,15 @@ export default function CaseStudyToc({ labels }: { labels: string[] }) {
   return (
     <nav
       aria-label="On this page"
-      className="fixed left-12 top-1/2 z-30 hidden w-[180px] -translate-y-1/2 transition-opacity duration-300 min-[1200px]:block"
+      className="fixed left-12 top-[148px] z-30 hidden w-[180px] transition-opacity duration-300 min-[1200px]:block"
       style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? "auto" : "none" }}
     >
+      <Link
+        href="/"
+        className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary"
+      >
+        <span aria-hidden>←</span> Back to works
+      </Link>
       <ul>
         {labels.map((label, i) => (
           <li key={label}>

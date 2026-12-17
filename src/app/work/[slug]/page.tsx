@@ -84,7 +84,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
       {/* Back to the projects on the homepage */}
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary"
+        className="mb-6 inline-flex items-center gap-1 text-sm text-text-muted transition-colors hover:text-text-primary min-[1200px]:hidden"
       >
         <span aria-hidden>←</span> Back to works
       </Link>
@@ -116,10 +116,11 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
 
       {/* Hero: the same picture and looping recording as the project's card on the homepage, on the card's gradient.
           Wider than the column: on bigger screens it stops 136px from each edge, clear of the name and the nav in the
-          pinned header (never narrower than the column); on phones it runs the full width of the screen. Inside, the
-          picture has 80px either side (24px on phones). */}
+          pinned header (never narrower than the column); on phones it runs the full width of the screen. From 1200px
+          up it stays in the column, clear of the table of contents in the left margin. Inside, the picture has 80px
+          either side (24px on phones). */}
       <div
-        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "px-6 py-[4%] min-[810px]:px-20"}`}
+        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] min-[1200px]:[--hw:100%] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : "px-6 py-[4%] min-[810px]:px-20"}`}
         style={gradientOf(project)}
       >
         <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
