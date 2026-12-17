@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { siteConfig, type Project } from "@/lib/data";
 import { coverOf, gradientOf, isGif, videoOf } from "./cover";
@@ -25,7 +25,18 @@ const LIFT_WITH_CAPTION = true; // true centres the cards and their caption toge
 // the middle card. Each side is covered by the same progressive blur as the pinned header's (see Header.tsx): eight
 // layers, each blurring twice as much as the last, each showing only in its own overlapping band, so the softening
 // deepens smoothly and the cards' colours bleed out into the glow at the very edge.
-const FOCUS_BLURS = [0.5, 1, 2, 4, 8, 16, 32, 64]; // px, from the layer nearest the middle to the one at the very edge
+// It ramps up quickly at first, so the side cards' edges soften as soon as they leave the middle, and tops out at a
+// modest blur, so a pale card softens rather than smearing a bright haze up the page.
+const FOCUS_BLURS = [2, 4, 6, 9, 12, 16, 20, 24]; // px, from the layer nearest the middle to the one at the very edge
+// How far the blur reaches past the cards' top and bottom, and how much of that it takes to fade in: just room for
+// the heaviest layer's smear to thin out.
+const FOCUS_OVERHANG = 48; // px
+const FOCUS_FADE = 40; // px
+// In dark mode the sides also fade into the page's own dark background, like a vignette: it runs the full height of
+// the screen, so it has no top or bottom edge, and deepens towards the screen's edge, eased so there's no line where
+// it starts. Light mode keeps the blur alone.
+const FOCUS_FADE_TO_BG = (side: "left" | "right") =>
+  `linear-gradient(to ${side}, rgb(var(--surface-50) / 0) 0%, rgb(var(--surface-50) / 0.2) 25%, rgb(var(--surface-50) / 0.55) 50%, rgb(var(--surface-50) / 0.85) 75%, rgb(var(--surface-50)) 100%)`;
 const FOCUS_BAND = 100 / FOCUS_BLURS.length; // each band's width, as a share of the blur's width (12.5%)
 // How far in from each side the blur reaches: the room beside a middle card (taken as 16:10), so it stops at the
 // middle card's edge. A phone's middle card fills the screen, leaving only a thin edge.
@@ -34,21 +45,17 @@ const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2))`;
 // fading over to the next card's as the strip moves on.
 const GLOW_BLUR = 90; // px
 const GLOW_FADE_MS = 700;
-// How strongly each kind of glow shows. Kept light enough that the page's smallest grey text (the footer, the caption's
-// details) still reads at 4.5:1 or better on the glow's deepest colour: the intro's rays are dark, so only a blush of
-// them; the projects' gradients are pale, so about half.
-const GLOW_OPACITY = { intro: 0.1, gradient: 0.55, picture: 0.4 };
-// The intro card has no picture, so it glows in its rays' colours as they show on the card - dark, under its wash -
-// taken from it and laid out roughly where they fall: brick and rust reds, a muted amber, mauve and a deep plum.
-const INTRO_GLOW = [
-  "radial-gradient(40% 50% at 15% 20%, rgb(103 63 54), transparent)",
-  "radial-gradient(40% 50% at 40% 15%, rgb(151 83 84), transparent)",
-  "radial-gradient(40% 50% at 85% 25%, rgb(109 72 92), transparent)",
-  "radial-gradient(40% 50% at 45% 55%, rgb(154 82 74), transparent)",
-  "radial-gradient(40% 50% at 70% 85%, rgb(168 108 80), transparent)",
-  "radial-gradient(40% 50% at 15% 85%, rgb(76 48 59), transparent)",
-  "rgb(128 80 76)",
-].join(", ");
+// How strongly each kind of glow shows, in light and dark mode. Kept light enough that the page's smallest grey text
+// (the footer, the caption's details) still reads at 4.5:1 or better on the glow's deepest colour. In dark mode every
+// project glow uses the pale (light-mode) colours, screened onto the near-black page, so it lifts the page with real
+// colour instead of staying almost black; a little of a pale colour goes a long way there. The intro card has no glow
+// in dark mode: the page stays plain black behind its rays.
+const GLOW_OPACITY = {
+  light: { intro: 0.6, gradient: 0.55, picture: 0.4 },
+  dark: { intro: 0, gradient: 0.16, picture: 0.13 },
+};
+// The intro card has no picture. In light mode it's a solid beige (the media frames' #F2EDE6), so it glows in that.
+const INTRO_GLOW_LIGHT = "rgb(242 237 230)";
 
 // ---- The curve ----
 // Cards sit on the inside of a cylinder around the viewer: the ones out at the sides swing in to face the
@@ -598,23 +605,23 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <div
               key={item}
               // Over the whole page and past its edges, so the blur thins out off screen rather than at the edges.
-              className="absolute -inset-[15%] opacity-0 transition-opacity ease-out will-change-[opacity] dark:mix-blend-screen"
-              style={{
-                // The pale gradients and pictures are saturated to show; the intro's colours are kept as they are.
-                filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1})`,
-                transitionDuration: `${GLOW_FADE_MS}ms`,
-                opacity:
-                  item === mod(index, set.length)
-                    ? GLOW_OPACITY[!tile.project ? "intro" : gradient ? "gradient" : "picture"]
-                    : 0,
-              }}
+              className="absolute -inset-[15%] transition-opacity ease-out will-change-[opacity] [opacity:var(--glow)] dark:mix-blend-screen dark:[opacity:var(--glow-dark)]"
+              style={(() => {
+                // The pale gradients and pictures are saturated to show; the intro's pastels a little less.
+                const kind = !tile.project ? "intro" : gradient ? "gradient" : "picture";
+                const on = item === mod(index, set.length);
+                return {
+                  filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1.4})`,
+                  transitionDuration: `${GLOW_FADE_MS}ms`,
+                  "--glow": on ? GLOW_OPACITY.light[kind] : 0,
+                  "--glow-dark": on ? GLOW_OPACITY.dark[kind] : 0,
+                } as CSSProperties;
+              })()}
             >
               {!tile.project ? (
-                <div className="absolute inset-0" style={{ background: INTRO_GLOW }} />
+                <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
               ) : gradient ? (
-                <div
-                  className="absolute inset-0 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)]"
-                  style={gradient}
+                <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient}
                 />
               ) : (
                 <Image
@@ -749,8 +756,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
 
 const IBM_LOGO = "/images/logos/ibm-light.svg";
 
-/** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
- * homepage hero's - only light, to read on the dark rays. */
+/** The intro card: the headline and the two lines about me, in near-black on solid beige in light mode, and in
+ * white over slowly turning rays of colour in dark mode. The type
+ * matches the homepage hero's. */
 /** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
 const INTRO_IN_MS = 3400;
 
@@ -761,13 +769,15 @@ function IntroCard({ still }: { still: boolean }) {
     return () => window.clearTimeout(t);
   }, []);
   return (
-    <div className="relative h-full w-full overflow-hidden text-white">
-      {/* Loading in: the headline first, then each line under it, in dark ink straight on the page; then the card's
-          dark background and rays behind them, as the words turn white, along with the glow and the other cards. */}
-      <div className="intro-in absolute inset-0 bg-black [--intro-delay:2.1s]">
-        <GodRays still={still} className="absolute inset-0 h-full w-full" />
-        {/* A light black wash over the rays, to calm them down behind the text. */}
-        <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
+    <div className="relative h-full w-full overflow-hidden text-[#111] dark:text-white">
+      {/* Loading in: the headline first, then each line under it, in ink straight on the page; then the card's
+          background behind them (solid beige in light mode, the rays in dark), along with the glow and the other cards. */}
+      <div className="intro-in absolute inset-0 bg-[#F2EDE6] [--intro-delay:2.1s] dark:bg-black">
+        {/* The rays show only in dark mode. Hidden by opacity rather than display, so they keep their size and are
+            ready on a switch to dark. */}
+        <GodRays still={still} className="absolute inset-0 h-full w-full opacity-0 dark:opacity-100" />
+        {/* Dark mode: a light black wash over the rays, to calm them down behind the white text. */}
+        <div aria-hidden className="absolute inset-0 hidden bg-[#1E1E1E]/[0.24] dark:block" />
       </div>
       {/* Spacing and type go from the card's resting look to the live site's hero as the card opens (`--grow` from 0
           to 1, set by the strip): opened, the headline is 41.6px, and the text sits where it does on the live site -
@@ -800,13 +810,13 @@ function IntroCard({ still }: { still: boolean }) {
           })()}
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
-        <div className="flex flex-col text-base leading-7 text-white/70">
+        <div className="flex flex-col text-base leading-7 text-[#111]/75 dark:text-white/70">
           <p className="intro-in intro-ink-secondary flex items-center gap-x-[0.3em] [--intro-delay:0.6s]">
             Prev. product design intern @
             <span
               role="img"
               aria-label="IBM"
-              className="intro-ink-fill block h-[1.05em] bg-white/70 [aspect-ratio:61/24]"
+              className="intro-ink-fill block h-[1.05em] bg-[#111]/75 [aspect-ratio:61/24] dark:bg-white/70"
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
@@ -854,10 +864,14 @@ function FocusBlur({ side }: { side: "left" | "right" }) {
     <div
       aria-hidden
       // Reaching a little past the cards' top and bottom, so their edges soften too rather than staying sharp.
-      className={`pointer-events-none absolute -inset-y-10 z-10 ${side === "left" ? "left-0" : "right-0"}`}
+      className={`pointer-events-none absolute z-10 ${side === "left" ? "left-0" : "right-0"}`}
       // Off while the intro card fills the screen, so its edges aren't blurred; it comes in as the strip does.
-      style={{ width: FOCUS_WIDTH, opacity: "var(--focus-opacity, 1)" }}
+      style={{ top: -FOCUS_OVERHANG, bottom: -FOCUS_OVERHANG, width: FOCUS_WIDTH, opacity: "var(--focus-opacity, 1)" }}
     >
+      <div
+        className="absolute inset-x-0 -inset-y-[100vh] hidden dark:block"
+        style={{ background: FOCUS_FADE_TO_BG(side) }}
+      />
       {FOCUS_BLURS.map((blur, k) => {
         // Measured out from the middle: fades in over one band, holds for two, fades out over the next. The heaviest
         // layer, at the very edge, holds to the edge.
@@ -867,7 +881,7 @@ function FocusBlur({ side }: { side: "left" | "right" }) {
             ? `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%)`
             : `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%, black ${start + 2 * FOCUS_BAND}%, transparent ${start + 3 * FOCUS_BAND}%)`;
         // ...and fades out at the top and bottom too, so it never ends in an edge across the glow behind.
-        const mask = `${across}, linear-gradient(transparent, black 40px, black calc(100% - 40px), transparent)`;
+        const mask = `${across}, linear-gradient(transparent, black ${FOCUS_FADE}px, black calc(100% - ${FOCUS_FADE}px), transparent)`;
         return (
           <div
             key={blur}
