@@ -563,7 +563,6 @@ export const projects: Project[] = [
         label: "Design decisions",
         heading: "Appropriate signaling",
         content: [
-          "**Dimming instead of a squiggly underline**",
           "COBOL still runs with unused variables, so dimming is the right level of signal: it shows a variable isn't used without treating it like an error. It's also less noisy than underlining, or dimming and underlining together, in files full of variables nobody is sure they still need.",
         ],
       },
@@ -576,8 +575,8 @@ export const projects: Project[] = [
       },
       {
         type: "text",
+        heading: "Comprehensive and persistent list of unused variables",
         content: [
-          "**Comprehensive and persistent list of unused variables**",
           "I added the Problems panel because it lists every unused variable in the file in one view, and it updates automatically as developers edit, so there's no check to re-run.",
         ],
       },
