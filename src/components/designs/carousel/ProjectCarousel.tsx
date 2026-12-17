@@ -51,11 +51,11 @@ const GLOW_FADE_MS = 700;
 // colour instead of staying almost black; a little of a pale colour goes a long way there. The intro card has no glow
 // in dark mode: the page stays plain black behind its rays.
 const GLOW_OPACITY = {
-  light: { intro: 1, gradient: 0.55, picture: 0.4 },
+  light: { intro: 0.5, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// Behind the intro card the page is a solid beige in light mode (the About page's and media frames' #F2EDE6), shown at full strength
-// so it covers the page; muted grey text still reads at 4.5:1 on it.
+// Behind the intro card the page is a light beige in light mode: the About page's and media frames' #F2EDE6 at half
+// strength over the white page (about #F9F6F3). It shows from the first frame and stays the same throughout.
 const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
 // ---- The curve ----
@@ -599,7 +599,9 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
           gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
           a brightened blur of its picture. */}
-      <div aria-hidden className="intro-in pointer-events-none absolute inset-0 [--intro-delay:2.1s]">
+      {/* The intro's beige is there from the first frame, so the page is the same light beige before, during and after
+          the load-in; the projects' glows load in with their cards. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
         {set.map((tile, item) => {
           const gradient = tile.project && gradientOf(tile.project);
           return (
@@ -622,18 +624,21 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             >
               {!tile.project ? (
                 <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
-              ) : gradient ? (
-                <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient}
-                />
               ) : (
-                <Image
-                  src={tile.src}
-                  alt=""
-                  fill
-                  sizes="600px"
-                  draggable={false}
-                  className="object-cover brightness-[1.35]"
-                />
+                <div className="intro-in absolute inset-0 [--intro-delay:2.1s]">
+                  {gradient ? (
+                    <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient} />
+                  ) : (
+                    <Image
+                      src={tile.src}
+                      alt=""
+                      fill
+                      sizes="600px"
+                      draggable={false}
+                      className="object-cover brightness-[1.35]"
+                    />
+                  )}
+                </div>
               )}
             </div>
           );
