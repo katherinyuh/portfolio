@@ -743,8 +743,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 </>
               )}
               <CompanyName project={project} extra={project.logo?.extra} />
-              <span aria-hidden className="h-3 w-px self-center bg-surface-300" />
-              <span className="font-mono">{project.year}</span>
             </div>
             <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{project.title}</p>
             <p className="mx-auto max-w-xl text-base text-text-muted">{project.description}</p>
