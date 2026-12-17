@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring } from "framer-motion";
@@ -25,8 +25,13 @@ function GalleryTile({ item, tilt }: { item: PhotoGalleryItem; tilt: number }) {
   const followX = useSpring(x, { stiffness: 600, damping: 45 });
   const followY = useSpring(y, { stiffness: 600, damping: 45 });
 
+  // Keeps a long caption inside the window: near the right edge it stops at the edge instead of running off.
+  const labelRef = useRef<HTMLDivElement>(null);
+  const labelX = (clientX: number) =>
+    Math.max(8, Math.min(clientX + 14, window.innerWidth - (labelRef.current?.offsetWidth ?? 0) - 8));
+
   const move = (e: React.PointerEvent) => {
-    x.set(e.clientX + 14);
+    x.set(labelX(e.clientX));
     y.set(e.clientY + 14);
   };
 
@@ -37,7 +42,7 @@ function GalleryTile({ item, tilt }: { item: PhotoGalleryItem; tilt: number }) {
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse") return;
           // Start at the mouse instead of sliding in from wherever the caption last was.
-          x.jump(e.clientX + 14);
+          x.jump(labelX(e.clientX));
           y.jump(e.clientY + 14);
           setHovered(true);
         }}
@@ -81,6 +86,7 @@ function GalleryTile({ item, tilt }: { item: PhotoGalleryItem; tilt: number }) {
       {mounted &&
         createPortal(
           <motion.div
+            ref={labelRef}
             aria-hidden
             className="pointer-events-none fixed left-0 top-0 z-[70] whitespace-nowrap bg-surface-50 px-2 py-1 text-sm text-text-primary"
             style={{ x: followX, y: followY }}
