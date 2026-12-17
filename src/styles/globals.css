@@ -207,15 +207,15 @@ html[data-bending] [data-bend] video {
 .intro-in.intro-ink-primary {
   animation:
     intro-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both,
-    intro-ink-primary 1.2s ease-in-out var(--ink-delay, 1.3s) both;
+    intro-ink-primary 1.2s ease-in-out var(--ink-delay, 2.1s) both;
 }
 .intro-in.intro-ink-secondary {
   animation:
     intro-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both,
-    intro-ink-secondary 1.2s ease-in-out var(--ink-delay, 1.3s) both;
+    intro-ink-secondary 1.2s ease-in-out var(--ink-delay, 2.1s) both;
 }
 .intro-ink-fill {
-  animation: intro-ink-fill 1.2s ease-in-out var(--ink-delay, 1.3s) both;
+  animation: intro-ink-fill 1.2s ease-in-out var(--ink-delay, 2.1s) both;
 }
 :root[data-intro-seen] .intro-in,
 :root[data-intro-seen] .intro-ink-fill {

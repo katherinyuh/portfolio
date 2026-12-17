@@ -590,7 +590,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
       {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
           gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
           a brightened blur of its picture. */}
-      <div aria-hidden className="intro-in pointer-events-none absolute inset-0 [--intro-delay:1.3s]">
+      <div aria-hidden className="intro-in pointer-events-none absolute inset-0 [--intro-delay:2.1s]">
         {set.map((tile, item) => {
           const gradient = tile.project && gradientOf(tile.project);
           return (
@@ -677,7 +677,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:1.3s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
+                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:2.1s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
@@ -751,7 +751,7 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 /** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
  * homepage hero's - only light, to read on the dark rays. */
 /** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
-const INTRO_IN_MS = 2600;
+const INTRO_IN_MS = 3400;
 
 function IntroCard({ still }: { still: boolean }) {
   // The load-in plays once per page load; afterwards the page is marked so the intro card shows straight away.
@@ -763,7 +763,7 @@ function IntroCard({ still }: { still: boolean }) {
     <div className="relative h-full w-full overflow-hidden text-white">
       {/* Loading in: the headline first, then each line under it, in dark ink straight on the page; then the card's
           dark background and rays behind them, as the words turn white, along with the glow and the other cards. */}
-      <div className="intro-in absolute inset-0 bg-black [--intro-delay:1.3s]">
+      <div className="intro-in absolute inset-0 bg-black [--intro-delay:2.1s]">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
         {/* A light black wash over the rays, to calm them down behind the text. */}
         <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
