@@ -63,7 +63,7 @@ export default function CaseStudyToc({ labels, slug }: { labels: string[]; slug:
       >
         <span aria-hidden>←</span> Back to works
       </Link>
-      <ul className="font-mono">
+      <ul>
         {labels.map((label, i) => (
           <li key={label}>
             <a
