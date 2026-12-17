@@ -54,9 +54,9 @@ const GLOW_OPACITY = {
   light: { intro: 1, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// Behind the intro card the page is a solid beige in light mode (the media frames' #F2EDE6), shown at full strength
+// Behind the intro card the page is a solid beige in light mode (the About page's and media frames' #F2EDE6), shown at full strength
 // so it covers the page; muted grey text still reads at 4.5:1 on it.
-const INTRO_GLOW_LIGHT = "rgb(242 237 230)";
+const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
 // ---- The curve ----
 // Cards sit on the inside of a cylinder around the viewer: the ones out at the sides swing in to face the
@@ -608,11 +608,12 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
               // Over the whole page and past its edges, so the blur thins out off screen rather than at the edges.
               className="absolute -inset-[15%] transition-opacity ease-out will-change-[opacity] [opacity:var(--glow)] dark:mix-blend-screen dark:[opacity:var(--glow-dark)]"
               style={(() => {
-                // The pale gradients and pictures are saturated to show; the intro's pastels a little less.
+                // The pale gradients and pictures are saturated to show; the intro's beige is kept exact, to match
+                // the About page's.
                 const kind = !tile.project ? "intro" : gradient ? "gradient" : "picture";
                 const on = item === mod(index, set.length);
                 return {
-                  filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1.4})`,
+                  filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1})`,
                   transitionDuration: `${GLOW_FADE_MS}ms`,
                   "--glow": on ? GLOW_OPACITY.light[kind] : 0,
                   "--glow-dark": on ? GLOW_OPACITY.dark[kind] : 0,
