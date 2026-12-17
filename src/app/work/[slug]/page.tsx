@@ -254,7 +254,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           </div>
         ) : (
           // Label, heading and writing stacked, the full width of the column, so the text lines up with the pictures.
-          <section key={i} className={gap}>
+          <section key={i} className={`${gap} ${block.callout ? "bg-red-muted p-5 rounded-none" : ""}`}>
             {block.label && (
               <p className="text-xs font-sans text-text-muted uppercase tracking-wider mb-4">
                 {block.label}
@@ -262,7 +262,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
             )}
             {block.heading && (
               <h3
-                className={`text-xl font-medium leading-snug text-text-primary ${block.content ? "mb-3" : ""}`}
+                className={`text-xl font-medium leading-snug ${block.callout ? "text-red" : "text-text-primary"} ${block.content ? "mb-3" : ""}`}
               >
                 {block.heading}
               </h3>
@@ -280,7 +280,7 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
               ) : (
                 <p
                   key={j}
-                  className={`text-base text-text-secondary ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
+                  className={`text-base ${block.callout ? "text-red" : "text-text-secondary"} ${project.caseStudy ? "" : "italic"} ${j > 0 ? "mt-3" : ""}`}
                 >
                   {paragraph.split("**").map((part, k) =>
                     k % 2 === 1 ? (

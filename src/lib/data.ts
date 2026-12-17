@@ -35,7 +35,7 @@ export type CardRowItem = {
 
 export type CaseStudyBlock =
   /** `content` paragraphs may use **double asterisks** for bold. A line that is bold from start to end with no full stop (e.g. "**Collaboration**") becomes a small sub-heading for the paragraph after it. */
-  | { type: "text"; label?: string; heading?: string; content?: string | string[] }
+  | { type: "text"; label?: string; heading?: string; content?: string | string[]; /** A note on a red tint, 20px padding, square corners. */ callout?: boolean }
   | { type: "image"; caption: string }
   /** `width`: no longer changes anything. Every picture and video now sits in the case study's one column, the same
       width as the text; kept so existing entries still type-check.
@@ -483,6 +483,7 @@ export const projects: Project[] = [
     caseStudy: [
       {
         type: "text",
+        callout: true,
         heading: "Case study in progress!",
         content:
           "I'm still working on putting this case study together, but I wanted to share my work in the meantime. There are a few things I'm still refining and documenting, but I hope this gives you a glimpse into the project and my design process.",
