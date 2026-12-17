@@ -53,6 +53,8 @@ export type CaseStudyBlock =
   | { type: "photoGallery"; items: PhotoGalleryItem[] }
   /** A design with numbered markers on it and an explanation for each number underneath. `x`/`y` are % of the picture. */
   | { type: "annotatedImage"; src: string; alt: string; width: number; height: number; title?: string; annotations: { x: number; y: number; text: string; /** Platform screenshots shown while the number is hovered. */ references?: { src: string; alt: string; width: number; height: number; displayWidth: number }[]; cardSide?: "left" | "right" }[] }
+  /** Clubly's Days, Categories and Extras filters, played as a live demo (pointer hovering and ticking rows). */
+  | { type: "clublyFilters" }
   | {
       type: "mentalModels";
       video?: string;
@@ -383,14 +385,7 @@ export const projects: Project[] = [
         content:
           "Club admins struggled to attract members outside their immediate networks (e.g., it’s difficult to get non-tech students to attend events by tech clubs). Students also worried about missing out on interesting events they didn’t know about. To address both, I integrated filters by category, date, and “extras” (free food, merch, rides, raffles) to improve discovery and attendance.",
       },
-      {
-        type: "mediaRow",
-        items: [
-          { kind: "video", src: "/videos/filters-days.mp4", alt: "Filtering events by day: hovering a day highlights its row and checkbox", ratio: 536 / 652 },
-          { kind: "video", src: "/videos/filters-categories.mp4", alt: "Filtering events by category: hovering a category highlights its row and checkbox", ratio: 536 / 652 },
-          { kind: "image", src: "/images/filters-extras.png", alt: "Extras filter: free food, free merchandise, raffle and rides provided, each with a count and a checkbox", ratio: 536 / 652, width: 273, height: 330 },
-        ],
-      },
+      { type: "clublyFilters" },
       {
         type: "text",
         heading: "Admin card layout",
