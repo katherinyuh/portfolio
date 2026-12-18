@@ -752,7 +752,6 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             data-cursor-label={project.comingSoon ? "Coming soon" : "View"}
             className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
           >
-            {project.comingSoon && <span className="font-mono text-sm text-text-muted">Coming soon</span>}
             <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{project.title}</p>
             <p className="mx-auto max-w-xl text-base text-text-muted">{project.description}</p>
           </Link>
