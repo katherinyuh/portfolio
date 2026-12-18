@@ -66,11 +66,11 @@ const GLOW_OPACITY = {
   light: { intro: 0, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// IBM's and Clubly's pastels are so pale that at the usual strength the page behind them looks washed out, so in
-// light mode their glow shows stronger.
-const GLOW_LIGHT_BY_PROJECT: Record<string, number> = { ibm: 0.85, clubly: 0.85 };
-// IBM's card gradient is nearly white, so its glow in light mode uses a deeper version of the same blue.
-const GLOW_LIGHT_TINT: Record<string, string> = { ibm: "linear-gradient(135deg, #B8C9F5 0%, #D6DDF7 100%)" };
+// Clubly's pastels are so pale that at the usual strength the page behind them looks washed out, so in light mode
+// its glow shows stronger.
+const GLOW_LIGHT_BY_PROJECT: Record<string, number> = { clubly: 0.85 };
+// In dark mode IBM's glow uses a deeper version of its blue (in light mode it keeps its own pale card gradient).
+const GLOW_DARK_TINT: Record<string, string> = { ibm: "linear-gradient(135deg, #B8C9F5 0%, #D6DDF7 100%)" };
 // Behind the intro card the page is plain white, the same as the About page: the intro has no glow (opacity 0).
 const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
@@ -640,10 +640,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
               ) : gradient ? (
                 <div
-                  className="absolute inset-0 bg-[image:var(--card-gradient)]"
+                  className="absolute inset-0 bg-[image:var(--card-gradient)] dark:bg-[image:var(--glow-tint,var(--card-gradient))]"
                   style={
-                    GLOW_LIGHT_TINT[tile.project.slug]
-                      ? ({ ...gradient, "--card-gradient": GLOW_LIGHT_TINT[tile.project.slug] } as CSSProperties)
+                    GLOW_DARK_TINT[tile.project.slug]
+                      ? ({ ...gradient, "--glow-tint": GLOW_DARK_TINT[tile.project.slug] } as CSSProperties)
                       : gradient
                   }
                 />
@@ -793,7 +793,8 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 function IntroCard({ still }: { still: boolean }) {
   return (
     <div className="relative h-full w-full overflow-hidden text-white">
-      <div className="absolute inset-0 bg-black">
+      {/* The card's background (the rays and their wash) at 95%, so a touch of the page shows through. */}
+      <div className="absolute inset-0 bg-black opacity-95">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
         {/* A light black wash over the rays, to calm them down behind the text. */}
         <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
