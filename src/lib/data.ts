@@ -312,10 +312,11 @@ export const projects: Project[] = [
     timeline: "January 2025 – Present",
     team: ["1 product manager", "2 marketers", "3 developers"],
     liveUrl: "https://clubly.org/events",
+    outcomes: ["200+ events posted since launch", "15k+ users"],
     caseStudy: [
       {
         type: "text",
-        label: "What's Clubly?",
+        label: "Overview",
         content: [
           "Clubly, released by Aggieworks in February 2024, is a platform that connects 35,000+ UC Davis students with 209 clubs while giving admins tools to manage profiles and cultivate year-round engagement.",
           "**As the sole product designer, I designed the events page on Clubly to let students find events that match their interests and schedules, and to help clubs grow attendance and build stronger communities.**",
@@ -331,11 +332,11 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "Solution & Outcomes",
+        label: "Solution",
         heading: "Club event creation and exploration on one platform",
         content:
-            "Clubly makes events more discoverable and personalized by aligning with students’ interests, schedules, and social circles. Students find events that matter to them and bring friends along, while clubs see higher turnout and stronger fundraising. We launched the first version of our website in spring 2026, and since then, **200+ events** have been posted and we have **15k+ users**.",
-          },
+          "Clubly makes events more discoverable and personalized by aligning with students’ interests, schedules, and social circles. Students find events that matter to them and bring friends along, while clubs see higher turnout and stronger fundraising. We launched the first version of our website in spring 2026.",
+      },
       {
         type: "video",
         src: "/videos/clubly-student-view.mp4",
@@ -344,12 +345,13 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "Decisions",
+        label: "Research",
         heading: "Converting findings and insights into features",
         content: "To better understand the current experience that students and club admins have with club events, we interviewed a total of **8 students** and **12 club admins** to identify pain points and refine gesture requirements. From our user interviews, I synthesized and ideated:",
       },
       {
         type: "text",
+        label: "Design decisions",
         heading: "Designing around familiar mental models",
         content:
           "The tools club admins already use informed how I structured interactions. By matching familiar patterns such as button order and layout, I aimed to reduce friction and make the new flow feel intuitive.",
@@ -433,27 +435,11 @@ export const projects: Project[] = [
       },
       {
         type: "text",
-        label: "Next steps",
-      },
-      {
-        type: "cards",
-        items: [
-          { title: "Immediate", points: ["Implement feedback from usability testing on the student view side"] },
-          { title: "Short-term", points: ["Begin user research for a student dashboard"] },
-          { title: "Long-term", points: ["Begin user research for a student dashboard"], hidden: true },
-        ],
-      },
-      {
-        type: "text",
-        label: "Takeaways",
-        heading: "Techincal feasibility",
-        content:
-          "I initially focused only on UI implementation and overlooked broader technical requirements. In future projects, I’ll aim to holistically collaborate more closely with engineers from the beginning to align on technical scope and constraints (I realized that gradient borders were not fun to code and we weren't able to include the design 😢).",
-      },
-      {
-        type: "text",
-        heading: "Collaboration",
+        label: "Key learnings",
         content: [
+          "**Technical feasibility**",
+          "I initially focused only on UI implementation and overlooked broader technical requirements. In future projects, I’ll aim to holistically collaborate more closely with engineers from the beginning to align on technical scope and constraints (I realized that gradient borders were not fun to code and we weren't able to include the design 😢).",
+          "**Collaboration**",
           "Working with PMs, engineers, and graphic designers expanded my understanding of cross-functional teamwork. It was both insightful and rewarding to contribute to a shared vision while learning from my teammates’ expertise.",
         ],
       },
@@ -492,7 +478,7 @@ export const projects: Project[] = [
     featured: true,
     slug: "ibm",
     timeline: "June – September 2026",
-    team: ["1 mentor", "1 product manager", "2 developers"],
+    team: ["1 product manager", "2 developers"],
     outcomes: ["Shipped in IBM Z Open Editor (200K+ installs)", "Handed off 2 days early on a 9-day deadline"],
     caseStudy: [
       {
