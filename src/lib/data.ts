@@ -311,7 +311,6 @@ export const projects: Project[] = [
     timeline: "January 2025 – Present",
     team: ["1 product manager", "2 marketers", "3 developers"],
     liveUrl: "https://clubly.org/events",
-    outcomes: ["200+ events posted since launch", "15k+ users"],
     caseStudy: [
       {
         type: "text",
@@ -334,7 +333,7 @@ export const projects: Project[] = [
         label: "Solution",
         heading: "Club event creation and exploration on one platform",
         content:
-          "Clubly makes events more discoverable and personalized by aligning with students’ interests, schedules, and social circles. Students find events that matter to them and bring friends along, while clubs see higher turnout and stronger fundraising. We launched the first version of our website in spring 2026.",
+          "Clubly makes events more discoverable and personalized by aligning with students’ interests, schedules, and social circles. Students find events that matter to them and bring friends along, while clubs see higher turnout and stronger fundraising. We launched the first version of our website in spring 2026, and since then, **200+ events** have been posted and we have **15k+ users**.",
       },
       {
         type: "video",
@@ -479,7 +478,6 @@ export const projects: Project[] = [
     slug: "ibm",
     timeline: "June – September 2026",
     team: ["1 product manager", "2 developers"],
-    outcomes: ["Shipped in IBM Z Open Editor (200K+ installs)", "Handed off 2 days early on a 9-day deadline"],
     caseStudy: [
       {
         type: "text",
