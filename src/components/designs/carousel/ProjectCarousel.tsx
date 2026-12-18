@@ -610,7 +610,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           style={{ top: `calc(${OPENING_SCROLL * k} * 100vh)` }}
         />
       ))}
-    <section className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+    <section
+      className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden"
+      style={{ "--intro-bg-delay": `${INTRO_BG_DELAY}s` } as CSSProperties}
+    >
       <h1 className="sr-only">{siteConfig.name}: selected work</h1>
       {/* The ambient glow: each card's, stacked, with only the middle card's showing. A project glows in its card's own
           gradient - its colours, and never grey behind the text the way a dark screenshot would be - or, without one,
@@ -640,7 +643,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
               ) : gradient ? (
                 <div
-                  className="intro-in absolute inset-0 bg-[image:var(--card-gradient)] [--intro-delay:2.1s] dark:bg-[image:var(--glow-tint,var(--card-gradient))]"
+                  className="intro-in absolute inset-0 bg-[image:var(--card-gradient)] [--intro-delay:var(--intro-bg-delay)] dark:bg-[image:var(--glow-tint,var(--card-gradient))]"
                   style={
                     GLOW_DARK_TINT[tile.project.slug]
                       ? ({ ...gradient, "--glow-tint": GLOW_DARK_TINT[tile.project.slug] } as CSSProperties)
@@ -654,7 +657,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                   fill
                   sizes="600px"
                   draggable={false}
-                  className="intro-in object-cover brightness-[1.35] [--intro-delay:2.1s]"
+                  className="intro-in object-cover brightness-[1.35] [--intro-delay:var(--intro-bg-delay)]"
                 />
               )}
             </div>
@@ -709,7 +712,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 onClick={() => onCardClick(project)}
                 onKeyDown={(e) => e.key === "Enter" && onCardClick(project)}
                 // The project's gradient shows around its picture (falling back to the plain frame without one).
-                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:2.1s]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
+                className={`absolute left-0 top-0 ${project ? "intro-in [--intro-delay:var(--intro-bg-delay)]" : ""} ${soon ? "" : "cursor-pointer"} bg-slate-100 bg-[image:var(--card-gradient)] will-change-transform dark:bg-[image:var(--card-gradient-dark)] ${tile.cover || !project ? "" : "p-6"} ${project ? "" : "overflow-hidden !bg-transparent !bg-none"}`}
                 style={{
                   height: CARD_HEIGHT,
                   aspectRatio: `${tile.ratio}`,
@@ -790,8 +793,29 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 
 /** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
  * homepage hero's - only light, to read on the dark rays. */
-/** How long the intro card's load-in takes, start to finish, in ms (see .intro-in in globals.css). */
-const INTRO_IN_MS = 3400;
+// The intro card's load-in: the headline types itself out a letter at a time, then the two lines under it fade in one
+// after the other, then the card's background loads in along with the glow and the other cards (see globals.css).
+const INTRO_TITLE = siteConfig.bio.replace(/\.$/, "");
+const TYPE_START = 0.15; // s, when the first letter appears
+const TYPE_STEP = 0.03; // s between letters
+const TYPED_BY = TYPE_START + Array.from(INTRO_TITLE).length * TYPE_STEP; // s, when the last letter is in
+const SUBTITLE_DELAYS = [TYPED_BY + 0.2, TYPED_BY + 0.5]; // s
+const INTRO_BG_DELAY = TYPED_BY + 0.9; // s
+/** How long the intro card's load-in takes, start to finish, in ms. */
+const INTRO_IN_MS = (INTRO_BG_DELAY + 1.3) * 1000;
+
+/** Text that types itself out on load: each letter its own span, appearing in turn from letter `from` on. */
+function typed(text: string, from: number) {
+  return Array.from(text).map((ch, i) =>
+    ch === " " ? (
+      " "
+    ) : (
+      <span key={i} className="intro-type" style={{ "--intro-delay": `${TYPE_START + (from + i) * TYPE_STEP}s` } as CSSProperties}>
+        {ch}
+      </span>
+    )
+  );
+}
 
 function IntroCard({ still }: { still: boolean }) {
   // The load-in plays once per page load; afterwards the page is marked so the intro card shows straight away.
@@ -803,7 +827,7 @@ function IntroCard({ still }: { still: boolean }) {
     <div className="relative h-full w-full overflow-hidden text-white">
       {/* Loading in: the headline first, then each line under it, straight on the page; then the card's rays and
           their wash behind them, along with the glow and the other cards. */}
-      <div className="intro-in absolute inset-0 [--intro-delay:2.1s]">
+      <div className="intro-in absolute inset-0 [--intro-delay:var(--intro-bg-delay)]">
         {/* The card's background (the rays and their wash) at 90%, so a touch of the page shows through. */}
         <div className="absolute inset-0 bg-black opacity-90">
           <GodRays still={still} className="absolute inset-0 h-full w-full" />
@@ -824,26 +848,30 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="intro-in text-balance text-black [--intro-delay:0.15s] dark:text-white [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="text-balance text-black dark:text-white [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
           }}
         >
-          {(() => {
-            const [lead, rest] = siteConfig.bio.replace(/\.$/, "").split(/, (?=and )/);
-            return rest ? (
-              <>
-                {lead},<br className="hidden min-[1180px]:[[data-open]_&]:inline" /> {rest}
-              </>
-            ) : (
-              lead
-            );
-          })()}
+          <span className="sr-only">{INTRO_TITLE}</span>
+          <span aria-hidden>
+            {(() => {
+              const [lead, rest] = INTRO_TITLE.split(/, (?=and )/);
+              return rest ? (
+                <>
+                  {typed(`${lead},`, 0)}
+                  <br className="hidden min-[1180px]:[[data-open]_&]:inline" /> {typed(rest, lead.length + 2)}
+                </>
+              ) : (
+                typed(lead, 0)
+              );
+            })()}
+          </span>
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
         <div className="flex flex-col text-base leading-7 text-slate-950 dark:text-white/70">
-          <p className="intro-in flex items-center gap-x-[0.3em] [--intro-delay:0.6s]">
+          <p className="intro-fade flex items-center gap-x-[0.3em]" style={{ "--intro-delay": `${SUBTITLE_DELAYS[0]}s` } as CSSProperties}>
             Prev. product design intern @
             <span
               role="img"
@@ -852,7 +880,9 @@ function IntroCard({ still }: { still: boolean }) {
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
-          <p className="intro-in [--intro-delay:0.9s]">Fourth-year cognitive science @ UC Davis</p>
+          <p className="intro-fade" style={{ "--intro-delay": `${SUBTITLE_DELAYS[1]}s` } as CSSProperties}>
+            Fourth-year cognitive science @ UC Davis
+          </p>
         </div>
       </div>
     </div>
