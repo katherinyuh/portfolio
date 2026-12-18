@@ -720,7 +720,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                         (this box sits inside the card's 24px padding when the picture is padded, hence -8px there). */}
                     {soon && (
                       <span
-                        className={`pointer-events-none absolute z-10 whitespace-nowrap bg-white/90 px-3.5 py-1 text-base text-text-primary backdrop-blur-sm ${tile.cover ? "right-[16px] top-[16px]" : "right-[-8px] top-[-8px]"}`}
+                        className={`pointer-events-none absolute z-10 whitespace-nowrap bg-text-primary/90 px-3.5 py-1 text-base text-white backdrop-blur-sm ${tile.cover ? "right-[16px] top-[16px]" : "right-[-8px] top-[-8px]"}`}
                       >
                         Coming soon
                       </span>
