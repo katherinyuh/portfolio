@@ -102,6 +102,8 @@ export type Project = {
       when not set. `team` is one line per entry. */
   timeline?: string;
   team?: string[];
+  /** Results, one short line each, shown with Timeline, Role and Team under the hero. */
+  outcomes?: string[];
   /** Shown under the title on the case study page. Defaults to the site role. */
   role?: string;
   /** No case study yet: the canvas card shows "Coming soon" instead of the link, and the card does not open. */
@@ -491,13 +493,14 @@ export const projects: Project[] = [
     slug: "ibm",
     timeline: "June – September 2026",
     team: ["1 mentor", "1 product manager", "2 developers"],
+    outcomes: ["Shipped in IBM Z Open Editor (200K+ installs)", "Handed off 2 days early on a 9-day deadline"],
     caseStudy: [
       {
         type: "text",
         label: "Overview",
         content: [
-          "Many experienced developers at IBM still work in Eclipse, an older development tool, while new hires work in VS Code. **To modernize how its teams build software, IBM wants everyone on VS Code.** That matters more as experienced developers retire: the newer developers who replace them want to keep using the tools they know, so they can work on their own and start contributing sooner. But experienced developers won't switch until VS Code can do everything Eclipse already does.",
-          "As the **sole designer** on a feature for IBM Z Open Editor, I helped close one of those gaps by letting developers know when a variable they set up is no longer being used.",
+          "**IBM wants all its developers on VS Code**, but experienced developers won't leave Eclipse, an older development tool, until VS Code does everything Eclipse does.",
+          "As the **sole designer**, I closed one of those gaps: showing developers when a variable they set up is no longer used.",
         ],
       },
       {
@@ -526,10 +529,9 @@ export const projects: Project[] = [
       {
         type: "text",
         label: "Research",
-        heading: "Learning the mental models developers already have",
+        heading: "What developers already expect",
         content: [
-          "Before ideating, I compared how Python, Java, TypeScript, C/C++, Rust, and Go handle unused variables in VS Code: their visual signals, explanations, and actions. How loudly an editor flags unused variables matched how strict the language is. Python and TypeScript just dim them, since the code still runs. COBOL runs with unused variables too, so a subtle signal fits.",
-          "I used AI to find the most popular languages and their extensions, and asked it for sources so I could check its answers. It also drafted sample code, but its description of the warnings didn't look right to me, so I ran the code in VS Code myself. The AI turned out to be wrong, so I based my analysis on what VS Code actually does.",
+          "I researched with AI to find the most popular development languages, then compared how Python, Java, TypeScript, C/C++, Rust, and Go handle unused variables in VS Code: their visual signals, explanations, and actions. This showed me the mental models developers already have.",
         ],
       },
       {
@@ -537,7 +539,7 @@ export const projects: Project[] = [
         label: "Design decisions",
         heading: "Appropriate signaling",
         content: [
-          "COBOL still runs with unused variables, so dimming is the right level of signal: it shows a variable isn't used without treating it like an error. It's also less noisy than underlining, or dimming and underlining together, in files full of variables nobody is sure they still need.",
+          "COBOL still runs with unused variables, so dimming flags them without treating them as errors. It's also less noisy than underlining in files full of them.",
         ],
       },
       {
@@ -554,7 +556,7 @@ export const projects: Project[] = [
         type: "text",
         heading: "Comprehensive and persistent list of unused variables",
         content: [
-          "I added the Problems panel because it lists every unused variable in the file in one view, and it updates automatically as developers edit, so there's no check to re-run.",
+          "The Problems panel lists every unused variable in the file and updates as developers edit, so there's no check to re-run.",
         ],
       },
       {
@@ -573,9 +575,9 @@ export const projects: Project[] = [
         label: "Key learnings",
         content: [
           "**Review outputs from AI**",
-          "Working with AI let me show my team something visual quickly, especially on a time constraint. But every output still needed my judgment: whether it fit how developers actually work, whether it would feel natural in VS Code, and whether the wording was clear.",
-          "**Understand the problem before jumping into solutions**",
-          "When I first saw the brief, I went straight to ideating because I thought its research was enough. Hetal told me to step back and understand the problem myself first. That research showed me two groups of users with different needs that I hadn't known from the brief.",
+          "AI got something visual in front of my team quickly, but every output still needed my judgment on fit, feel, and wording.",
+          "**Understand the problem first**",
+          "I jumped straight to ideating from the brief. Hetal pushed me to research the problem myself, which showed me two groups of developers with different needs.",
         ],
       },
       {
