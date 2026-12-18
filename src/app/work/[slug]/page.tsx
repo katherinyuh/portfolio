@@ -157,12 +157,17 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
         </div>
       </div>
 
-      {/* Timeline, role and team, side by side under the mockup (stacked on phones). */}
-      <dl data-toc-start className={`grid grid-cols-1 gap-6 sm:grid-cols-3 ${GAP_TEXT_MEDIA}`}>
+      {/* Timeline, role, team and (when set) outcomes, side by side under the mockup (stacked on phones).
+          With outcomes there are four, so they sit two by two. */}
+      <dl
+        data-toc-start
+        className={`grid grid-cols-1 gap-6 ${project.outcomes?.length ? "sm:grid-cols-2" : "sm:grid-cols-3"} ${GAP_TEXT_MEDIA}`}
+      >
         {[
           { label: "Timeline", lines: project.timeline ? [project.timeline] : [] },
           { label: "Role", lines: ["Product Designer"] },
           { label: "Team", lines: project.team ?? [] },
+          { label: "Outcomes", lines: project.outcomes ?? [] },
         ]
           .filter((item) => item.lines.length > 0)
           .map((item) => (
