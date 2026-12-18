@@ -716,6 +716,14 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                     {playing !== null && k === mod(playing, tiles.length) && videoOf(project) && (
                       <CardVideo src={videoOf(project)!} padded={!tile.cover} />
                     )}
+                    {/* A project with no case study yet says so in a pill in the top-right corner of its picture. */}
+                    {soon && (
+                      <span
+                        className="pointer-events-none absolute right-4 top-4 z-10 whitespace-nowrap rounded-[999px] bg-white/90 px-3.5 py-1 text-base text-text-primary shadow-[0_2px_10px_rgb(0_0_0/0.12)] backdrop-blur-sm"
+                      >
+                        Coming soon
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <IntroCard still={!!reduceMotion} />
