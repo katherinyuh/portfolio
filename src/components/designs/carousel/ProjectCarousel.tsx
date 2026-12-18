@@ -793,8 +793,8 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 function IntroCard({ still }: { still: boolean }) {
   return (
     <div className="relative h-full w-full overflow-hidden text-white">
-      {/* The card's background (the rays and their wash) at 95%, so a touch of the page shows through. */}
-      <div className="absolute inset-0 bg-black opacity-95">
+      {/* The card's background (the rays and their wash) at 90%, so a touch of the page shows through. */}
+      <div className="absolute inset-0 bg-black opacity-90">
         <GodRays still={still} className="absolute inset-0 h-full w-full" />
         {/* A light black wash over the rays, to calm them down behind the text. */}
         <div aria-hidden className="absolute inset-0 bg-[#1E1E1E]/[0.24]" />
