@@ -43,7 +43,8 @@ export function Footer() {
     const check = () => {
       const height = window.innerHeight * FOOTER_HEIGHT;
       const uncovered = window.scrollY + window.innerHeight - (document.documentElement.scrollHeight - height);
-      setShowing(uncovered > height * 0.35);
+      // The orbs drop in once a good part of it shows, but stay until the page has covered it completely.
+      setShowing((was) => (was ? uncovered > 0 : uncovered > height * 0.35));
     };
     check();
     window.addEventListener("scroll", check, { passive: true });
