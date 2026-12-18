@@ -34,9 +34,12 @@ const fallbackCaseStudy: CaseStudyBlock[] = [
 //   a big headline to a button, 1rem → 1.5rem; the button to the picture below it is the text-to-picture gap
 const GAP_TEXT_MEDIA = "mb-5 md:mb-8";
 // Padding round the hero picture on its gradient: 6% of the hero's width on every side, except where a project
-// needs its own. Laminar's Insights mockup sits 3% from the top (the same as Clubly's window in its recording) and
-// 3% from the bottom.
-const HERO_PADDING: Record<string, string> = { "route-optimization": "px-[6%] py-[3%]" };
+// needs its own. Laminar's Insights mockup (1280 × 832) sits 3% from the top and bottom (the same as Clubly's window
+// in its recording) and 10% from each side, which makes its hero exactly the shape of IBM's (1600 × 928).
+// (Its gallery entry says 2000 × 1160, the cards' shape, so the hero takes the mockup's own shape here instead.)
+const HERO_OVERRIDES: Record<string, { padding: string; ratio?: number }> = {
+  "route-optimization": { padding: "px-[10%] py-[3%]", ratio: 1280 / 832 },
+};
 const GAP_SECTION = "mb-14 md:mb-24";
 
 // The gap under a block, from what comes next.
@@ -124,10 +127,10 @@ function CaseStudyContent({ params }: { params: { slug: string } }) {
           up it stays in the column, clear of the table of contents in the left margin. Inside, the picture sits
           the same distance (6% of the hero's width) from every edge of the gradient. */}
       <div
-        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] min-[1200px]:[--hw:100%] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : HERO_PADDING[project.slug] ?? "p-[6%]"}`}
+        className={`relative ${GAP_TEXT_MEDIA} [--hw:100vw] min-[810px]:[--hw:max(100%,calc(100vw-272px))] min-[1200px]:[--hw:100%] mx-[calc((100%-var(--hw))/2)] w-[var(--hw)] bg-slate-100 bg-[image:var(--card-gradient)] dark:bg-[image:var(--card-gradient-dark)] ${cover.cover ? "" : HERO_OVERRIDES[project.slug]?.padding ?? "p-[6%]"}`}
         style={gradientOf(project)}
       >
-        <div className="relative w-full" style={{ aspectRatio: cover.ratio }}>
+        <div className="relative w-full" style={{ aspectRatio: HERO_OVERRIDES[project.slug]?.ratio ?? cover.ratio }}>
           {video && isGif(video) ? (
             // eslint-disable-next-line @next/next/no-img-element -- a GIF has to stay as it is to animate
             <img
