@@ -716,10 +716,11 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                     {playing !== null && k === mod(playing, tiles.length) && videoOf(project) && (
                       <CardVideo src={videoOf(project)!} padded={!tile.cover} />
                     )}
-                    {/* A project with no case study yet says so in a pill in the top-right corner of its picture. */}
+                    {/* A project with no case study yet says so in a tag 16px in from the card's top and right edges
+                        (this box sits inside the card's 24px padding when the picture is padded, hence -8px there). */}
                     {soon && (
                       <span
-                        className="pointer-events-none absolute right-4 top-4 z-10 whitespace-nowrap bg-white/90 px-3.5 py-1 text-base text-text-primary shadow-[0_2px_10px_rgb(0_0_0/0.12)] backdrop-blur-sm"
+                        className={`pointer-events-none absolute z-10 whitespace-nowrap bg-white/90 px-3.5 py-1 text-base text-text-primary backdrop-blur-sm ${tile.cover ? "right-[16px] top-[16px]" : "right-[-8px] top-[-8px]"}`}
                       >
                         Coming soon
                       </span>
