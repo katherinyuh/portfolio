@@ -34,7 +34,7 @@ const GRAIN_LIGHT = grain("111");
 const GRAIN_DARK = grain("000");
 
 // A soft gradient behind each project's card in the Carousel, drawn from the project's own colours, with a deeper
-// version for dark mode.
+// version for dark mode (Insights and Benevolent Bandwidth keep their light colours).
 const GRADIENTS: Record<string, { light: string; dark: string }> = {
   ibm: {
     light: "linear-gradient(135deg, #DCE6FF 0%, #F1F4FF 100%)", // IBM blue
@@ -62,11 +62,11 @@ const GRADIENTS: Record<string, { light: string; dark: string }> = {
   },
   "route-optimization": {
     light: "linear-gradient(135deg, #DDF4E5 0%, #E4F2FF 100%)", // Laminar's green into its blue
-    dark: "linear-gradient(135deg, #12301F 0%, #12253A 100%)",
+    dark: "linear-gradient(135deg, #DDF4E5 0%, #E4F2FF 100%)", // the same as light: it keeps its pale colours in dark mode
   },
   "benevolent-bandwidth": {
     light: "linear-gradient(135deg, #F5F3EE 0%, #D5F2E8 100%)", // warm cream into Benevolent Bandwidth's mint
-    dark: "linear-gradient(135deg, #22221F 0%, #133029 100%)",
+    dark: "linear-gradient(135deg, #F5F3EE 0%, #D5F2E8 100%)", // the same as light: it keeps its pale colours in dark mode
   },
 };
 
