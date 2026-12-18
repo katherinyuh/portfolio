@@ -189,3 +189,19 @@ html[data-bending] [data-bend] video {
   100% { transform: translateY(0) scale(1); }
 }
 
+/* Homepage load-in: the intro card's pieces come in one after another, each fading up out of a blur. Each piece sets
+   its own start with --intro-delay. It plays once per page load: the carousel marks the page once it has, so coming
+   back to the homepage later in the visit shows everything at once. Off for visitors who prefer less motion. */
+@keyframes intro-in {
+  from { opacity: 0; filter: blur(12px); }
+  to { opacity: 1; filter: blur(0); }
+}
+.intro-in {
+  animation: intro-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both;
+}
+:root[data-intro-seen] .intro-in {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-in { animation: none; }
+}
