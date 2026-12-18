@@ -41,7 +41,7 @@ const FOCUS_BAND = 100 / FOCUS_BLURS.length; // each band's width, as a share of
 // How far in from each side the blur reaches: the room beside a middle card (taken as 16:10), so it stops at the
 // middle card's edge, less FOCUS_TRIM so the blur takes up less of the side. A phone's middle card fills the
 // screen, leaving only a thin edge.
-const FOCUS_TRIM = 40; // px
+const FOCUS_TRIM = 60; // px
 const FOCUS_WIDTH = `max(24px, calc((100% - ${CARD_HEIGHT} * 1.6) / 2 - ${FOCUS_TRIM}px))`;
 // Ambient glow: a heavily blurred wash of the middle card's colours, filling the page behind the strip and caption,
 // fading over to the next card's as the strip moves on.
