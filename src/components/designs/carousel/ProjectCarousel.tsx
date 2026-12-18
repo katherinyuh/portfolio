@@ -830,13 +830,13 @@ function IntroCard({ still }: { still: boolean }) {
           })()}
         </p>
         {/* 16px throughout, the hero's size: it stays the same as the card shrinks into the strip. */}
-        <div className="flex flex-col text-base leading-7 text-slate-900 dark:text-white/70">
+        <div className="flex flex-col text-base leading-7 text-slate-950 dark:text-white/70">
           <p className="flex items-center gap-x-[0.3em]">
             Prev. product design intern @
             <span
               role="img"
               aria-label="IBM"
-              className="block h-[1.05em] bg-slate-900 [aspect-ratio:61/24] dark:bg-white/70"
+              className="block h-[1.05em] bg-slate-950 [aspect-ratio:61/24] dark:bg-white/70"
               style={{ maskImage: `url(${IBM_LOGO})`, WebkitMaskImage: `url(${IBM_LOGO})`, maskSize: "contain", WebkitMaskSize: "contain" }}
             />
           </p>
