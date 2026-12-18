@@ -793,28 +793,36 @@ const IBM_LOGO = "/images/logos/ibm-light.svg";
 
 /** The intro card: the headline and the two lines about me, over slowly turning rays of colour. The type matches the
  * homepage hero's - only light, to read on the dark rays. */
-// The intro card's load-in: the headline types itself out a letter at a time, then the two lines under it fade in one
-// after the other, then the card's background loads in along with the glow and the other cards (see globals.css).
+// The intro card's load-in: the headline is revealed left to right, each letter fading up out of a soft blur just after
+// the one before, so a short blurred edge sweeps across it; then the two lines under it fade in one after the other, then the card's background loads in along with the glow and the other cards (see globals.css).
 const INTRO_TITLE = siteConfig.bio.replace(/\.$/, "");
-const TYPE_START = 0.15; // s, when the first letter appears
+const TYPE_START = 0.15; // s, when the first letter starts to appear
 const TYPE_STEP = 0.03; // s between letters
-const TYPED_BY = TYPE_START + Array.from(INTRO_TITLE).length * TYPE_STEP; // s, when the last letter is in
-const SUBTITLE_DELAYS = [TYPED_BY + 0.2, TYPED_BY + 0.5]; // s
-const INTRO_BG_DELAY = TYPED_BY + 0.9; // s
+const LETTER_IN = 0.5; // s each letter takes to come in (see .intro-letter in globals.css)
+const TYPED_BY = TYPE_START + Array.from(INTRO_TITLE).length * TYPE_STEP + LETTER_IN; // s, when the last letter is in
+const SUBTITLE_DELAYS = [TYPED_BY - 0.2, TYPED_BY + 0.1]; // s
+const INTRO_BG_DELAY = TYPED_BY + 0.5; // s
 /** How long the intro card's load-in takes, start to finish, in ms. */
 const INTRO_IN_MS = (INTRO_BG_DELAY + 1.3) * 1000;
 
-/** Text that types itself out on load: each letter its own span, appearing in turn from letter `from` on. */
+/** Text revealed letter by letter on load: each letter its own span, coming in in turn from letter `from` on. */
 function typed(text: string, from: number) {
-  return Array.from(text).map((ch, i) =>
-    ch === " " ? (
-      " "
-    ) : (
-      <span key={i} className="intro-type" style={{ "--intro-delay": `${TYPE_START + (from + i) * TYPE_STEP}s` } as CSSProperties}>
+  let n = from;
+  // Each word is kept whole, so a line never breaks between two of its letters.
+  return text.split(" ").flatMap((word, w) => {
+    const letters = Array.from(word).map((ch, i) => (
+      <span key={i} className="intro-letter" style={{ "--intro-delay": `${TYPE_START + (n + i) * TYPE_STEP}s` } as CSSProperties}>
         {ch}
       </span>
-    )
-  );
+    ));
+    n += letters.length + 1; // the letters and the space after them
+    const span = (
+      <span key={w} className="whitespace-nowrap">
+        {letters}
+      </span>
+    );
+    return w === 0 ? [span] : [" ", span];
+  });
 }
 
 function IntroCard({ still }: { still: boolean }) {

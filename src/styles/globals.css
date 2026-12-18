@@ -199,21 +199,26 @@ html[data-bending] [data-bend] video {
 .intro-in {
   animation: intro-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s) both;
 }
-/* Typing: each letter simply appears at its turn. */
-@keyframes intro-type {
+/* The headline's reveal: each letter fades up out of a soft blur at its turn, so a short blurred edge sweeps across. */
+@keyframes intro-letter {
+  from { opacity: 0; filter: blur(6px); }
+  to { opacity: 1; filter: blur(0); }
+}
+.intro-letter {
+  display: inline-block;
+  animation: intro-letter 0.5s ease-out var(--intro-delay, 0s) both;
+}
+/* A plain fade, for the lines under the headline. */
+@keyframes intro-fade {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.intro-type {
-  animation: intro-type 1ms linear var(--intro-delay, 0s) both;
-}
-/* A plain fade, for the lines under the headline. */
 .intro-fade {
-  animation: intro-type 0.8s ease-out var(--intro-delay, 0s) both;
+  animation: intro-fade 0.8s ease-out var(--intro-delay, 0s) both;
 }
-:root[data-intro-seen] :is(.intro-in, .intro-type, .intro-fade) {
+:root[data-intro-seen] :is(.intro-in, .intro-letter, .intro-fade) {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-in, .intro-type, .intro-fade { animation: none; }
+  .intro-in, .intro-letter, .intro-fade { animation: none; }
 }
