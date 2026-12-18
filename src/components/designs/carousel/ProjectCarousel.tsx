@@ -51,11 +51,10 @@ const GLOW_FADE_MS = 700;
 // colour instead of staying almost black; a little of a pale colour goes a long way there. The intro card has no glow
 // in dark mode: the page stays plain black behind its rays.
 const GLOW_OPACITY = {
-  light: { intro: 0.5, gradient: 0.55, picture: 0.4 },
+  light: { intro: 0, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
-// Behind the intro card the page is a light beige: the About page's and media frames' #F2EDE6 at half strength over
-// the white page (about #F9F6F3).
+// Behind the intro card the page is plain white, the same as the About page: the intro has no glow (opacity 0).
 const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
 // ---- The curve ----
