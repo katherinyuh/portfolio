@@ -36,11 +36,13 @@ export const metadata: Metadata = {
   },
 };
 
-// Lets the browser match its own UI (scrollbars, mobile address bar) to the site's theme.
+// Lets the browser match its own UI (scrollbars, mobile address bar) to the visitor's theme.
 export const viewport: Viewport = {
-  // Light-only for now (dark mode paused); was "light dark" with a #08090A theme colour for dark.
-  colorScheme: "light",
-  themeColor: "#FFFFFF",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090A" },
+  ],
 };
 
 export default function RootLayout({

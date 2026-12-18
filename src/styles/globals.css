@@ -19,7 +19,7 @@
     --topbar-height: 64px; /* kept as one source of truth so the full-height hero can subtract it exactly */
 
     /* ---- Theme colours (RGB channels). Light is the default; dark follows the system setting. ---- */
-    color-scheme: light; /* light-only for now (dark mode paused) */
+    color-scheme: light dark;
 
     --card: 255 255 255;
     --surface-50: 251 252 253;
@@ -69,39 +69,41 @@
   /* Dark theme, taken from hellokatliu.com: near-black page (#08090A), raised surface (#1F1F21),
      near-white text (#F7F8F8), 64%-white body text, cool grey muted text (#8A8F98), and a
      12%-white hairline (#272829 on the page background). */
-  /* Paused: the site is light-only for now. To bring dark mode back, put this block back inside
-     @media (prefers-color-scheme: dark) { :root { ... } } and set darkMode to "media" in tailwind.config.ts. */
-  :root.dark {
-    --card: 31 31 33;
-    --surface-50: 8 9 10;
-    --surface-100: 31 31 33;
-    --surface-200: 39 40 41;
-    --surface-300: 58 59 61;
-    --surface-400: 92 95 100;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --card: 31 31 33;
+      --surface-50: 8 9 10;
+      --surface-100: 31 31 33;
+      --surface-200: 39 40 41;
+      --surface-300: 58 59 61;
+      --surface-400: 92 95 100;
 
-    --text-primary: 247 248 248;
-    --text-secondary: 166 167 167;
-    --text-muted: 138 143 152;
+      --text-primary: 247 248 248;
+      --text-secondary: 166 167 167;
+      --text-muted: 138 143 152;
 
-    --red: 243 118 118;
-    --red-muted: 59 29 29;
+      --red: 243 118 118;
+      --red-muted: 59 29 29;
 
-    --slate-50: 8 9 10;
-    --slate-100: 16 17 18;
-    --slate-200: 39 40 41;
-    --slate-300: 58 59 61;
-    --slate-400: 92 95 100;
-    --slate-500: 138 143 152;
-    --slate-600: 166 168 173;
-    --slate-700: 192 195 199;
-    --slate-800: 218 220 222;
-    --slate-900: 236 237 238;
-    --slate-950: 247 248 248;
+      --slate-50: 8 9 10;
+      --slate-100: 16 17 18;
+      --slate-200: 39 40 41;
+      --slate-300: 58 59 61;
+      --slate-400: 92 95 100;
+      --slate-500: 138 143 152;
+      --slate-600: 166 168 173;
+      --slate-700: 192 195 199;
+      --slate-800: 218 220 222;
+      --slate-900: 236 237 238;
+      --slate-950: 247 248 248;
+    }
   }
 
   /* Carousel sits on pure white rather than the usual off-white in light mode (SiteShell sets the attribute). */
-  :root[data-design="carousel"] {
-    --slate-50: 255 255 255;
+  @media (prefers-color-scheme: light) {
+    :root[data-design="carousel"] {
+      --slate-50: 255 255 255;
+    }
   }
 
   * {
