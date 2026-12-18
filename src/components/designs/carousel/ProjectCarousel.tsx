@@ -811,7 +811,7 @@ function IntroCard({ still }: { still: boolean }) {
             so the first line, about 27.6 times the type size across, always fits between the side margins. Narrower,
             it stays 41.6px and wraps evenly. */}
         <p
-          className="text-balance [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
+          className="text-balance text-black [--full-fs:41.6px] [--rest-fs:24px] [--rest-lh:1.333] sm:[--rest-fs:30px] sm:[--rest-lh:1.3] min-[1180px]:[text-wrap:wrap] min-[1180px]:[--full-fs:clamp(32px,calc((82vw_-_68.8px)/28),41.6px)]"
           style={{
             fontSize: "calc(var(--rest-fs) + (var(--full-fs) - var(--rest-fs)) * var(--grow, 0))",
             lineHeight: "calc(var(--rest-lh) + (1.2 - var(--rest-lh)) * var(--grow, 0))",
