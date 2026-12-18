@@ -28,10 +28,20 @@ const LIFT_WITH_CAPTION = true; // true centres the cards and their caption toge
 // It ramps up quickly at first, so the side cards' edges soften as soon as they leave the middle, and tops out at a
 // modest blur, so a pale card softens rather than smearing a bright haze up the page.
 const FOCUS_BLURS = [2, 4, 6, 9, 12, 16, 20, 24]; // px, from the layer nearest the middle to the one at the very edge
-// How far the blur reaches past the cards' top and bottom, and how much of that it takes to fade in: just room for
-// the heaviest layer's smear to thin out.
-const FOCUS_OVERHANG = 48; // px
-const FOCUS_FADE = 40; // px
+// How far the blur reaches past the cards' top and bottom, and how much of that it takes to fade in: a long, gentle
+// fade, so its top and bottom edges don't show against the dark page.
+const FOCUS_OVERHANG = 112; // px
+const FOCUS_FADE = 104; // px
+// The fade in and out at the top and bottom follows an S-curve rather than a straight ramp, so there's no visible
+// line where it starts or where it reaches full strength (most noticeable in dark mode).
+const FOCUS_FADE_STEPS = [0, 0.1, 0.35, 0.65, 0.9, 1]; // the blur's strength at even steps through the fade
+const FOCUS_FADE_MASK = (() => {
+  const n = FOCUS_FADE_STEPS.length - 1;
+  const stop = (a: number, at: string) => `rgb(0 0 0 / ${a}) ${at}`;
+  const top = FOCUS_FADE_STEPS.map((a, i) => stop(a, `${(FOCUS_FADE * i) / n}px`));
+  const bottom = [...FOCUS_FADE_STEPS].reverse().map((a, i) => stop(a, `calc(100% - ${FOCUS_FADE - (FOCUS_FADE * i) / n}px)`));
+  return `linear-gradient(${[...top, ...bottom].join(", ")})`;
+})();
 // In dark mode the sides also fade into the page's own dark background, like a vignette: it runs the full height of
 // the screen, so it has no top or bottom edge, and deepens towards the screen's edge, eased so there's no line where
 // it starts. Light mode keeps the blur alone.
@@ -56,6 +66,11 @@ const GLOW_OPACITY = {
   light: { intro: 0, gradient: 0.55, picture: 0.4 },
   dark: { intro: 0, gradient: 0.16, picture: 0.13 },
 };
+// IBM's and Clubly's pastels are so pale that at the usual strength the page behind them looks washed out, so in
+// light mode their glow shows stronger.
+const GLOW_LIGHT_BY_PROJECT: Record<string, number> = { ibm: 0.85, clubly: 0.85 };
+// IBM's card gradient is nearly white, so its glow in light mode uses a deeper version of the same blue.
+const GLOW_LIGHT_TINT: Record<string, string> = { ibm: "linear-gradient(135deg, #B8C9F5 0%, #D6DDF7 100%)" };
 // Behind the intro card the page is plain white, the same as the About page: the intro has no glow (opacity 0).
 const INTRO_GLOW_LIGHT = "rgb(var(--surface-200))"; // the About page's photo-frame beige
 
@@ -616,7 +631,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 return {
                   filter: `blur(${GLOW_BLUR}px) saturate(${tile.project ? 1.8 : 1})`,
                   transitionDuration: `${GLOW_FADE_MS}ms`,
-                  "--glow": on ? GLOW_OPACITY.light[kind] : 0,
+                  "--glow": on ? (tile.project && GLOW_LIGHT_BY_PROJECT[tile.project.slug]) || GLOW_OPACITY.light[kind] : 0,
                   "--glow-dark": on ? GLOW_OPACITY.dark[kind] : 0,
                 } as CSSProperties;
               })()}
@@ -624,7 +639,14 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
               {!tile.project ? (
                 <div className="absolute inset-0" style={{ background: INTRO_GLOW_LIGHT }} />
               ) : gradient ? (
-                <div className="absolute inset-0 bg-[image:var(--card-gradient)]" style={gradient} />
+                <div
+                  className="absolute inset-0 bg-[image:var(--card-gradient)]"
+                  style={
+                    GLOW_LIGHT_TINT[tile.project.slug]
+                      ? ({ ...gradient, "--card-gradient": GLOW_LIGHT_TINT[tile.project.slug] } as CSSProperties)
+                      : gradient
+                  }
+                />
               ) : (
                 <Image
                   src={tile.src}
@@ -755,7 +777,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             className={`col-start-1 row-start-1 mx-auto flex flex-col items-center gap-2 ${project === current ? "" : "invisible"}`}
           >
             <p className="text-base font-medium text-text-primary sm:whitespace-nowrap">{project.title}</p>
-            <p className="mx-auto max-w-xl text-base text-text-muted">{project.description}</p>
+            <p className="mx-auto max-w-xl text-base text-text-secondary">{project.description}</p>
           </Link>
         ))}
       </div>
@@ -878,7 +900,7 @@ function FocusBlur({ side }: { side: "left" | "right" }) {
             ? `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%)`
             : `linear-gradient(to ${side}, transparent ${start}%, black ${start + FOCUS_BAND}%, black ${start + 2 * FOCUS_BAND}%, transparent ${start + 3 * FOCUS_BAND}%)`;
         // ...and fades out at the top and bottom too, so it never ends in an edge across the glow behind.
-        const mask = `${across}, linear-gradient(transparent, black ${FOCUS_FADE}px, black calc(100% - ${FOCUS_FADE}px), transparent)`;
+        const mask = `${across}, ${FOCUS_FADE_MASK}`;
         return (
           <div
             key={blur}
