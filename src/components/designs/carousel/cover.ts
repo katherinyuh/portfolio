@@ -78,7 +78,7 @@ export const gradientOf = (project: Project) => {
 
 // A short screen recording the Carousel loops on a project's card while it's in the middle, in place of its still.
 const VIDEOS: Record<string, string> = {
-  ibm: "/videos/ibm-walkthrough-v8.mp4", // v7 with an intro (IBM and Z Open Editor logos on a blue gradient, then VS Code slides up) and an outro back to the logo
+  ibm: "/videos/ibm-walkthrough-v9.mp4", // the walkthrough with an intro (IBM logo on the mock-up's lavender gradient, then VS Code slides up) and an outro back to the logo
   clubly: "/videos/clubly-card-v9.mp4",
   "route-optimization": "/videos/laminar-warning-dropdown.mp4",
 };
